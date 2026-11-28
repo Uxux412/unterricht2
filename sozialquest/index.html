@@ -158,7 +158,7 @@
 <div id="game">
   <div id="hud">
     <span id="titleHud">🏭 Sozialversicherungs-Quest</span>
-    <span id="stars">⭐ Sterne: 0 / 6 (0/2 Häuser)</span>
+    <span id="stars">🏛️ Bausteine: 0 / 6 (0/2 Häuser)</span>
     <div class="hudRight">
       <span id="rankBadge">🏅 Rang: Fabrikarbeiter/in</span>
       <button id="btnTogglePad" class="hudBtn" type="button" title="Steuerkreuz ein-/ausblenden">🎮 Pad</button>
@@ -177,8 +177,8 @@
     <div id="modal"><div id="board"></div></div>
     <div id="victory">
       <div id="victoryBox">
-        <h2>🎉 Alle 6 Sterne leuchten! 🎉</h2>
-        <p><strong>Super – du hast es geschafft!</strong><br>Du hast beide Häuser gelöst. Dein Rang: <strong>„Sozialstaats-Profi“</strong>. Schreib jetzt die 4 Jahre mit ⭐ auf dein Tafelbild: <strong>1883, 1889, 1927, 1995</strong>.</p>
+        <h2>🎉 Das Haus des Sozialstaats steht! 🎉</h2>
+        <p><strong>Super – du hast es geschafft!</strong><br>Du hast beide Häuser gelöst. Dein Rang: <strong>„Sozialstaats-Profi“</strong>. Schreib jetzt die 4 Prüfungs-Jahre 🎓 auf dein Tafelbild: <strong>1883, 1889, 1927, 1995</strong>.</p>
         <button id="closeVictory" type="button">Weiter im Dorf umsehen</button>
       </div>
     </div>
@@ -197,7 +197,7 @@
 
 <script src="../assets/quest-intro.js"></script>
 <script src="texte.js"></script>
-<script>QuestIntro({ key: "sozialquest", title: "SOZIALVERSICHERUNGS-QUEST", pages: [["Willkommen im Arbeiter-Dorf!", "", "Wir starten im Jahr 1880.", "Die Arbeiter sind in Not.", "6 Sterne sind aus.", "Mach sie wieder an!"], ["DEINE AUFGABE:", "", "Geh in die 2 Häuser:", "Haus 1: Die soziale Frage", "(Warum gibt es Versicherungen?)", "Haus 2: Der Zeitstrahl", "(Wie ging es weiter?)"], ["SO GEHT'S:", "", "Im Haus: erst 📖 Infotafel lesen,", "dann 🧩 Aufgaben-Tisch lösen.", "Laufen: Haus antippen, Steuerkreuz", "oder Pfeile. Betreten: [E]", "", "Alle 6 Sterne = Sieg!", "", "📱 Tipp: Handy quer drehen", "= größeres Bild"]] });</script>
+<script>QuestIntro({ key: "sozialquest", title: "SOZIALVERSICHERUNGS-QUEST", pages: [["Willkommen im Arbeiter-Dorf!", "", "Wir starten im Jahr 1880.", "Die Arbeiter sind in Not.", "Bau das Haus des Sozialstaats:", "Fundament und 5 Säulen!"], ["DEINE AUFGABE:", "", "Geh in die 2 Häuser:", "Haus 1: Die soziale Frage", "(Warum gibt es Versicherungen?)", "Haus 2: Der Zeitstrahl", "(Wie ging es weiter?)"], ["SO GEHT'S:", "", "Im Haus: erst 📖 Infotafel lesen,", "dann 🧩 Aufgaben-Tisch lösen.", "Laufen: Haus antippen, Steuerkreuz", "oder Pfeile. Betreten: [E]", "", "Alle 6 Bausteine = Sieg!", "", "📱 Tipp: Handy quer drehen", "= größeres Bild"]] });</script>
 <script>
 // =====================================================================
 // TEIL B – LERNINHALTE & INFOTEXTE IN EINFACHER SPRACHE
@@ -234,13 +234,13 @@ const CONTENT = {
   zeitstrahl: {
     title: "Haus 2: Der Zeitstrahl – Wie geht es weiter?",
     infoSource: "📖 Infotafel (eigene Darstellung in einfacher Sprache)",
-    infoLead: "Lies den Text. Hier findest du alle Antworten. ⭐ = das musst du für die Prüfung wissen.",
+    infoLead: "Lies den Text. Hier findest du alle Antworten. 🎓 = das musst du für die Prüfung wissen.",
     infoCards: [
-      { heading: "🏥 1883: Krankenversicherung ⭐", text: "<strong>1883</strong> kommt die <strong>Krankenversicherung</strong>. Sie ist die <strong>erste</strong> Sozialversicherung. Wer krank ist, bekommt einen Arzt und Medikamente. Er bekommt auch <strong>Krankengeld</strong>." },
+      { heading: "🏥 1883: Krankenversicherung 🎓", text: "<strong>1883</strong> kommt die <strong>Krankenversicherung</strong>. Sie ist die <strong>erste</strong> Sozialversicherung. Wer krank ist, bekommt einen Arzt und Medikamente. Er bekommt auch <strong>Krankengeld</strong>." },
       { heading: "⛑️ 1884: Unfallversicherung", text: "1884 kommt die <strong>Unfallversicherung</strong>. Sie hilft bei einem <strong>Unfall bei der Arbeit</strong>. Den Beitrag zahlt nur der <strong>Arbeitgeber</strong>." },
-      { heading: "👴 1889: Rentenversicherung ⭐", text: "<strong>1889</strong> kommt die <strong>Rentenversicherung</strong>. Es gibt <strong>Rente ab 70</strong>. Es gibt nur wenig Geld. Viele werden nicht so alt." },
-      { heading: "📋 1927: Arbeitslosenversicherung ⭐", text: "<strong>1927</strong> kommt die <strong>Arbeitslosenversicherung</strong>. Wer seine Arbeit verliert, bekommt <strong>Arbeitslosengeld</strong>." },
-      { heading: "🧓 1995: Pflegeversicherung ⭐", text: "<strong>1995</strong> kommt die <strong>Pflegeversicherung</strong>. Sie ist die <strong>jüngste</strong>. Sie hilft, wenn jemand <strong>gepflegt</strong> werden muss. Jetzt gibt es <strong>5 Sozialversicherungen</strong>." },
+      { heading: "👴 1889: Rentenversicherung 🎓", text: "<strong>1889</strong> kommt die <strong>Rentenversicherung</strong>. Es gibt <strong>Rente ab 70</strong>. Es gibt nur wenig Geld. Viele werden nicht so alt." },
+      { heading: "📋 1927: Arbeitslosenversicherung 🎓", text: "<strong>1927</strong> kommt die <strong>Arbeitslosenversicherung</strong>. Wer seine Arbeit verliert, bekommt <strong>Arbeitslosengeld</strong>." },
+      { heading: "🧓 1995: Pflegeversicherung 🎓", text: "<strong>1995</strong> kommt die <strong>Pflegeversicherung</strong>. Sie ist die <strong>jüngste</strong>. Sie hilft, wenn jemand <strong>gepflegt</strong> werden muss. Jetzt gibt es <strong>5 Sozialversicherungen</strong>." },
       { heading: "➕ Mehr versichert", text: "Am Anfang sind nur Arbeiter versichert. <strong>Später</strong> sind auch <strong>Angestellte und Familien</strong> versichert. Das nennt man <strong>Erweiterung</strong>." },
       { heading: "✂️ Heute: auch Kürzungen", text: "Die Menschen werden <strong>immer älter</strong>. Das kostet viel Geld. Darum gibt es auch <strong>Kürzungen</strong>. Ein Beispiel: Früher gab es Rente mit 65. Jetzt <strong>steigt das Rentenalter langsam auf 67</strong>. Für dich gilt: <strong>Rente erst mit 67</strong>." },
       { heading: "📚 Wichtige Wörter", text: "<strong>der Beitrag</strong> – das Geld, das man jeden Monat einzahlt<br><strong>die Rente</strong> – Geld im Alter<br><strong>die Pflege</strong> – Hilfe beim Waschen, Essen, Anziehen<br><strong>die Kürzung</strong> – es gibt weniger als vorher<br><strong>der Arbeitgeber</strong> – die Firma, für die du arbeitest<br><strong>das Krankengeld</strong> – Geld, wenn du lange krank bist" }
@@ -391,9 +391,9 @@ function spawnParticles(cx, cy, count) {
 
 function updateStarsHud() {
   const solvedCount = HOUSES.filter(h => solved[h.id]).length;
-  stars = STAR_STEPS[solvedCount] || 0;
+  stars = (solved.sozialefrage ? 1 : 0) + (solved.zeitstrahl ? 5 : 0);
   document.getElementById("stars").textContent =
-    "⭐ Sterne: " + stars + " / 6 (" + solvedCount + "/2 Häuser)" + (stars >= 6 ? " 🎉" : "");
+    "🏛️ Bausteine: " + stars + " / 6 (" + solvedCount + "/2 Häuser)" + (stars >= 6 ? " 🎉" : "");
   document.getElementById("rankBadge").textContent = "🏅 Rang: " + RANKS[solvedCount];
 }
 
@@ -564,7 +564,7 @@ function updatePrompt() {
   }
   const h = doorHere();
   if (h && !modalOpen) {
-    promptEl.textContent = "[E] Ins Haus gehen: " + h.name + (solved[h.id] ? " (Gelöst ⭐)" : "");
+    promptEl.textContent = "[E] Ins Haus gehen: " + h.name + (solved[h.id] ? " (gelöst ✅)" : "");
     promptEl.style.display = "block";
   } else promptEl.style.display = "none";
 }
@@ -577,7 +577,7 @@ function enterHouse(h) {
   intPlayer.x = 890;
   intPlayer.y = 455;
   intPlayer.dir = "left";
-  roomTitleTxt.textContent = "🏛️ " + h.name + (solved[h.id] ? " ⭐" : "");
+  roomTitleTxt.textContent = "🏛️ " + h.name + (solved[h.id] ? " ✅" : "");
   roomHudEl.style.display = "flex";
   updatePrompt();
 }
@@ -597,7 +597,7 @@ function closeStationModalToRoom() {
   modal.style.display = "none";
   modalOpen = false;
   if (current) {
-    roomTitleTxt.textContent = "🏛️ " + current.name + (solved[current.id] ? " ⭐" : "");
+    roomTitleTxt.textContent = "🏛️ " + current.name + (solved[current.id] ? " ✅" : "");
   }
   updatePrompt();
 }
@@ -792,7 +792,7 @@ function openStationModal(h, forceReset, startTab) {
   fb.id = "feedback";
   if (isAlreadySolved) {
     fb.style.color = "#1e7a3a";
-    fb.textContent = "✔ Schon gelöst ⭐. Die richtigen Antworten sind grün. Schreib sie auf dein Tafelbild.";
+    fb.textContent = "✔ Schon gelöst ✅. Die richtigen Antworten sind grün. Schreib sie auf dein Tafelbild.";
   }
 
   const btns = add(quizView, "div");
@@ -853,15 +853,15 @@ function checkAnswers() {
     solved[current.id] = true;
     updateStarsHud();
     if (current) {
-      roomTitleTxt.textContent = "🏛️ " + current.name + " ⭐";
+      roomTitleTxt.textContent = "🏛️ " + current.name + " ✅";
     }
     if (firstTime) {
       spawnParticles(640, 392, 36);
     }
     fb.style.color = "#1e7a3a";
     fb.textContent = stars >= 6
-      ? "🎉 Super! Beide Häuser sind gelöst. Du hast 6 von 6 Sternen. Schreib jetzt die grünen Antworten auf dein Tafelbild."
-      : "✔ Alles richtig! Du hast jetzt " + stars + " von 6 Sternen. Dein Rang: " + RANKS[HOUSES.filter(h => solved[h.id]).length] + ". Schreib die grünen Antworten auf dein Tafelbild.";
+      ? "🎉 Super! Beide Häuser sind gelöst. Das Haus des Sozialstaats steht. Schreib jetzt die grünen Antworten auf dein Tafelbild."
+      : "✔ Alles richtig! Du hast jetzt " + stars + " von 6 Bausteinen. Dein Rang: " + RANKS[HOUSES.filter(h => solved[h.id]).length] + ". Schreib die grünen Antworten auf dein Tafelbild.";
     if (stars >= 6 && !victoryShown) {
       victoryShown = true;
       setTimeout(() => { victoryEl.style.display = "flex"; }, 700);
@@ -1679,12 +1679,12 @@ function drawGermanyFlag1280(cx, cy, t) {
     P(x0 + dx, y0 + wave, 1, 10, blk);
     P(x0 + dx, y0 + wave, 1, 1, "#434757");
 
-    const red = shade ? "#c9c9c9" : (highlight ? "#ffffff" : "#ececec");
+    const red = shade ? "#a81912" : (highlight ? "#f2382c" : "#d9241b");
     P(x0 + dx, y0 + wave + 10, 1, 10, red);
 
-    const gld = shade ? "#a81912" : (highlight ? "#f2382c" : "#d9241b");
+    const gld = shade ? "#c9920e" : (highlight ? "#ffe359" : "#f5c418");
     P(x0 + dx, y0 + wave + 20, 1, 10, gld);
-    P(x0 + dx, y0 + wave + 28, 1, 2, "#ff8a80");
+    P(x0 + dx, y0 + wave + 28, 1, 2, "#fff099");
   }
   P(x0 + flagW, y0 + lastWave - 1, 2, 32, "#140c08");
 }
@@ -1855,12 +1855,8 @@ function buildVillageCache() {
   label1280(["HAUS 1:", "DIE SOZIALE FRAGE"], 5 * TW + 100, 2 * TW + 152);
   label1280(["HAUS 2:", "DER ZEITSTRAHL"], 22 * TW + 100, 2 * TW + 152);
 
-  drawFountainStatic1280();
-  for (let i = 0; i < 6; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 3 + Math.PI / 6;
-    pebble1280(640 + Math.round(Math.cos(a) * 72), 394 + Math.round(Math.sin(a) * 52));
-  }
-  label1280(["DORFPLATZ"], 640, 282);
+  drawSozialstaatStatic1280();
+  label1280(["HAUS DES SOZIALSTAATS"], 640, 270);
 
   activeCtx = prev;
 }
@@ -2219,10 +2215,7 @@ function drawPlayer1280(t) {
   const flipLeft = player.dir === "left";
 
   discP(x + 18, player.r * TW + 34, 15, 5, "rgba(0,0,0,.38)");
-  const crookX = flipLeft ? (x + 7) : (x + 31);
-  discP(crookX, y + 7, 9, 9, "rgba(255,240,110,.28)");
-
-  bitmapP(MODEL1_SPRITE, x, y, 1, MODEL1_PAL, flipLeft);
+  drawAgentKS(x, y - stepBob, 1, player.dir, t - lastStepTime < 240, t, flipLeft);
 }
 
 function drawInteriorPlayer1280(t) {
@@ -2233,10 +2226,9 @@ function drawInteriorPlayer1280(t) {
   const flipLeft = intPlayer.dir === "left";
 
   discP(intPlayer.x, intPlayer.y + 4, 28, 9, "rgba(0,0,0,.42)");
-  const crookX = flipLeft ? (px + 14) : (px + 62);
-  discP(crookX, py + 16, 18, 18, "rgba(255,240,110,.26)");
-
-  bitmapP(MODEL1_SPRITE, px, py, 2, MODEL1_PAL, flipLeft);
+  ksPose = modalOpen ? "read" : null;
+  drawAgentKS(px, py, 2, intPlayer.dir, moving, t, flipLeft);
+  ksPose = null;
 }
 
 function drawInteriorStations1280(t) {
@@ -2303,6 +2295,7 @@ function ensureCaches() {
 function drawInterior(t) {
   ensureCaches();
   ctx.drawImage(interiorCache, 0, 0);
+  drawRaumDeko(t);
   const f = Math.floor(t / 95) % 4;
   discP(308, 348, 38, 16, "#d93800");
   discP(308, 336 - f * 2, 30, 22, "#ff7700");
@@ -2337,6 +2330,153 @@ function drawInterior(t) {
   drawParticles1280();
 }
 
+// ---------- Sozialversicherungs-Quest: Haus des Sozialstaats (Mitte), Raum-Deko, Agent KS001 ----------
+// Bausteine: Haus 1 = Fundament (die Gründe), Haus 2 = 5 Säulen (die 5 Versicherungen). Alles gelöst = Dach.
+const SAEULEN = [
+  ["#e74c3c", "K"], ["#f39c12", "U"], ["#3498db", "R"], ["#27ae60", "A"], ["#9b59b6", "P"]
+];
+function sozialText(txt, cx, cy, size, col, stroke) {
+  ctx.save();
+  ctx.font = "bold " + size + "px 'Segoe UI', monospace";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (stroke) { ctx.lineWidth = 4; ctx.strokeStyle = stroke; ctx.strokeText(txt, cx, cy); }
+  ctx.fillStyle = col; ctx.fillText(txt, cx, cy);
+  ctx.restore();
+}
+function drawSozialstaatStatic1280() {
+  // Sockelfläche auf dem Platz
+  P(548, 448, 184, 8, "rgba(0,0,0,.28)");
+  P(552, 440, 176, 10, "#6e6b63");
+  P(552, 440, 176, 2, "#9c988e");
+}
+function drawSozialstaatAnim1280(t) {
+  const fund = !!solved.sozialefrage, saeulen = !!solved.zeitstrahl, fertig = fund && saeulen;
+  const glow = Math.floor(t / 300) % 2;
+  // Fundament
+  if (fund) {
+    cobbleStone(560, 418, 160, 22, "#c9a640", "#f2d36b", "#8e6c39", "#3a2a10");
+    sozialText("GRÜNDE", 640, 430, 13, "#3a2a10");
+  } else {
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(70,45,20,.6)"; ctx.lineWidth = 2;
+    ctx.strokeRect(561, 419, 158, 20); ctx.restore();
+    sozialText("?", 640, 430, 15, "rgba(70,45,20,.8)");
+  }
+  // 5 Säulen
+  SAEULEN.forEach(([col, buchst], i) => {
+    const x = 570 + i * 30, y = 334, h = 84;
+    if (saeulen) {
+      P(x - 3, y - 4, 22, 6, "#ece7da");
+      P(x, y, 16, h, col);
+      P(x + 2, y, 3, h, "rgba(255,255,255,.35)");
+      P(x + 12, y, 3, h, "rgba(0,0,0,.25)");
+      P(x - 3, y + h - 4, 22, 6, "#ece7da");
+      sozialText(buchst, x + 8, y + 40, 13, "#fff", "rgba(0,0,0,.55)");
+    } else {
+      ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = "rgba(70,45,20,.5)"; ctx.lineWidth = 2;
+      ctx.strokeRect(x + 0.5, y + 0.5, 15, h - 1); ctx.restore();
+    }
+  });
+  // Dach
+  if (fertig) {
+    for (let i = 0; i < 34; i++) P(640 - 4 - i * 2.6, 296 + i, 8 + i * 5.2, 1, i < 2 ? "#fff6d6" : "#d9c9a0");
+    P(554, 328, 172, 6, "#b8a77e");
+    sozialText("SOZIALSTAAT", 640, 318, 14, "#5c3a12");
+    if (glow) { ctx.save(); ctx.globalCompositeOperation = "lighter"; P(552, 294, 176, 150, "rgba(255,220,120,.08)"); ctx.restore(); }
+  } else {
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(70,45,20,.45)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(556, 330); ctx.lineTo(640, 298); ctx.lineTo(724, 330); ctx.closePath(); ctx.stroke(); ctx.restore();
+  }
+}
+
+// ---------- Raum-Deko je Haus (auf der rechten Rückwand, schräg wie die Wand) ----------
+function wandBild(x, y, w, h, fn) {
+  ctx.save();
+  ctx.transform(1, 0.37, 0, 1, x, y);
+  P(-6, -6, w + 12, h + 12, "#3a2312");
+  P(-3, -3, w + 6, h + 6, "#c9a640");
+  P(0, 0, w, h, "#f2e5c2");
+  fn(w, h);
+  ctx.restore();
+}
+function drawRaumDeko(t) {
+  if (!current) return;
+  if (current.id === "sozialefrage") {
+    // Plakat: Fabrik um 1880
+    wandBild(660, 150, 170, 150, (w, h) => {
+      P(0, 0, w, 96, "#8d9aa6");
+      P(0, 70, w, 26, "#6c6a66");
+      P(14, 40, 90, 56, "#7a3b24"); P(14, 40, 90, 4, "#5a2a18");
+      for (let i = 0; i < 4; i++) P(22 + i * 20, 56, 12, 14, "#ffcf5a");
+      P(30, 8, 12, 34, "#4a2b1c"); P(70, 16, 12, 26, "#4a2b1c");
+      const s = Math.floor(t / 400) % 3;
+      [[36, 2], [70, 10]].forEach(([sx, sy]) => {
+        discP(sx + 4 + s * 3, sy - 6, 9, 6, "rgba(60,60,60,.75)");
+        discP(sx + 14 + s * 4, sy - 16, 12, 7, "rgba(80,80,80,.6)");
+      });
+      // Zahnrad
+      discP(138, 60, 20, 20, "#4b4b57"); discP(138, 60, 8, 8, "#8e9096");
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + t / 1500; P(138 + Math.cos(a) * 20 - 3, 60 + Math.sin(a) * 20 - 3, 6, 6, "#4b4b57"); }
+      sozialText("FABRIK um 1880", w / 2, 112, 15, "#3a2312");
+      sozialText("12 Std. Arbeit · wenig Lohn", w / 2, 134, 11, "#7a251b");
+    });
+    // Stechuhr an der Wand rechts daneben
+    wandBild(860, 205, 46, 70, (w, h) => {
+      P(0, 0, w, h, "#5a3a20");
+      discP(23, 22, 15, 15, "#f2ead6"); discP(23, 22, 2, 2, "#121212");
+      const a = t / 2000;
+      ctx.save(); ctx.strokeStyle = "#121212"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(23, 22); ctx.lineTo(23 + Math.cos(a) * 11, 22 + Math.sin(a) * 11); ctx.stroke(); ctx.restore();
+      P(8, 44, 30, 18, "#2b2b2b"); P(12, 48, 22, 4, "#c9a640");
+    });
+  } else if (current.id === "zeitstrahl") {
+    // Wandtafel: Zeitstrahl mit den 4 Meilensteinen
+    wandBild(640, 140, 260, 160, (w, h) => {
+      P(0, 0, w, h, "#24402f");
+      P(4, 4, w - 8, h - 8, "#2f5a40");
+      sozialText("ZEITSTRAHL", w / 2, 20, 16, "#f2ead6");
+      P(16, 82, w - 32, 4, "#f2ead6");
+      P(w - 20, 76, 8, 16, "#f2ead6");
+      [[1883, 0], [1889, 1], [1927, 2], [1995, 3]].forEach(([jahr, i]) => {
+        const x = 34 + i * 62, col = SAEULEN[[0, 2, 3, 4][i]][0];
+        discP(x, 84, 7, 7, col);
+        sozialText(String(jahr), x, i % 2 ? 112 : 56, 15, "#ffe066");
+        P(x - 1, i % 2 ? 90 : 64, 2, i % 2 ? 12 : 14, "#f2ead6");
+      });
+      sozialText("Kranken · Rente · Arbeitslos · Pflege", w / 2, 140, 11, "#cfe8d6");
+    });
+    // Kalenderblatt
+    wandBild(920, 215, 52, 62, (w, h) => {
+      P(0, 0, w, 14, "#b3261e");
+      sozialText("1995", w / 2, 36, 14, "#121212");
+      P(8, 48, 36, 2, "#999");
+    });
+  }
+}
+
+// ---------- Spielfigur: Agent KS001 (aus Cold War Quest / BRD Quest J2) ----------
+const KS_SHEET = new Image();
+KS_SHEET.src = "bilder/agent-ks001.png";
+let ksPose = null;
+function drawAgentKS(x, y, scale, dir, moving, t, flipFallback) {
+  if (!(KS_SHEET.complete && KS_SHEET.naturalWidth)) { bitmapP(MODEL1_SPRITE, x, y, scale, MODEL1_PAL, flipFallback); return; }
+  const fw = KS_SHEET.naturalWidth / 4, fh = KS_SHEET.naturalHeight / 4;
+  let row = 3, col = 0, flip = false;
+  const step = Math.floor(t / 120) % 4;
+  if (ksPose === "read") col = 2; else if (ksPose === "win") col = 3;
+  else if (dir === "up") { row = 1; col = moving ? step : 0; }
+  else if (dir === "left" || dir === "right") { row = 2; col = moving ? step : 0; flip = dir === "left"; }
+  else if (moving) { row = 0; col = step; }
+  const h = 52 * scale, w = h * fw / fh;
+  const dx = x + (38 * scale - w) / 2, dy = y + 48 * scale - h + 2 * scale;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  if (flip) { ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.drawImage(KS_SHEET, col * fw, row * fh, fw, fh, 0, 0, w, h); }
+  else ctx.drawImage(KS_SHEET, col * fw, row * fh, fw, fh, dx, dy, w, h);
+  ctx.restore();
+}
+
+
 function renderVillage(t) {
   ensureCaches();
   ctx.drawImage(villageCache, 0, 0);
@@ -2347,12 +2487,8 @@ function renderVillage(t) {
     }
   }
   drawParliamentAnim1280(22 * TW, 2 * TW, t, "red");
-  drawFountainAnim1280(t);
+  drawSozialstaatAnim1280(t);
 
-  for (let i = 0; i < 6; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 3;
-    drawStarAt1280(640 + Math.round(Math.cos(a) * 102), 392 + Math.round(Math.sin(a) * 78), i < stars, t, i);
-  }
 
   HOUSES.forEach(h => {
     if (solved[h.id]) {
