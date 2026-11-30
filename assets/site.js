@@ -109,6 +109,24 @@
       (D.bereiche.find(b => b.id === m.bereich) || {}).name].join(' ').toLowerCase().includes(q);
   }
 
+  // Startseite: alle Spiele auf einen Blick, gruppiert nach Art.
+  // Dazu zählt alles aus dem Fach „Spiele“ und jedes Quiz aus anderen Fächern.
+  function alleSpiele() {
+    const reihenfolge = ['lernspiele', 'escape-rooms', 'quizze', 'brettspiele'];
+    const rang = b => { const i = reihenfolge.indexOf(b.id); return i < 0 ? 99 : i; };
+    const spielBereiche = D.bereiche.filter(b => b.fach === 'spiele').sort((a, b) => rang(a) - rang(b));
+    const istQuiz = m => (m.merkmale || []).includes('Quiz');
+    const gruppen = spielBereiche.map(b => ({
+      name: b.name,
+      items: D.materialien.filter(m => m.status === 'aktiv' &&
+        (m.bereich === b.id || (b.id === 'quizze' && istQuiz(m) && !spielBereiche.some(x => x.id === m.bereich))))
+    })).filter(g => g.items.length);
+    const anzahl = gruppen.reduce((n, g) => n + g.items.length, 0);
+    if (!anzahl) return '';
+    return `<h2>Alle Spiele (${anzahl})</h2>` + gruppen.map(g =>
+      `<h3 style="margin:1.1rem 0 0.6rem">${esc(g.name)}</h3>${liste(g.items, materialKachel, '')}`).join('');
+  }
+
   const Seite = {
     start() {
       wurzel = '';
@@ -124,6 +142,7 @@
         <div id="startBloecke">
           <h2>Fächer</h2>
           ${liste(D.faecher, fachKachel, '')}
+          ${alleSpiele()}
           <h2>Zuletzt veröffentlicht</h2>
           ${liste(neueste.slice(0, 8), materialKachel, 'Noch keine Materialien.')}
         </div>
