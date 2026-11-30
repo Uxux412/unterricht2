@@ -111,7 +111,7 @@
 
   // Startseite: alle Spiele auf einen Blick, gruppiert nach Art.
   // Dazu zählt alles aus dem Fach „Spiele“ und jedes Quiz aus anderen Fächern.
-  function alleSpiele() {
+  function alleSpiele(ohneTitel) {
     const reihenfolge = ['lernspiele', 'escape-rooms', 'quizze', 'brettspiele'];
     const rang = b => { const i = reihenfolge.indexOf(b.id); return i < 0 ? 99 : i; };
     const spielBereiche = D.bereiche.filter(b => b.fach === 'spiele').sort((a, b) => rang(a) - rang(b));
@@ -123,7 +123,7 @@
     })).filter(g => g.items.length);
     const anzahl = gruppen.reduce((n, g) => n + g.items.length, 0);
     if (!anzahl) return '';
-    return `<h2>Alle Spiele (${anzahl})</h2>` + gruppen.map(g =>
+    return (ohneTitel ? '' : `<h2 id="alle-spiele">Alle Spiele (${anzahl})</h2>`) + gruppen.map(g =>
       `<h3 style="margin:1.1rem 0 0.6rem">${esc(g.name)}</h3>${liste(g.items, materialKachel, '')}`).join('');
   }
 
@@ -156,6 +156,22 @@
           ? `<h2>Suchergebnisse</h2>${liste(D.materialien.filter(trefferFilter(q)), materialKachel, 'Nichts gefunden.')}`
           : '';
       });
+    },
+
+    // Eigene Seite „Alle Spiele“, auch von außerhalb nutzbar (z. B. uxux412.github.io/spiele/).
+    // pfad = Weg zur Wurzel von „Mein Unterricht“, z. B. '/unterricht2/'.
+    spiele(pfad) {
+      wurzel = pfad || '';
+      document.title = `Alle Spiele · ${D.titel}`;
+      document.body.insertAdjacentHTML('afterbegin',
+        kopf('') + krumen([{ name: 'Startseite', href: wurzel + 'index.html' }, { name: 'Alle Spiele' }]));
+      document.getElementById('inhalt').innerHTML = `<div class="wrap">
+        <p class="augenbraue">Übersicht</p>
+        <h1>Alle Spiele</h1>
+        <p class="lead">Lernspiele, Escape Rooms, Quizze und Brettspiel-Begleiter. Über „QR-Code“ gibst du ein Spiel am Beamer an die Klasse.</p>
+        ${alleSpiele(true)}
+      </div>`;
+      document.body.insertAdjacentHTML('beforeend', fuss());
     },
 
     fach(id) {
