@@ -400,10 +400,28 @@ const villageCache = document.createElement("canvas");
 villageCache.width = 1280;
 villageCache.height = 760;
 
+// Stadtbild im Game-Boy-Stil (Gemini, 2026). Laufwege stehen in MAP (index.html), passend zum Bild.
+const CW_STADT = new Image();
+CW_STADT.onload = () => { if (typeof cachesBuilt !== "undefined") cachesBuilt = false; };
+CW_STADT.src = "bilder/stadt-gameboy.webp";
+const cwStadtOk = () => CW_STADT.complete && CW_STADT.naturalWidth > 0;
 function buildVillageCache() {
   const prev = activeCtx;
   activeCtx = villageCache.getContext("2d");
   activeCtx.imageSmoothingEnabled = false;
+  if (cwStadtOk()) {
+    activeCtx.imageSmoothingEnabled = true;
+    activeCtx.drawImage(CW_STADT, 0, 0, 1280, 760);
+    label1280(["HAUS 1: ARCHIV", "Truman & Schdanow"], 290, 22);
+    label1280(["HAUS 2: LAGEZENTRUM", "Stellvertreterkriege"], 1000, 22);
+    label1280(["HAUS 3: WASHINGTON", "Oktober 1962"], 290, 708);
+    label1280(["HAUS 4: MOSKAU", "Oktober 1962"], 1120, 448);
+    label1280(["KS1-BÜRO", "Finale"], 640, 486);
+    label1280(["WESTEN"], 150, 362);
+    label1280(["OSTEN"], 1130, 362);
+    activeCtx = prev;
+    return;
+  }
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const X = c * TW, Y = r * TW, k = MAP[r][c], east = isEastCol(c);
@@ -453,6 +471,7 @@ function buildVillageCache() {
 }
 
 function renderCityAnim(t) {
+  if (cwStadtOk()) { HOUSES.forEach(h => drawDoorMarker(h, t)); return; }
   for (let r = 0; r < ROWS; r++) {
     if (r >= BRIDGE_R0 && r <= BRIDGE_R1) continue;
     for (let c = RIVER_C0; c <= RIVER_C1; c++) drawRiver1280(c * TW, r * TW, c, r, t);
