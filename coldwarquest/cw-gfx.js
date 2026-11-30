@@ -579,6 +579,41 @@ function mapPinPos(u, v) {
   return [Math.round(x), Math.round(leftWallTop(x) + yOff + v * h)];
 }
 
+// ===================== Räume als Bilder (Game-Boy-Stil, Gemini 2026) =====================
+// Koordinaten im Gemini-Bild (1024 × 610), werden auf 1280 × 762 hochgerechnet (× 1.25).
+// floor: begehbare Fläche · block: Hindernisse · info/quiz/exit: Klickfläche [x1,y1,x2,y2] + Standpunkt [x,y] + Schild [x,y]
+const ROOM_LAYOUT_RAW = {
+  truman: {
+    src: "bilder/raum-archiv.webp",
+    floor: [[10,395],[300,255],[500,190],[690,250],[860,330],[1010,380],[1015,500],[900,510],[880,600],[200,600],[10,470]],
+    block: [[[40,190],[215,190],[215,435],[40,435]], [[350,170],[435,170],[435,280],[350,280]],
+            [[360,330],[510,262],[716,376],[716,446],[560,526],[355,522]]],
+    info: { box: [30,175,222,450], stand: [250,462], label: [126,160] },
+    quiz: { box: [345,262,720,540], stand: [620,552], label: [530,245] },
+    exit: { box: [890,165,995,385], stand: [928,418], label: [944,150] },
+    uv: [392,305], spawn: [760,470]
+  }
+};
+const ROOM_LAYOUT = {};
+Object.keys(ROOM_LAYOUT_RAW).forEach(id => {
+  const r = ROOM_LAYOUT_RAW[id], k = 1.25, pt = a => [a[0] * k, a[1] * k];
+  const st = o => ({ hitbox: { x1: o.box[0] * k, y1: o.box[1] * k, x2: o.box[2] * k, y2: o.box[3] * k },
+                     standX: o.stand[0] * k, standY: o.stand[1] * k, centerX: (o.box[0] + o.box[2]) / 2 * k, centerY: (o.box[1] + o.box[3]) / 2 * k,
+                     labelX: o.label[0] * k, labelY: o.label[1] * k });
+  const im = new Image(); im.src = r.src;
+  ROOM_LAYOUT[id] = { img: im, floor: r.floor.map(pt), block: r.block.map(b => b.map(pt)),
+    info: st(r.info), quiz: st(r.quiz), exit: st(r.exit), uv: { x: r.uv[0] * k, y: r.uv[1] * k }, spawn: pt(r.spawn) };
+});
+function roomLayout(id) { const L = ROOM_LAYOUT[id]; return L && L.img.complete && L.img.naturalWidth ? L : null; }
+function inPoly(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
 const ROOM_THEMES = {
   truman:        { name: "Archiv", fire: true,  uv: { x: 300, y: 624, prop: "lectern" } },
   stellvertreter:{ name: "Lagezentrum", fire: false, uv: { x: 968, y: 640, prop: "crate" } },

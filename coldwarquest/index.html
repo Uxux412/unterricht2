@@ -462,7 +462,11 @@ function toggleUV(force) {
   if (scene !== "interior" && force !== false) flashPrompt("🔦 Die UV-Lampe funktioniert nur in den Häusern.");
   updatePrompt();
 }
-function uvSpot() { const th = current && ROOM_THEMES[current.id]; return th && th.uv ? th.uv : null; }
+function uvSpot() {
+  const L = current && roomLayout(current.id);
+  if (L) return L.uv;
+  const th = current && ROOM_THEMES[current.id]; return th && th.uv ? th.uv : null;
+}
 function tryCollectUV() {
   const sp = uvSpot();
   if (!sp || !uvOn || CWS.uv[current.id]) return false;
@@ -573,6 +577,8 @@ function walkToTileAndAct(goalC, goalR, openHouseOnArrival) {
 }
 
 function isInteriorWalkable(x, y) {
+  const L = current && roomLayout(current.id);
+  if (L) return inPoly(x, y, L.floor) && !L.block.some(b => inPoly(x, y, b));
   if (x < 215 || x > 1045) return false;
   if (y > 724) return false;
   const wallBottomY = 295 + Math.abs(x - 640) * 0.52;
@@ -669,6 +675,17 @@ function updatePrompt() {
   } else promptEl.style.display = "none";
 }
 
+// Stationen an das Raumbild anpassen (oder Standard aus BRD Quest)
+const ROOM_STATIONS_DEFAULT = ROOM_STATIONS.map(st => ({ ...st, hitbox: { ...st.hitbox } }));
+function applyRoomLayout(id) {
+  const L = roomLayout(id);
+  ROOM_STATIONS.forEach((st, i) => {
+    const src = L ? L[st.id] : ROOM_STATIONS_DEFAULT[i];
+    st.hitbox = { ...src.hitbox }; st.standX = src.standX; st.standY = src.standY;
+    st.centerX = src.centerX; st.centerY = src.centerY; st.labelX = src.labelX; st.labelY = src.labelY;
+  });
+  return L;
+}
 function enterHouse(h) {
   stopAutoWalk();
   if (!isUnlocked(h)) {
@@ -679,8 +696,9 @@ function enterHouse(h) {
   current = h;
   scene = "interior";
   modalOpen = false;
-  intPlayer.x = 856;
-  intPlayer.y = 560;
+  const L = applyRoomLayout(h.id);
+  intPlayer.x = L ? L.spawn[0] : 856;
+  intPlayer.y = L ? L.spawn[1] : 560;
   intPlayer.dir = "down";
   roomTitleTxt.textContent = "🏛️ " + h.name + (solved[h.id] ? " 🛡️" : "");
   roomHudEl.style.display = "flex";
@@ -2061,9 +2079,12 @@ function drawInteriorStations1280(t) {
     discP(st.standX, st.standY, isActive ? 22 : 17, isActive ? 8 : 6, isActive ? "rgba(255,250,190,0.65)" : "rgba(255,240,150,0.32)");
 
     let bx = st.centerX, by = st.centerY - 95;
-    if (st.id === "info") { bx = 415; by = 228; }
-    if (st.id === "quiz") { bx = 624; by = 376; }
-    if (st.id === "exit") { bx = 975; by = 188; }
+    if (st.labelX != null) { bx = st.labelX; by = st.labelY; }
+    else {
+      if (st.id === "info") { bx = 415; by = 228; }
+      if (st.id === "quiz") { bx = 624; by = 376; }
+      if (st.id === "exit") { bx = 975; by = 188; }
+    }
 
     const floatY = by + (pulse ? -2 : 0);
     ctx.save();
@@ -2111,9 +2132,10 @@ function ensureCaches() {
 function drawInterior(t) {
   ensureCaches();
   const id = current ? current.id : "truman";
-  ctx.drawImage(getThemedInterior(id), 0, 0);
-  drawThemeAnim(id, t);
-  if (ROOM_THEMES[id] && ROOM_THEMES[id].fire) {
+  const LR = roomLayout(id);
+  if (LR) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 1280, 760); ctx.drawImage(LR.img, 0, 0, 1280, 762); ctx.restore(); }
+  else { ctx.drawImage(getThemedInterior(id), 0, 0); drawThemeAnim(id, t); }
+  if (!LR && ROOM_THEMES[id] && ROOM_THEMES[id].fire) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     [[308, 336, 290, 0.22], [484, 412, 190, 0.2], [415, 305, 140, 0.14]].forEach(([lx, ly, rr, a]) => {
