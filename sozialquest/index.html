@@ -484,6 +484,11 @@ function walkToTileAndAct(goalC, goalR, openHouseOnArrival) {
 }
 
 function isInteriorWalkable(x, y) {
+  if (typeof raum !== "undefined" && raum) {
+    if (x < 30 || x > 1250 || y > 735) return false;
+    if (!imVieleck(x, y, raum.floor)) return false;
+    return !raum.block.some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
+  }
   if (x < 215 || x > 1045) return false;
   if (y > 724) return false;
   const wallBottomY = 295 + Math.abs(x - 640) * 0.52;
@@ -578,8 +583,9 @@ function enterHouse(h) {
   current = h;
   scene = "interior";
   modalOpen = false;
-  intPlayer.x = 890;
-  intPlayer.y = 455;
+  raumAnwenden(h.id);
+  intPlayer.x = raum ? raum.spawn[0] : 890;
+  intPlayer.y = raum ? raum.spawn[1] : 455;
   intPlayer.dir = "left";
   roomTitleTxt.textContent = "🏛️ " + h.name + (solved[h.id] ? " ✅" : "");
   roomHudEl.style.display = "flex";
@@ -1677,8 +1683,8 @@ function buildVillageCache() {
   }
 
   }
-  drawMerchantStatic1280(7 * TW, 2 * TW);
-  drawParliamentStatic1280(25 * TW, 2 * TW, "red");
+  if (bildOk(BILD.haus1)) zeichneBild(activeCtx, BILD.haus1, 282, 17, 230, 190); else drawMerchantStatic1280(7 * TW, 2 * TW);
+  if (bildOk(BILD.haus2)) zeichneBild(activeCtx, BILD.haus2, 992, 2, 210, 213); else drawParliamentStatic1280(25 * TW, 2 * TW, "red");
 
   label1280(["HAUS 1:", "DIE SOZIALE FRAGE"], 7 * TW + 100, 2 * TW + 152);
   label1280(["HAUS 2:", "DER ZEITSTRAHL"], 25 * TW + 100, 2 * TW + 152);
@@ -2048,13 +2054,14 @@ function drawPlayer1280(t) {
 function drawInteriorPlayer1280(t) {
   const moving = (t - intPlayer.stepTick) < 180;
   const bob = (moving && (Math.floor(t / 80) % 2 === 1)) ? -4 : 0;
-  const px = Math.round(intPlayer.x - 38);
-  const py = Math.round(intPlayer.y - 90 + bob);
+  const sc = figurGroesse(intPlayer.y);
+  const px = Math.round(intPlayer.x - 19 * sc);
+  const py = Math.round(intPlayer.y - 45 * sc + bob);
   const flipLeft = intPlayer.dir === "left";
 
-  discP(intPlayer.x, intPlayer.y + 4, 28, 9, "rgba(0,0,0,.42)");
+  discP(intPlayer.x, intPlayer.y + 4, Math.round(14 * sc), Math.round(4.5 * sc), "rgba(0,0,0,.42)");
   ksPose = modalOpen ? "read" : null;
-  drawAgentKS(px, py, 2, intPlayer.dir, moving, t, flipLeft);
+  drawAgentKS(px, py, sc, intPlayer.dir, moving, t, flipLeft);
   ksPose = null;
 }
 
@@ -2075,6 +2082,7 @@ function drawInteriorStations1280(t) {
     if (st.id === "info") { bx = 415; by = 228; }
     if (st.id === "quiz") { bx = 624; by = 376; }
     if (st.id === "exit") { bx = 975; by = 188; }
+    if (st.labelX !== undefined) { bx = st.labelX; by = st.labelY; }
 
     const floatY = by + (pulse ? -2 : 0);
     ctx.save();
@@ -2121,6 +2129,16 @@ function ensureCaches() {
 
 function drawInterior(t) {
   ensureCaches();
+  if (raum) {
+    ctx.save(); ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(raum.img, 0, 0, 1280, 760);
+    ctx.restore();
+    drawRaumBildDeko(t);
+    drawInteriorStations1280(t);
+    drawInteriorPlayer1280(t);
+    drawParticles1280();
+    return;
+  }
   ctx.drawImage(interiorCache, 0, 0);
   drawRaumDeko(t);
   const f = Math.floor(t / 95) % 4;
@@ -2178,6 +2196,7 @@ function drawSozialstaatStatic1280() {
 }
 function drawSozialstaatAnim1280(t) {
   const fund = !!solved.sozialefrage, saeulen = !!solved.zeitstrahl, fertig = fund && saeulen;
+  if (bildOk(BILD.denkmal)) { drawDenkmalBild(fund, saeulen, t); return; }
   const glow = Math.floor(t / 300) % 2;
   // Fundament
   if (fund) {
@@ -2304,6 +2323,106 @@ function drawAgentKS(x, y, scale, dir, moving, t, flipFallback) {
 }
 
 
+// ---------- Bilder (eigene KI-Grafiken): Häuser, Denkmal, Räume ----------
+const BILD = {};
+["haus1", "haus2", "denkmal"].forEach(n => {
+  const i = new Image();
+  i.onload = () => { try { buildVillageCache(); } catch (e) {} };
+  i.src = "bilder/" + n + ".webp";
+  BILD[n] = i;
+});
+function bildOk(i) { return !!(i && i.complete && i.naturalWidth); }
+function zeichneBild(c, i, x, y, w, h) {
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+  c.drawImage(i, x, y, w, h); c.restore();
+}
+// Rauch aus dem Fabrikschornstein (Haus 1)
+function drawFabrikRauch(t) {
+  if (!bildOk(BILD.haus1)) return;
+  for (let k = 0; k < 4; k++) {
+    const ph = ((t / 1400) + k / 4) % 1;
+    const x = 474 + ph * 26 + Math.sin(ph * 6 + k) * 3, y = 14 - ph * 60, r = 6 + ph * 12;
+    discP(x, y, r, r * 0.8, "rgba(90,90,95," + (0.55 * (1 - ph)).toFixed(2) + ")");
+  }
+}
+// Denkmal aus 3 Bildern: 0 = leer, 1 = Fundament, 2 = fertig
+function drawDenkmalBild(fund, saeulen, t) {
+  const i = BILD.denkmal, fw = i.naturalWidth / 3, fh = i.naturalHeight;
+  const w = 200, h = Math.round(200 * fh / fw), x = 540, y = 462 - h;
+  const teil = (f, a) => { ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(i, f * fw, 0, fw, fh, x, y, w, h); ctx.restore(); };
+  if (fund && saeulen) {
+    teil(2, 1);
+    if (Math.floor(t / 300) % 2) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.12; ctx.drawImage(i, 2 * fw, 0, fw, fh, x, y, w, h); ctx.restore(); }
+  } else if (fund) { teil(2, 0.22); teil(1, 1); }
+  else if (saeulen) { teil(2, 0.6); }
+  else { teil(2, 0.22); }
+}
+
+// ---------- Eigene Raumbilder je Haus (1280 × 760) ----------
+// hit = Klickfläche, stand = Standpunkt, label = Schild, floor = begehbarer Boden, block = gesperrte Rechtecke,
+// scale = Figurgröße je nach Tiefe [y0, Größe bei y0, Zuwachs pro Pixel]
+const RAEUME = {
+  sozialefrage: {
+    src: "bilder/raum1.webp",
+    info: { hit: [244, 246, 388, 571], stand: [425, 600], label: [316, 228] },
+    quiz: { hit: [481, 399, 938, 664], stand: [985, 690], label: [690, 372] },
+    exit: { hit: [1044, 133, 1188, 525], stand: [1075, 585], label: [1116, 112] },
+    spawn: [1060, 620],
+    floor: [[25, 598], [525, 286], [700, 266], [1250, 585], [1280, 611], [1280, 760], [0, 760]],
+    block: [[481, 399, 888, 624], [662, 518, 938, 651], [481, 585, 556, 678], [31, 385, 125, 558], [118, 438, 213, 545], [244, 300, 388, 571]],
+    scale: [500, 2.6, 0.006]
+  },
+  zeitstrahl: {
+    src: "bilder/raum2.webp",
+    info: { hit: [250, 213, 388, 538], stand: [430, 585], label: [319, 196] },
+    quiz: { hit: [481, 399, 938, 690], stand: [985, 700], label: [690, 372] },
+    exit: { hit: [1050, 140, 1194, 551], stand: [1085, 610], label: [1122, 120] },
+    spawn: [1060, 650],
+    floor: [[0, 558], [612, 319], [812, 319], [1250, 558], [1280, 624], [1280, 760], [0, 760]],
+    block: [[25, 399, 256, 624], [250, 330, 388, 538], [481, 399, 888, 624], [662, 518, 938, 704], [481, 624, 556, 744], [1194, 385, 1280, 598]],
+    scale: [500, 2.6, 0.006]
+  }
+};
+Object.values(RAEUME).forEach(r => { r.img = new Image(); r.img.onload = () => { r.ready = true; }; r.img.src = r.src; });
+const STATIONEN_HOLZRAUM = JSON.parse(JSON.stringify(ROOM_STATIONS));
+let raum = null;
+function raumAnwenden(id) {
+  const r = RAEUME[id];
+  raum = r && r.ready ? r : null;
+  ROOM_STATIONS.forEach((st, i) => {
+    Object.assign(st, JSON.parse(JSON.stringify(STATIONEN_HOLZRAUM[i])));
+    delete st.labelX; delete st.labelY;
+    const c = raum && raum[st.id];
+    if (!c) return;
+    st.hitbox = { x1: c.hit[0], y1: c.hit[1], x2: c.hit[2], y2: c.hit[3] };
+    st.standX = c.stand[0]; st.standY = c.stand[1];
+    st.centerX = (c.hit[0] + c.hit[2]) / 2; st.centerY = (c.hit[1] + c.hit[3]) / 2;
+    st.proxRadius = 110;
+    st.labelX = c.label[0]; st.labelY = c.label[1];
+  });
+}
+function figurGroesse(y) { return raum ? raum.scale[1] + (y - raum.scale[0]) * raum.scale[2] : 2; }
+function imVieleck(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+// Plakat in Raum 1: englischen Titel mit deutschem Schild überdecken
+function drawRaumBildDeko(t) {
+  if (!current || current.id !== "sozialefrage") return;
+  [[870, 66, "FABRIK"], [884, 240, "um 1880"]].forEach(([x, y, txt]) => {
+    ctx.save(); ctx.transform(1, 0.36, 0, 1, x, y);
+    P(0, 0, 120, 46, "#dcc08f"); P(0, 44, 120, 3, "rgba(0,0,0,.18)");
+    sozialText(txt, 60, 24, 19, "#3a2312");
+    ctx.restore();
+  });
+}
+
+
 function renderVillage(t) {
   ensureCaches();
   ctx.drawImage(villageCache, 0, 0);
@@ -2313,7 +2432,8 @@ function renderVillage(t) {
       if (MAP[r][c] === "T" && isWater(c, r)) drawWater1280(c * TW, r * TW, c, r, t);
     }
   }
-  drawParliamentAnim1280(25 * TW, 2 * TW, t, "red");
+  if (!bildOk(BILD.haus2)) drawParliamentAnim1280(25 * TW, 2 * TW, t, "red");
+  drawFabrikRauch(t);
   ctx.save(); ctx.translate(150, 0); drawSozialstaatAnim1280(t); ctx.restore();
 
 
