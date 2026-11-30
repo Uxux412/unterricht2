@@ -253,7 +253,7 @@
   <div id="wrap">
     <div id="roomHud">
       <span id="roomTitleTxt">🏛️ Im Haus</span>
-      <span style="color:#cbd5e1;font-weight:normal;font-size:11.5px;">📖 Infotafel · 🧩 Tisch · 🔦 UV-Notiz suchen</span>
+      <span id="roomHint" style="color:#cbd5e1;font-weight:normal;font-size:11.5px;">📖 Infotafel · 🧩 Tisch · 🔦 UV-Notiz suchen</span>
       <button id="btnLeaveRoomHud" type="button">🚪 Raus</button>
     </div>
     <canvas id="c" width="1280" height="760"></canvas>
@@ -702,6 +702,7 @@ function enterHouse(h) {
   intPlayer.dir = "down";
   roomTitleTxt.textContent = "🏛️ " + h.name + (solved[h.id] ? " 🛡️" : "");
   roomHudEl.style.display = "flex";
+  document.getElementById("roomHint").textContent = "📖 Infotafel · 🧩 Tisch" + (uvSpot() ? " · 🔦 UV-Notiz suchen" : "");
   updatePrompt();
   if (!seenRoom[h.id]) {
     seenRoom[h.id] = true;

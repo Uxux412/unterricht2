@@ -623,6 +623,17 @@ const ROOM_LAYOUT_RAW = {
     quiz: { box: [380,280,750,555], stand: [722,505], label: [575,268] },
     exit: { box: [865,145,980,455], stand: [902,470], label: [922,132] },
     uv: [500,305], spawn: [780,545]
+  },
+  buero: {
+    src: "bilder/raum-buero.webp",
+    floor: [[30,470],[370,300],[450,268],[600,262],[840,388],[975,450],[1015,470],[1015,600],[30,600]],
+    block: [[[60,180],[280,180],[280,490],[60,490]], [[385,200],[600,200],[600,312],[385,312]],
+            [[600,190],[822,190],[822,392],[600,392]],
+            [[395,365],[560,285],[748,393],[740,470],[600,548],[380,558],[385,430]]],
+    info: { box: [55,175,285,495], stand: [310,488], label: [170,165] },
+    quiz: { box: [380,280,750,555], stand: [722,505], label: [575,262] },
+    exit: { box: [865,145,980,455], stand: [902,470], label: [922,132] },
+    uv: null, spawn: [780,545]
   }
 };
 const ROOM_LAYOUT = {};
@@ -633,7 +644,7 @@ Object.keys(ROOM_LAYOUT_RAW).forEach(id => {
                      labelX: o.label[0] * k, labelY: o.label[1] * k });
   const im = new Image(); im.src = r.src;
   ROOM_LAYOUT[id] = { img: im, floor: r.floor.map(pt), block: r.block.map(b => b.map(pt)),
-    info: st(r.info), quiz: st(r.quiz), exit: st(r.exit), uv: { x: r.uv[0] * k, y: r.uv[1] * k }, spawn: pt(r.spawn) };
+    info: st(r.info), quiz: st(r.quiz), exit: st(r.exit), uv: r.uv ? { x: r.uv[0] * k, y: r.uv[1] * k } : null, spawn: pt(r.spawn) };
 });
 function roomLayout(id) { const L = ROOM_LAYOUT[id]; return L && L.img.complete && L.img.naturalWidth ? L : null; }
 function inPoly(x, y, poly) {
