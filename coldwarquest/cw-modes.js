@@ -470,8 +470,7 @@
         });
         if (fl.length >= 23) el(board, "div", "<h4>✍️ Merksatz Bündnisse</h4>" + CW.flagMerksatz, "qm-sum");
         const w = el(board, "div", null, "btns");
-        btn(w, "🖨️ Dossier drucken").addEventListener("click", () => CWPrint.dossier());
-        if (CWS.solved.buero) btn(w, "🖨️ Urkunde drucken").addEventListener("click", () => CWPrint.urkunde(CW.ranks[CWS.solvedCount()], CWS.flags().length));
+        if (CWS.solved.buero) { const a = el(w, "a", "🏆 Urkunde &amp; Lösungsblatt", "pokal-klein"); a.href = "bilder/urkunde-ks001.pdf"; a.target = "_blank"; a.rel = "noopener"; }
         btn(w, "Schließen").addEventListener("click", () => closeBoard());
       });
     }

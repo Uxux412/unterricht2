@@ -191,6 +191,12 @@
   .cw-twist { border-left: 5px solid #c0392b; }
   #board .qm-card, #printArea { overflow-wrap: anywhere; } /* sehr lange Wörter in der eigenen Antwort */
   .cw-lock-tick { font-size: 12.5px; margin-top: 4px; color: #7a4b00; }
+  .pokal { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; font-size: 54px; line-height: 1.05;
+           padding: 10px 22px 8px; border-radius: 14px; background: linear-gradient(#ffe27a, #f2b705); border: 3px solid #a16207; color: #3b2300;
+           box-shadow: 0 0 22px rgba(255, 214, 0, .7); animation: pokalPuls 1.6s ease-in-out infinite; }
+  .pokal span { font: bold 15px Georgia, serif; }
+  @keyframes pokalPuls { 50% { transform: scale(1.06); box-shadow: 0 0 34px rgba(255, 214, 0, .95); } }
+  .pokal-klein { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 10px; background: linear-gradient(#ffe27a, #f2b705); border: 2px solid #a16207; color: #3b2300; font-weight: bold; text-decoration: none; }
   .cw-nachlesen { margin: 8px 0; }
   .cw-nachlesen > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 6px 12px; border: 2px dashed #8a6a3a; border-radius: 8px; font-weight: bold; color: #5e3a1e; background: #fff6df; list-style: none; }
   .cw-nachlesen > summary::-webkit-details-marker { display: none; }
@@ -258,8 +264,7 @@
         <h2>📠 Operation KALTFRONT abgeschlossen!</h2>
         <p id="victoryText"></p>
         <div class="btns">
-          <button id="btnUrkunde" type="button">🖨️ Urkunde</button>
-          <button id="btnDossierV" type="button">🖨️ Dossier</button>
+          <a id="btnUrkunde" class="pokal" href="bilder/urkunde-ks001.pdf" target="_blank" rel="noopener">🏆<span>Urkunde &amp; Lösungsblatt</span></a>
           <button id="closeVictory" type="button">Weiter umsehen</button>
         </div>
       </div>
@@ -480,7 +485,7 @@ function tryCollectUV() {
 }
 function showVictory() {
   const n = CWS.solvedCount();
-  document.getElementById("victoryText").innerHTML = "Du hast alle vier Schauplätze untersucht und die Leitfrage beantwortet.<br><b>Rang: " + RANKS[n] + "</b> · 🚩 " + CWS.flags().length + " von 23 Flaggen.<br><br>" + CW.content.buero.funkspruch;
+  document.getElementById("victoryText").innerHTML = "Du hast alle vier Schauplätze untersucht und die Leitfrage beantwortet.<br><b>Rang: " + RANKS[n] + "</b> · 🚩 " + CWS.flags().length + " von 23 Flaggen.<br><br>" + CW.content.buero.funkspruch + "<br><br><b>Tippe auf den Pokal:</b> Deine Urkunde mit dem vollständigen Lösungsblatt. Vergleiche es mit deinem Arbeitsblatt.";
   victoryEl.style.display = "flex";
 }
 
@@ -564,7 +569,7 @@ function walkToTileAndAct(goalC, goalR, openHouseOnArrival) {
         enterHouse(openHouseOnArrival);
       }
     }
-  }, 95);
+  }, 120);
 }
 
 function isInteriorWalkable(x, y) {
@@ -2004,31 +2009,41 @@ function buildInteriorCache() {
 }
 
 let lastStepC = player.c, lastStepR = player.r, lastStepTime = -1000;
+// Gleitende Darstellung: Die Logik springt Feld für Feld, die Figur läuft sichtbar hinterher.
+const pRender = { x: null, y: null, t: 0, walkUntil: 0 };
+const iRender = { x: null, y: null, t: 0, walkUntil: 0, room: null };
+function glide(r, tx, ty, t, speed, snap) {
+  if (r.x === null || snap) { r.x = tx; r.y = ty; r.t = t; return false; }
+  const dt = Math.min(64, t - r.t); r.t = t;
+  const dx = tx - r.x, dy = ty - r.y, d = Math.hypot(dx, dy);
+  if (d < 0.5) { r.x = tx; r.y = ty; return t < r.walkUntil; }
+  const st = speed * dt;
+  if (st >= d) { r.x = tx; r.y = ty; } else { r.x += dx / d * st; r.y += dy / d * st; }
+  r.walkUntil = t + 90;
+  return true;
+}
 function drawPlayer1280(t) {
-  if (player.c !== lastStepC || player.r !== lastStepR) {
-    lastStepC = player.c;
-    lastStepR = player.r;
-    lastStepTime = t;
-  }
-  const stepBob = (t - lastStepTime < 180 && (Math.floor(t / 90) % 2 === 1)) ? -2 : 0;
-  const x = player.c * TW + 1;
-  const y = player.r * TW - 12 + stepBob;
-  const flipLeft = player.dir === "left";
-
-  discP(x + 18, player.r * TW + 34, 15, 5, "rgba(0,0,0,.38)");
-  drawAgentKS(x, y, 1, player.dir, t - lastStepTime < 240, t);
+  const tx = player.c * TW + 1, ty = player.r * TW - 12;
+  const far = pRender.x !== null && Math.hypot(tx - pRender.x, ty - pRender.y) > TW * 3;
+  const moving = glide(pRender, tx, ty, t, 0.36, far);
+  const x = Math.round(pRender.x), y = Math.round(pRender.y);
+  discP(x + 18, y + 46, 15, 5, "rgba(0,0,0,.38)");
+  drawAgentKS(x, y, 1, player.dir, moving, t);
 }
 
 function drawInteriorPlayer1280(t) {
-  const moving = (t - intPlayer.stepTick) < 180;
-  const bob = (moving && (Math.floor(t / 80) % 2 === 1)) ? -4 : 0;
-  const px = Math.round(intPlayer.x - 38);
-  const py = Math.round(intPlayer.y - 90 + bob);
-  const flipLeft = intPlayer.dir === "left";
-
-  discP(intPlayer.x, intPlayer.y + 4, 28, 9, "rgba(0,0,0,.42)");
-  ksPose = modalOpen ? "read" : (victoryShown && current && current.id === "buero" ? "win" : null);
-  drawAgentKS(px, py, 2, intPlayer.dir, moving, t);
+  const snap = iRender.room !== (current && current.id);
+  iRender.room = current && current.id;
+  const moving = glide(iRender, intPlayer.x, intPlayer.y, t, 0.42, snap);
+  // Blickrichtung beim Gleiten aus der Bewegung ableiten
+  const ddx = intPlayer.x - iRender.x, ddy = intPlayer.y - iRender.y;
+  let dir = intPlayer.dir;
+  if (moving && Math.hypot(ddx, ddy) > 4) dir = Math.abs(ddx) > Math.abs(ddy) * 1.3 ? (ddx > 0 ? "right" : "left") : (ddy > 0 ? "down" : "up");
+  const px = Math.round(iRender.x - 38);
+  const py = Math.round(iRender.y - 90);
+  discP(iRender.x, iRender.y + 4, 28, 9, "rgba(0,0,0,.42)");
+  ksPose = moving ? null : modalOpen ? "read" : (victoryShown && current && current.id === "buero" ? "win" : null);
+  drawAgentKS(px, py, 2, dir, moving, t);
   ksPose = null;
 }
 
@@ -2171,8 +2186,6 @@ document.getElementById("btnReset").addEventListener("click", () => {
   location.reload();
 });
 document.getElementById("closeVictory").addEventListener("click", () => { victoryEl.style.display = "none"; });
-document.getElementById("btnUrkunde").addEventListener("click", () => CWPrint.urkunde(RANKS[CWS.solvedCount()], CWS.flags().length));
-document.getElementById("btnDossierV").addEventListener("click", () => CWPrint.dossier());
 
 selfTest();
 updateStarsHud();
