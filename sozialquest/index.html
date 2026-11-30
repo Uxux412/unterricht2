@@ -2453,9 +2453,9 @@ function drawRaumDeko(t) {
   }
 }
 
-// ---------- Spielfigur: Agent KS001 (aus Cold War Quest / BRD Quest J2) ----------
+// ---------- Spielfigur: Fabrikarbeiter um 1880 (eigene KI-Grafik, 4x4 Laufbilder) ----------
 const KS_SHEET = new Image();
-KS_SHEET.src = "bilder/agent-ks001.png";
+KS_SHEET.src = "bilder/arbeiter.png";
 let ksPose = null;
 function drawAgentKS(x, y, scale, dir, moving, t, flipFallback) {
   if (!(KS_SHEET.complete && KS_SHEET.naturalWidth)) { bitmapP(MODEL1_SPRITE, x, y, scale, MODEL1_PAL, flipFallback); return; }
