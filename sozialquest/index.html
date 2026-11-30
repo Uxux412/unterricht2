@@ -153,23 +153,139 @@
     #footerBar a { padding: 14px 8px; }
   }
 </style>
+<style id="sq-fixes">
+  /* Ergänzungen Sozialversicherungs-Quest (Handy/Tablet-Check) */
+  .hudLinks { display: none; }
+  .okText { color: #1e7a3a; font-weight: bold; margin-top: 3px; line-height: 1.3; }
+  .goNext { display: block; width: 100%; margin-top: 8px; min-height: 46px; background: #1e7a3a; color: #fff;
+            border: 2px solid #0f3d1d; border-radius: 6px; font-weight: bold; font-family: Georgia, serif; font-size: 14px; cursor: pointer; }
+  #victoryBox .zweit { margin-left: 8px; background: #7a4a24; }
+  @media (max-width: 780px) {
+    #wrap { flex-direction: column; }
+    #roomHud button { min-height: 40px; }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    #footerBar { display: none; }
+    #titleHud { display: none; }
+    .hudLinks { display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: normal; }
+    .hudLinks a { color: #cbd5e1; text-decoration: none; padding: 0 6px; min-height: 44px; display: inline-flex; align-items: center; }
+  }
+  /* Tablets (iPad & Co.): große Schrift, Tafeln bildschirmfüllend */
+  @media (pointer: coarse) and (min-width: 781px) and (min-height: 541px) {
+    #hud { font-size: 15px; }
+    #rankBadge, .hudBtn { font-size: 13px; }
+    #roomHud { font-size: 15px; padding: 7px 14px; }
+    #roomHud button { font-size: 15px; min-height: 44px; padding: 6px 14px; }
+    #prompt { font-size: 15px; padding: 7px 16px; }
+    #modal, #victory { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); padding: 16px;
+                       align-items: center; justify-content: center; }
+    #board { max-width: 760px; max-height: 92vh; max-height: 92dvh; padding: 16px 22px; margin-top: 0; }
+    #board h2 { font-size: 19px; padding: 8px 12px; }
+    #board p { font-size: 16px; }
+    .modeTab { font-size: 15.5px; padding: 10px; }
+    .sheetNote { font-size: 14.5px; }
+    .infoSourceBadge { font-size: 13px; }
+    .infoCard { font-size: 16.5px; line-height: 1.5; padding: 10px 14px; }
+    .infoCard h4 { font-size: 17px; }
+    .row, .row label { font-size: 16px; }
+    .row select { font-size: 16px; padding: 10px 12px; min-height: 48px; }
+    #feedback { font-size: 15.5px; }
+    .btns button, .goNext { font-size: 15px; min-height: 48px; padding: 8px 14px; }
+    #victoryBox { max-width: 600px; }
+    #victoryBox h2 { font-size: 24px; }
+    #victoryBox p { font-size: 17px; }
+    #victoryBox button { font-size: 16px; min-height: 48px; }
+    .dpad { grid-template-columns: repeat(3, 70px); grid-template-rows: repeat(2, 60px); gap: 8px; }
+    #bE { width: 130px; height: 86px; font-size: 20px; }
+    #footerBar { font-size: 13px; }
+  }
+</style>
+<style id="sq-fixes-2">
+  /* Tafel offen: Tipps dürfen nicht zu Knöpfen/Links darunter durchgehen */
+  #modal { pointer-events: auto; }
+  /* Wischen auf dem Steuerkreuz-Feld scrollt nicht die Seite */
+  #pad { touch-action: none; }
+  /* Touch-Geräte: Tippziele mindestens 44 px, keine Mini-Schrift */
+  @media (pointer: coarse) {
+    .hudBtn, #qiHelp.inHud { min-height: 44px; min-width: 44px; }
+    #qiHelp.inHud { width: 44px; height: 44px; }
+    #roomHud button { min-height: 44px; }
+    .row select { min-height: 44px; }
+    .btns button, .modeTab, #victoryBox button, .goNext { min-height: 44px; }
+    #hud small { font-size: 12px; }
+    #rankBadge { font-size: 12px; }
+    .sheetNote { font-size: 13px; }
+    .infoSourceBadge { font-size: 12.5px; }
+  }
+  /* Handy quer: Kopfleiste einzeilig halten */
+  @media (max-height: 540px) and (orientation: landscape) {
+    #rankBadge { display: none; }
+    .hudBtn, #qiHelp.inHud { min-height: 40px; height: 40px; }
+  }
+  /* Tablet quer: Spiel füllt den Bildschirm, Steuerkreuz schwebt über dem Bild (nichts unter dem Rand) */
+  @media (pointer: coarse) and (orientation: landscape) and (min-height: 541px) {
+    html, body { height: 100vh; height: 100dvh; overflow: hidden; padding: 0; }
+    #game { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+    #hud { flex-shrink: 0; }
+    #wrap { flex: 1; min-height: 0; overflow: hidden; }
+    canvas { width: min(100%, calc((100vh - 66px) * 1.684)); width: min(100%, calc((100dvh - 66px) * 1.684)); height: auto; }
+    #pad { position: absolute; left: 0; right: 0; bottom: 12px; background: transparent; border-top: none;
+           padding: 0 16px; pointer-events: none; }
+    .dpad { pointer-events: auto; opacity: 0.85; }
+    #bE { pointer-events: auto; opacity: 0.9; }
+    .pb { background: rgba(38, 53, 69, 0.85); }
+    #footerBar { display: none; }
+    .hudLinks { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: normal; }
+    .hudLinks a { color: #cbd5e1; text-decoration: none; padding: 0 8px; min-height: 44px; display: inline-flex; align-items: center; }
+  }
+</style>
+<style id="sq-fixes-3">
+  @media (max-width: 400px) {
+    #titleHud, #btnTogglePad { display: none; }
+    #hud { padding: 4px 6px; gap: 4px; }
+    #rankBadge { font-size: 11.5px; }
+    #roomHud > span:nth-child(2) { display: none; }
+    #roomHud { gap: 6px; padding: 4px 6px; }
+    #roomHud button { font-size: 12px; padding: 4px 8px; }
+    .dpad { grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 46px); gap: 5px; }
+    #pad { padding: 6px 10px; }
+    #bE { width: 92px; height: 64px; }
+  }
+</style>
+<style id="sq-fixes-4">
+  @media (pointer: coarse) and (orientation: landscape) and (min-height: 541px) {
+    #titleHud, #hud small { display: none; }
+  }
+</style>
+<style id="sq-fixes-5">
+  @media (min-width: 781px), (max-height: 540px) and (orientation: landscape) {
+    #roomHud { left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 96%; transform: none; }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    #roomTitleTxt { display: none; }
+    #roomHud { padding: 3px 6px; gap: 6px; }
+  }
+</style>
 </head>
 <body>
 <div id="game">
   <div id="hud">
     <span id="titleHud">🏭 Sozialversicherungs-Quest</span>
-    <span id="stars">🏛️ Bausteine: 0 / 6 (0/2 Häuser)</span>
+    <span id="stars">🏛️ Bausteine: 0 / 6</span>
     <div class="hudRight">
       <span id="rankBadge">🏅 Rang: Fabrikarbeiter/in</span>
       <button id="btnTogglePad" class="hudBtn" type="button" title="Steuerkreuz ein-/ausblenden">🎮 Pad</button>
       <button id="btnFullscreen" class="hudBtn" type="button" title="Vollbild umschalten">⛶ Vollbild</button>
+      <span class="hudLinks"><a href="../index.html">🏠 Übersicht</a><a href="../impressum/index.html">Impressum &amp; Datenschutz</a></span>
     </div>
     <small id="help">Tippe auf ein Haus. Oder nutze die Pfeile und [E].</small>
   </div>
   <div id="wrap">
     <div id="roomHud">
       <span id="roomTitleTxt">🏛️ Im Haus</span>
-      <span style="color:#cbd5e1;font-weight:normal;font-size:11.5px;">Tippe auf 📖 Infotafel oder 🧩 Aufgaben-Tisch</span>
+      <span style="color:#cbd5e1;font-weight:normal;font-size:11.5px;">Erst lesen, dann lösen:</span>
+      <button id="btnLesen" type="button">📖 1. Lesen</button>
+      <button id="btnLoesen" type="button">🧩 2. Lösen</button>
       <button id="btnLeaveRoomHud" type="button">🚪 Raus ins Dorf</button>
     </div>
     <canvas id="c" width="1280" height="760"></canvas>
@@ -178,8 +294,8 @@
     <div id="victory">
       <div id="victoryBox">
         <h2>🎉 Das Haus des Sozialstaats steht! 🎉</h2>
-        <p><strong>Super – du hast es geschafft!</strong><br>Du hast beide Häuser gelöst. Dein Rang: <strong>„Sozialstaats-Profi“</strong>. Schreib jetzt die 4 Prüfungs-Jahre 🎓 auf dein Tafelbild: <strong>1883, 1889, 1927, 1995</strong>.</p>
-        <button id="closeVictory" type="button">Weiter im Dorf umsehen</button>
+        <p><strong>Super – du hast es geschafft!</strong><br>Dein Rang: <strong>„Sozialstaats-Profi“</strong>.<br>Schreib auf dein Blatt:<br><strong>1883 Krankenversicherung · 1889 Rentenversicherung · 1927 Arbeitslosenversicherung · 1995 Pflegeversicherung</strong></p>
+        <button id="closeVictory" type="button">🏛️ Zum Haus des Sozialstaats</button><button id="nochmal" class="zweit" type="button">🔄 Nochmal spielen</button>
       </div>
     </div>
   </div>
@@ -216,19 +332,19 @@ const CONTENT = {
       { heading: "📚 Wichtige Wörter", text: "<strong>die Industrialisierung</strong> – es entstehen viele Fabriken<br><strong>die soziale Frage</strong> – die Not der Arbeiter<br><strong>die Revolution</strong> – das Volk stürzt die Regierung<br><strong>der Reichskanzler</strong> – der Chef der Regierung im Kaiserreich<br><strong>die Versicherung</strong> – alle zahlen ein, wer Pech hat, bekommt Geld<br><strong>die Gewerkschaft</strong> – Arbeiter kämpfen zusammen für mehr Lohn" }
     ],
     intro: "Wähle für jede Frage die richtige Antwort. Das Symbol zeigt dir die passende Karte auf der 📖 Infotafel.",
-    tip: "Fabrik: lange Arbeit, wenig Lohn · soziale Frage: Not bei Krankheit, Unfall, Alter · Familie weit weg · Angst vor Revolution · Angst vor Revolution · Bismarck: Zuckerbrot und Peitsche.",
+    tip: "Jede Frage hat ein Bild, zum Beispiel 🏭. Such auf der 📖 Infotafel die Karte mit dem gleichen Bild. Dort steht die Antwort.",
     bpRef: "LPE 2 Strukturwandel der Gesellschaft: Gründe für die Einführung der Sozialversicherung.",
     bpTerms: ["Industrialisierung", "soziale Frage", "Bismarck"],
     items: [
-      { q: "🏭 1. Wie ist die Arbeit in der Fabrik um 1880?", a: "Sehr lange Arbeit, wenig Lohn. Auch Kinder arbeiten." },
-      { q: "😷 2. Was ist die soziale Frage?", a: "Die Not der Arbeiter bei Krankheit, Unfall und im Alter." },
-      { q: "🏡 3. Warum hilft die Familie nicht mehr?", a: "Die Arbeiter ziehen in die Stadt. Die Familie ist weit weg." },
-      { q: "✊ 4. Wovor haben Kaiser und Regierung Angst?", a: "Vor einer Revolution der Arbeiter." },
-      { q: "🎩 5. Was will Bismarck mit der Sozialversicherung?", a: "Die Arbeiter sollen zufrieden sein und zum Staat halten." }
+      { q: "🏭 1. Wie ist die Arbeit in der Fabrik um 1880?", a: "Lange Arbeit, wenig Lohn, Kinderarbeit" },
+      { q: "😷 2. Was ist die soziale Frage?", a: "Not bei Krankheit, Unfall und Alter" },
+      { q: "🏡 3. Warum hilft die Familie nicht mehr?", a: "Die Familie ist weit weg auf dem Land." },
+      { q: "✊ 4. Wovor haben Kaiser und Regierung Angst?", a: "Vor einer Revolution der Arbeiter" },
+      { q: "🎩 5. Was will Bismarck mit der Sozialversicherung?", a: "Die Arbeiter sollen zum Staat halten." }
     ],
     distractors: [
-      "Die Arbeiter sollen die Sozialdemokraten wählen.",
-      "Die Familie zieht mit in die Stadt und hilft."
+      "Mehr Stimmen für die Sozialdemokraten",
+      "Die Familie zieht mit in die Stadt."
     ]
   },
   zeitstrahl: {
@@ -246,7 +362,7 @@ const CONTENT = {
       { heading: "📚 Wichtige Wörter", text: "<strong>der Beitrag</strong> – das Geld, das man jeden Monat einzahlt<br><strong>die Rente</strong> – Geld im Alter<br><strong>die Pflege</strong> – Hilfe beim Waschen, Essen, Anziehen<br><strong>die Kürzung</strong> – es gibt weniger als vorher<br><strong>der Arbeitgeber</strong> – die Firma, für die du arbeitest<br><strong>das Krankengeld</strong> – Geld, wenn du lange krank bist" }
     ],
     intro: "Ordne jedes Jahr der richtigen Versicherung zu. Das Symbol zeigt dir die passende Karte auf der 📖 Infotafel.",
-    tip: "1883 Kranken · 1884 Unfall · 1889 Rente · 1927 Arbeitslosen · 1995 Pflege · heute: Rentenalter steigt auf 67.",
+    tip: "Jede Frage hat ein Bild, zum Beispiel 🏥. Such auf der 📖 Infotafel die Karte mit dem gleichen Bild. Dort steht die Versicherung.",
     bpRef: "LPE 2 Strukturwandel der Gesellschaft: Entwicklung der Sozialversicherungen, Erweiterungen und Beschränkungen.",
     bpTerms: ["1883", "1889", "1927", "1995"],
     items: [
@@ -259,7 +375,7 @@ const CONTENT = {
     ],
     distractors: [
       "Hausratversicherung",
-      "Die Pflegeversicherung wird abgeschafft."
+      "Die Rente gibt es schon ab 60 Jahren."
     ]
   }
 };
@@ -270,19 +386,19 @@ const CONTENT = {
 const T = 20, COLS = 32, ROWS = 19;
 const MAP = [
   "################################",
-  "#######......######............#",
-  "#####..HHHHH.######......HHHHH.#",
-  "#####..HHHHH.######..#...HHHHH.#",
-  "##.....HHHHH......#..#...HHHHH##",
-  "##.......D....#####..####..D...#",
-  "##............#................#",
-  "....#########...........########",
-  "....#########....FFFFF....######",
+  "###################.....########",
+  "######.HHHHH#######......HHHHH.#",
+  "#####..HHHHH#######..#...HHHHH.#",
+  "####...HHHHH#..#..#..#...HHHHH##",
+  "##.......D.....####..####..D...#",
+  "#..............................#",
+  "....#########.#.........########",
+  "#...#########....FFFFF....######",
   "#...##########...FFFFF...#######",
   "#...##########...FFFFF...#######",
   "#...##########...FFFFF....######",
-  "#...##########...#.....#########",
-  "#...#########....#####.#########",
+  "#...##########...........#######",
+  "#...#########....#####.##.######",
   "#................###############",
   ".....#########...###############",
   "...###########...###############",
@@ -373,6 +489,7 @@ const ROOM_STATIONS = [
 
 let stars = 0, showGrid = false, modalOpen = false, victoryShown = false, current = null, lastMove = 0;
 const solved = {};
+try { Object.assign(solved, JSON.parse(sessionStorage.getItem("sozialquest-geloest") || "{}")); } catch (e) {}
 const draftAnswers = {};
 const houseOptions = {};
 const STAR_STEPS = [0, 3, 6];
@@ -397,8 +514,15 @@ function updateStarsHud() {
   const solvedCount = HOUSES.filter(h => solved[h.id]).length;
   stars = (solved.sozialefrage ? 1 : 0) + (solved.zeitstrahl ? 5 : 0);
   document.getElementById("stars").textContent =
-    "🏛️ Bausteine: " + stars + " / 6 (" + solvedCount + "/2 Häuser)" + (stars >= 6 ? " 🎉" : "");
+    "🏛️ Bausteine: " + stars + " / 6" + (stars >= 6 ? " 🎉" : "");
   document.getElementById("rankBadge").textContent = "🏅 Rang: " + RANKS[solvedCount];
+  const helpEl = document.getElementById("help");
+  if (helpEl && helpEl.className !== "err") {
+    const ziel = HOUSES.find(x => !solved[x.id]);
+    helpEl.textContent = !ziel ? "🎉 Das Haus des Sozialstaats steht! Schreib die 4 Jahre auf dein Blatt."
+      : solvedCount === 0 ? "Tippe auf ein Haus. Fang mit Haus 1 an (oben links)."
+      : "➜ Nächstes Ziel: " + ziel.name + (ziel.id === "zeitstrahl" ? " (oben rechts)" : " (oben links)") + ". Tippe auf das Haus.";
+  }
 }
 
 function tile(c, r) { return (c < 0 || r < 0 || c >= COLS || r >= ROWS) ? "#" : MAP[r][c]; }
@@ -538,7 +662,7 @@ function tryMove(dx, dy) {
       intPlayer.y += stepY;
       intPlayer.stepTick = performance.now();
     } else {
-      for (const [altX, altY] of [[stepX, 14], [stepX, -14], [16, stepY], [-16, stepY]]) {
+      for (const [altX, altY] of (dx !== 0 ? [[stepX, 14], [stepX, -14]] : [[16, stepY], [-16, stepY]])) {
         if (isInteriorWalkable(intPlayer.x + altX, intPlayer.y + altY)) {
           intPlayer.x += altX;
           intPlayer.y += altY;
@@ -566,7 +690,7 @@ function updatePrompt() {
       promptEl.textContent = st.prompt;
       promptEl.style.display = "block";
     } else {
-      promptEl.textContent = "Tippe auf 📖 Infotafel oder 🧩 Aufgaben-Tisch.";
+      promptEl.textContent = "Tippe auf 📖 INFOTAFEL, dann auf 🧩 TISCH.";
       promptEl.style.display = "block";
     }
     return;
@@ -584,9 +708,9 @@ function enterHouse(h) {
   scene = "interior";
   modalOpen = false;
   raumAnwenden(h.id);
-  intPlayer.x = raum ? raum.spawn[0] : 890;
-  intPlayer.y = raum ? raum.spawn[1] : 455;
-  intPlayer.dir = "left";
+  intPlayer.x = raum ? raum.spawn[0] : 760;
+  intPlayer.y = raum ? raum.spawn[1] : 680;
+  intPlayer.dir = "up";
   roomTitleTxt.textContent = "🏛️ " + h.name + (solved[h.id] ? " ✅" : "");
   roomHudEl.style.display = "flex";
   updatePrompt();
@@ -658,6 +782,19 @@ canvas.addEventListener("pointermove", e => {
   canvas.style.cursor = st ? "pointer" : "default";
 });
 
+// Geisterklick-Schutz (Handy): Häuser, Stationen und [E] reagieren schon beim Antippen (pointerdown).
+// Der "click" desselben Tipps würde sonst den Knopf treffen, der gerade erst eingeblendet wurde.
+let geisterSperre = false, geisterZeit = 0;
+function geisterklickSperren() { geisterSperre = true; geisterZeit = performance.now(); }
+window.addEventListener("click", e => {
+  if (!geisterSperre) return;
+  geisterSperre = false;
+  if (performance.now() - geisterZeit < 1500) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+window.addEventListener("pointerdown", () => {
+  if (geisterSperre && performance.now() - geisterZeit > 30) geisterSperre = false;
+}, true);
+
 canvas.addEventListener("pointerdown", e => {
   if (modalOpen) return;
   const rect = canvas.getBoundingClientRect();
@@ -668,6 +805,7 @@ canvas.addEventListener("pointerdown", e => {
     const st = stationAtPoint(cx, cy);
     if (st) {
       e.preventDefault();
+      geisterklickSperren();
       triggerInteriorStation(st);
       return;
     }
@@ -683,6 +821,7 @@ canvas.addEventListener("pointerdown", e => {
     const tappedHouse = houseAtTile(tc, tr);
     if (tappedHouse) {
       e.preventDefault();
+      geisterklickSperren();
       if (player.c === tappedHouse.door.c && player.r === tappedHouse.door.r) {
         enterHouse(tappedHouse);
       } else {
@@ -698,6 +837,8 @@ canvas.addEventListener("pointerdown", e => {
 });
 
 document.getElementById("btnLeaveRoomHud").addEventListener("click", leaveHouseToVillage);
+document.getElementById("btnLesen").addEventListener("click", () => { if (!modalOpen && current) triggerInteriorStation(ROOM_STATIONS[0]); });
+document.getElementById("btnLoesen").addEventListener("click", () => { if (!modalOpen && current) triggerInteriorStation(ROOM_STATIONS[1]); });
 
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
@@ -791,11 +932,16 @@ function openStationModal(h, forceReset, startTab) {
     } else if (savedDraft[idx]) {
       s.value = savedDraft[idx];
     }
+    row.appendChild(s);
+    const okText = add(row, "div");
+    okText.className = "okText";
+    okText.style.display = isAlreadySolved ? "block" : "none";
+    okText.textContent = "✔ " + it.a;
     s.addEventListener("change", () => {
       s.className = "";
+      okText.style.display = "none";
       saveCurrentDrafts();
     });
-    row.appendChild(s);
   });
 
   const fb = add(quizView, "div");
@@ -813,7 +959,6 @@ function openStationModal(h, forceReset, startTab) {
     fb.style.color = "#5e3a1e";
     fb.textContent = "Tipp: " + d.tip;
   });
-  add(btns, "button", "🔄 Neu mischen").addEventListener("click", () => openStationModal(h, true, "quiz"));
   add(btns, "button", "🚶 Zurück in den Raum").addEventListener("click", () => {
     saveCurrentDrafts();
     closeStationModalToRoom();
@@ -830,6 +975,7 @@ function openStationModal(h, forceReset, startTab) {
     quizView.style.display = showInfo ? "none" : "block";
     tabInfoBtn.classList.toggle("active", showInfo);
     tabQuizBtn.classList.toggle("active", !showInfo);
+    board.scrollTop = 0;
   }
 
   tabInfoBtn.addEventListener("click", () => switchTab("info"));
@@ -844,6 +990,7 @@ function openStationModal(h, forceReset, startTab) {
   switchTab(initialTab);
 
   modal.style.display = "flex";
+  board.scrollTop = 0;
   promptEl.style.display = "none";
 }
 
@@ -855,12 +1002,15 @@ function checkAnswers() {
   sels.forEach((s, i) => {
     const ok = s.value === d.items[i].a;
     s.className = ok ? "ok" : "bad";
+    const okText = s.parentNode.querySelector(".okText");
+    if (okText) { okText.textContent = "✔ " + d.items[i].a; okText.style.display = ok ? "block" : "none"; }
     if (ok) right++;
   });
   saveCurrentDrafts();
   if (right === sels.length) {
     const firstTime = !solved[current.id];
     solved[current.id] = true;
+    try { sessionStorage.setItem("sozialquest-geloest", JSON.stringify(solved)); } catch (e) {}
     updateStarsHud();
     if (current) {
       roomTitleTxt.textContent = "🏛️ " + current.name + " ✅";
@@ -869,9 +1019,20 @@ function checkAnswers() {
       spawnParticles(790, 392, 36);
     }
     fb.style.color = "#1e7a3a";
-    fb.textContent = stars >= 6
-      ? "🎉 Super! Beide Häuser sind gelöst. Das Haus des Sozialstaats steht. Schreib jetzt die grünen Antworten auf dein Tafelbild."
-      : "✔ Alles richtig! Du hast jetzt " + stars + " von 6 Bausteinen. Dein Rang: " + RANKS[HOUSES.filter(h => solved[h.id]).length] + ". Schreib die grünen Antworten auf dein Tafelbild.";
+    const rest = HOUSES.filter(x => !solved[x.id]);
+    const teil = current.id === "sozialefrage" ? "Das Fundament steht." : "Die 5 Säulen stehen.";
+    fb.textContent = rest.length === 0
+      ? "🎉 Super! Beide Häuser sind gelöst. Das Haus des Sozialstaats steht! Schreib die grünen Antworten auf dein Blatt."
+      : "✔ Alles richtig! " + teil + " Schreib die grünen Antworten auf dein Blatt. Dann geh zu " + rest[0].name.split(":")[0] + (rest[0].id === "zeitstrahl" ? " (oben rechts)." : " (oben links).");
+    if (rest.length) {
+      const ziel = rest[0];
+      const go = document.createElement("button");
+      go.type = "button";
+      go.className = "goNext";
+      go.textContent = "➜ Weiter zu " + ziel.name;
+      go.addEventListener("click", () => { leaveHouseToVillage(); walkToTileAndAct(ziel.door.c, ziel.door.r, ziel); });
+      fb.appendChild(go);
+    }
     if (stars >= 6 && !victoryShown) {
       victoryShown = true;
       setTimeout(() => { victoryEl.style.display = "flex"; }, 700);
@@ -884,6 +1045,12 @@ function checkAnswers() {
 
 document.getElementById("closeVictory").addEventListener("click", () => {
   victoryEl.style.display = "none";
+  leaveHouseToVillage();
+  spawnParticles(790, 392, 40);
+});
+document.getElementById("nochmal").addEventListener("click", () => {
+  try { sessionStorage.removeItem("sozialquest-geloest"); } catch (e) {}
+  location.reload();
 });
 
 const DIRS = {
@@ -934,7 +1101,7 @@ document.querySelectorAll(".pb[data-dx]").forEach(b => {
 });
 document.getElementById("bE").addEventListener("pointerdown", e => {
   e.preventDefault();
-  if (!modalOpen) interact();
+  if (!modalOpen) { geisterklickSperren(); interact(); }
 });
 
 function selfTest() {
@@ -1625,12 +1792,12 @@ const STAR_1280 = [
 ];
 function label1280(lines, cx, cy) {
   activeCtx.save();
-  activeCtx.font = "bold 24px 'Segoe UI', monospace";
+  activeCtx.font = "bold 28px 'Segoe UI', monospace";
   activeCtx.textAlign = "center";
   activeCtx.textBaseline = "middle";
   const arr = Array.isArray(lines) ? lines : [lines];
   arr.forEach((txt, idx) => {
-    const ly = cy + idx * 26;
+    const ly = cy + idx * 30;
     activeCtx.strokeStyle = "rgba(228,216,188,.92)";
     activeCtx.lineWidth = 5;
     activeCtx.strokeText(txt, cx, ly);
@@ -2368,7 +2535,7 @@ const RAEUME = {
     info: { hit: [244, 246, 388, 571], stand: [425, 600], label: [316, 228] },
     quiz: { hit: [481, 399, 938, 664], stand: [985, 690], label: [690, 372] },
     exit: { hit: [1044, 133, 1188, 525], stand: [1075, 585], label: [1116, 112] },
-    spawn: [1060, 620],
+    spawn: [700, 700],
     floor: [[25, 598], [525, 286], [700, 266], [1250, 585], [1280, 611], [1280, 760], [0, 760]],
     block: [[481, 399, 888, 624], [662, 518, 938, 651], [481, 585, 556, 678], [31, 385, 125, 558], [118, 438, 213, 545], [244, 300, 388, 571]],
     scale: [500, 2.6, 0.006]
@@ -2378,7 +2545,7 @@ const RAEUME = {
     info: { hit: [250, 213, 388, 538], stand: [430, 585], label: [319, 196] },
     quiz: { hit: [481, 399, 938, 690], stand: [985, 700], label: [690, 372] },
     exit: { hit: [1050, 140, 1194, 551], stand: [1085, 610], label: [1122, 120] },
-    spawn: [1060, 650],
+    spawn: [640, 725],
     floor: [[0, 558], [612, 319], [812, 319], [1250, 558], [1280, 624], [1280, 760], [0, 760]],
     block: [[25, 399, 256, 624], [250, 330, 388, 538], [481, 399, 888, 624], [662, 518, 938, 704], [481, 624, 556, 744], [1194, 385, 1280, 598]],
     scale: [500, 2.6, 0.006]
@@ -2445,6 +2612,17 @@ function renderVillage(t) {
     }
   });
 
+  const zielHaus = HOUSES.find(x => !solved[x.id]);
+  if (zielHaus) {
+    const ax = zielHaus.door.c * TW + 20, ay = zielHaus.door.r * TW - 58 + Math.round(Math.sin(t / 220) * 6);
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(ax - 17, ay); ctx.lineTo(ax + 17, ay); ctx.lineTo(ax, ay + 22); ctx.closePath();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#3a2312"; ctx.stroke();
+    ctx.fillStyle = "#ffd43b"; ctx.fill();
+    ctx.fillRect(ax - 7, ay - 16, 14, 17); ctx.strokeRect(ax - 7, ay - 16, 14, 17);
+    ctx.restore();
+  }
+
   drawPlayer1280(t);
   drawParticles1280();
 
@@ -2471,6 +2649,17 @@ function render(t) {
   else renderVillage(t);
 }
 
+// Tablet quer: Spielfeld so groß wie möglich, ohne über den Rand zu ragen (Kopfleiste kann umbrechen)
+const TABLET_QUER = window.matchMedia("(pointer: coarse) and (orientation: landscape) and (min-height: 541px)");
+function passeSpielfeldAn() {
+  const wrapEl = document.getElementById("wrap");
+  if (!TABLET_QUER.matches) { canvas.style.width = ""; return; }
+  const w = wrapEl.clientWidth, h = wrapEl.clientHeight;
+  if (w > 0 && h > 0) canvas.style.width = Math.floor(Math.min(w, h * 1280 / 760)) + "px";
+}
+window.addEventListener("resize", passeSpielfeldAn);
+window.addEventListener("orientationchange", () => setTimeout(passeSpielfeldAn, 200));
+passeSpielfeldAn();
 function loop(t) { render(t); requestAnimationFrame(loop); }
 // Texte für zweijährige Ausbildungsberufe (texte.js)
 if (window.TEXTE) window.TEXTE(CONTENT);
