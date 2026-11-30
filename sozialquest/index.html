@@ -269,31 +269,35 @@ const CONTENT = {
 // =====================================================================
 const T = 20, COLS = 32, ROWS = 19;
 const MAP = [
-  "TTTTTTTTTTTTTTT==TTTTTTTTTTTTTTT",
-  "TT############################TT",
-  "TT#==HHHHH===#====#===HHHHH==#TT",
-  "TT#==HHHHH===#====#===HHHHH==#TT",
-  "TT#==HHHHH===#====#===HHHHH==#TT",
-  "TT####=D=====#====#=====D=####TT",
-  "TT#######====#====#====#######TT",
-  "TT===========PPPPPP===========TT",
-  "TT===========PFFFFP===========TT",
-  "TT===========PFFFFP===========TT",
-  "TT===========PFFFFP===========TT",
-  "TT===========PPPPPP===========TT",
-  "TT#######====#.==.#====#######TT",
-  "TT#..TTTTT..=#.==.#=..TTTTT..#TT",
-  "TT#..TTTTT..=#.==.#=..TTTTT..#TT",
-  "TT#..TTTTT..=#.==.#=..TTTTT..#TT",
-  "TT####......=#.==.#=......####TT",
-  "TT############.==.############TT",
-  "TTTTTTTTTTTTTTT==TTTTTTTTTTTTTTT"
+  "################################",
+  "#######......######............#",
+  "#####..HHHHH.######......HHHHH.#",
+  "#####..HHHHH.######..#...HHHHH.#",
+  "##.....HHHHH......#..#...HHHHH##",
+  "##.......D....#####..####..D...#",
+  "##............#................#",
+  "....#########...........########",
+  "....#########....FFFFF....######",
+  "#...##########...FFFFF...#######",
+  "#...##########...FFFFF...#######",
+  "#...##########...FFFFF....######",
+  "#...##########...#.....#########",
+  "#...#########....#####.#########",
+  "#................###############",
+  ".....#########...###############",
+  "...###########...###############",
+  "...###########...###############",
+  "################################"
 ];
 const SOLID = "T#HF";
+// Dorf-Hintergrund (eigene KI-Grafik); bis er geladen ist, zeichnet der Code das alte Dorf
+const DORF_BG = new Image();
+DORF_BG.onload = () => { try { buildVillageCache(); } catch (e) {} };
+DORF_BG.src = "bilder/dorf.webp";
 
 const HOUSES = [
-  { id: "sozialefrage", name: "Haus 1: Die soziale Frage", c: 5,  r: 2, door: { c: 7,  r: 5 } },
-  { id: "zeitstrahl",   name: "Haus 2: Der Zeitstrahl",   c: 22, r: 2, door: { c: 24, r: 5 } }
+  { id: "sozialefrage", name: "Haus 1: Die soziale Frage", c: 7,  r: 2, door: { c: 9,  r: 5 } },
+  { id: "zeitstrahl",   name: "Haus 2: Der Zeitstrahl",   c: 25, r: 2, door: { c: 27, r: 5 } }
 ];
 
 const RANKS = [
@@ -327,7 +331,7 @@ document.getElementById("btnFullscreen").addEventListener("click", () => {
 });
 
 let scene = "village";
-const player = { c: 15, r: 14, dir: "down" };
+const player = { c: 15, r: 16, dir: "up" };
 const intPlayer = { x: 890, y: 455, dir: "left", stepTick: 0 };
 let hoverStationId = null;
 
@@ -856,7 +860,7 @@ function checkAnswers() {
       roomTitleTxt.textContent = "🏛️ " + current.name + " ✅";
     }
     if (firstTime) {
-      spawnParticles(640, 392, 36);
+      spawnParticles(790, 392, 36);
     }
     fb.style.color = "#1e7a3a";
     fb.textContent = stars >= 6
@@ -1639,6 +1643,9 @@ function buildVillageCache() {
   activeCtx = villageCache.getContext("2d");
   activeCtx.imageSmoothingEnabled = false;
 
+  if (DORF_BG.complete && DORF_BG.naturalWidth) {
+    activeCtx.drawImage(DORF_BG, 0, 0, 1280, 760);
+  } else {
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const X = c * TW, Y = r * TW, k = MAP[r][c];
@@ -1669,14 +1676,14 @@ function buildVillageCache() {
     }
   }
 
-  drawMerchantStatic1280(5 * TW, 2 * TW);
-  drawParliamentStatic1280(22 * TW, 2 * TW, "red");
+  }
+  drawMerchantStatic1280(7 * TW, 2 * TW);
+  drawParliamentStatic1280(25 * TW, 2 * TW, "red");
 
-  label1280(["HAUS 1:", "DIE SOZIALE FRAGE"], 5 * TW + 100, 2 * TW + 152);
-  label1280(["HAUS 2:", "DER ZEITSTRAHL"], 22 * TW + 100, 2 * TW + 152);
+  label1280(["HAUS 1:", "DIE SOZIALE FRAGE"], 7 * TW + 100, 2 * TW + 152);
+  label1280(["HAUS 2:", "DER ZEITSTRAHL"], 25 * TW + 100, 2 * TW + 152);
 
-  drawSozialstaatStatic1280();
-  label1280(["HAUS DES SOZIALSTAATS"], 640, 270);
+  label1280(["HAUS DES SOZIALSTAATS"], 790, 270);
 
   activeCtx = prev;
 }
@@ -2306,8 +2313,8 @@ function renderVillage(t) {
       if (MAP[r][c] === "T" && isWater(c, r)) drawWater1280(c * TW, r * TW, c, r, t);
     }
   }
-  drawParliamentAnim1280(22 * TW, 2 * TW, t, "red");
-  drawSozialstaatAnim1280(t);
+  drawParliamentAnim1280(25 * TW, 2 * TW, t, "red");
+  ctx.save(); ctx.translate(150, 0); drawSozialstaatAnim1280(t); ctx.restore();
 
 
   HOUSES.forEach(h => {
