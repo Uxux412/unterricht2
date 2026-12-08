@@ -36,6 +36,8 @@ window.INHALTE = {
       kurz: 'Besatzungszeit, Potsdamer Konferenz und doppelte Staatsgründung.' },
     { id: 'revolution-1789', fach: 'geschichte', name: 'Französische Revolution',
       kurz: 'Ancien Régime, Sturm auf die Bastille und die Proteste von heute.' },
+    { id: 'bundesstaat', fach: 'gemeinschaftskunde', name: 'Föderalismus',
+      kurz: 'Bund, Länder und Hauptstädte: Karten zum Anklicken und Einordnen.' },
     { id: 'quizze', fach: 'spiele', name: 'Quizze „1, 2, 3 oder 4“',
       kurz: 'Fragen für die Ecken rot, grün, blau – auflösen per Knopfdruck.' },
     { id: 'lernspiele', fach: 'spiele', name: 'Lernspiele',
@@ -47,6 +49,10 @@ window.INHALTE = {
   ],
 
   materialien: [
+    { id: 'foederalismus-karte', name: 'Föderalismus: Bundesländer und Hauptstädte (Karte)',
+      bereich: 'bundesstaat', pfad: 'gemeinschaftskunde/foederalismus-karte/index.html', status: 'aktiv', datum: '2026-12-08',
+      kurz: 'Interaktive Karte in drei Stufen: Deutschland-Umriss, 16 Bundesländer ohne Namen, Hauptstädte zum Anklicken. Mit Lösungsknopf.',
+      merkmale: ['Karte', 'Interaktiv', 'Auflösung'] },
     { id: 'rundgemaelde', name: 'Rundgemälde von Europa im August 1849',
       bereich: 'revolution-1848', pfad: 'rundgemaelde/index.html', status: 'aktiv', datum: '2026-10-26',
       kurz: 'Interaktive Bildanalyse der Karikatur von Ferdinand Schröder mit Stationen D1–D7, Arbeitsblatt M1 und Historikerurteil D8.',
