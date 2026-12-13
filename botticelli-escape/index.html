@@ -347,7 +347,7 @@ footer a{color:var(--muted)}
     <div class="panel" style="text-align:left" id="finalQ"></div>
     <div class="panel" style="text-align:left" id="reflect" hidden>
       <h2>Zum Weiterdenken</h2>
-      <p style="margin:.3em 0">Botticelli malte Frieden mitten in einer Zeit voller Angst.<br>Wo wünschst du dir heute Frieden – in der Welt, in deiner Umgebung, bei dir selbst?</p>
+      <p style="margin:.3em 0">Botticelli malte Frieden mitten in einer Zeit voller Angst.<br>Wo wünschst du dir heute Frieden – in der Welt, in deiner Umgebung, bei dir selbst?<br>Kann ein Bild oder eine Geschichte etwas zum Frieden beitragen?</p>
     </div>
     <div><button class="btn ghost" id="btnAgain">↺ Noch einmal spielen</button></div>
   </div>
@@ -370,12 +370,12 @@ footer a{color:var(--muted)}
     <ol>
       <li>Inschrift: 3½ Jahre (Hälfte von 7; Offb 11–12), Bedeutung: begrenzte Zeit des Bösen → R</li>
       <li>Engelreigen: 12 Engel; 12 = Vollständigkeit → E</li>
-      <li>Dach: Weiß = Glaube, Grün = Hoffnung, Rot = Liebe (gängige Deutung, 1 Kor 13,13) → F</li>
+      <li>Dach: Weiß = Glaube, Rot = Liebe, Grün = Hoffnung (gängige Deutung, 1 Kor 13,13) → F</li>
       <li>Krippe: bei Lukas Krippe, Windeln, Hirten; nicht Ochs, Esel, Stall (Tiere: Jes 1,3) → D</li>
       <li>Besucher: Hirten, Krippe, Windeln → Lukas; Stern, Sterndeuter, Weihrauch, Herodes → Matthäus; Matthäus nennt keine Zahl → I</li>
       <li>Unten: Olivenzweige; Zeichen des Friedens (Gen 8,11) → E</li>
     </ol>
-    <p>Lösungswort <b>FRIEDE</b>, Abschlussfrage: Lk 2,14. Diesen Kasten zeigt die Seite nur mit <code>?lehrer</code> am Ende der Adresse.</p>
+    <p>Lösungswort <b>FRIEDE</b>, Abschlussfrage: Die Engel sprechen Lk 2,14. Diesen Kasten zeigt die Seite nur mit <code>?lehrer</code> am Ende der Adresse.</p>
   </details>
   <p>Gemälde: Sandro Botticelli, <i>Mystische Geburt</i>, 1500, National Gallery London; <i>Anbetung der Könige</i>, um 1475, Uffizien Florenz. Beide gemeinfrei, geladen von Wikimedia Commons.<br>
     Werkstatt, Bücher und Spielfigur: eigene KI-Grafiken. Texte, Nacherzählungen und Rätsel: eigene Arbeit. Bibelzitate: Lutherbibel 1912 (gemeinfrei).</p>
@@ -438,8 +438,8 @@ var INTRO=[
  {t:"Buongiorno! Ich bin <b>Sandro Botticelli</b>, Maler aus Florenz. Geboren um 1445, gestorben 1510. Ich bin also seit über 500 Jahren tot – aber für euch mache ich heute eine Ausnahme."},
  {t:"Ich habe für die mächtige Familie Medici gemalt, im Vatikan Wände der Sixtinischen Kapelle und die <b>„Geburt der Venus“</b>. Vielleicht kennt ihr die Dame in der Muschel."},
  {t:"Wie ich aussehe? Schaut her. Das ist meine <b>„Anbetung der Könige“</b>, gemalt um 1475. Die Sterndeuter knien vor Maria und dem Kind – und drum herum stehen lauter feine Herren aus Florenz.", show:true},
- {t:"Ganz <b>rechts am Rand</b>, der Mann im <b>gelben Mantel</b>, der euch direkt anschaut: Das bin ich, mit etwa 30 Jahren. Ich habe mich einfach selbst mit ins Weihnachtsbild gemalt. So sehen es jedenfalls die Kunsthistoriker.", show:true, ring:true},
- {t:"Jetzt springen wir ins Jahr <b>1500</b>. Florenz hat Angst: Krieg, Seuchen, und viele sagen, die Welt geht bald unter. Zwei Jahre vorher wurde hier der Bußprediger Savonarola hingerichtet."},
+ {t:"Ganz <b>rechts am Rand</b>, der Mann im <b>gelben Mantel</b>, der euch direkt anschaut: Das bin ich, mit etwa 30 Jahren. Ich habe mich einfach selbst mit ins Weihnachtsbild gemalt. So sehen es jedenfalls die Fachleute für Kunst.", show:true, ring:true},
+ {t:"Jetzt springen wir ins Jahr <b>1500</b>. Florenz hat Angst: Krieg, Seuchen, und viele sagen, die Welt geht bald unter. Zwei Jahre vorher wurde hier ein strenger Prediger hingerichtet."},
  {t:"In dieser Zeit male ich ein Weihnachtsbild, die <b>„Mystische Geburt“</b>. Darin verstecke ich eine Botschaft: ein einziges Wort."},
  {t:"Ohne die Geschichten dahinter findet ihr es nie. Also: Kommt in meine Werkstatt. Lest zuerst meine <b>zwei Bücher</b>, dann mein <b>Malerheft</b>. Erst dann zeige ich euch das Bild.", last:true}
 ];
@@ -462,11 +462,11 @@ introShow();
 
 /* ---------- Zustand ---------- */
 var START=12*60, PEN=30, S;
-function reset(){ S={timed:true,left:START,timer:null,over:false,err:0,hints:0,words:{},heftOpen:false,flipped:{},bildOpen:false,done:{},letters:[],hintShown:{},steps:{}}; }
+function reset(){ S={timed:true,left:START,timer:null,over:false,err:0,hints:0,words:{},heftOpen:false,flipped:{},bildOpen:false,done:{},letters:[],hintShown:{},steps:{},miss:{},warned:false}; }
 reset();
 
 /* ---------- Sprüche ---------- */
-var BADLINES=["Steht das im Buch? Schaut nach. Ich warte – ich bin seit 500 Jahren tot.","Drei Monate habe ich an dieser Stelle gemalt. Schaut noch einmal genau hin.","Nein. Mein Malerheft liegt in der Werkstatt, falls ihr nachsehen wollt.","Auch große Maler irren sich. Aber hier irrt ihr.","Fast. Savonarola hätte jetzt gepredigt. Ich sage nur: noch einmal."];
+var BADLINES=["Steht das im Buch? Schaut nach. Ich warte seit 1510 – ich habe Zeit.","Drei Monate habe ich an dieser Stelle gemalt. Schaut noch einmal genau hin.","Nein. Mein Malerheft liegt in der Werkstatt, falls ihr nachsehen wollt.","Auch große Maler irren sich. Aber hier irrt ihr.","Fast. Noch einmal!"];
 var OKLINES=["Bravo!","Ihr habt ein gutes Auge.","Genau so habe ich es gemeint.","Ihr lest besser als mancher Kardinal.","Perfetto!"];
 function say(a){return a[Math.floor(Math.random()*a.length)];}
 
@@ -475,7 +475,7 @@ var BOOKS={
  luk:{title:"Die Weihnachtsgeschichte nach Lukas", img:"img/buch-lukas.png", ref:"nach Lukas 2,1–20",
   pages:[
    "Kaiser Augustus in Rom befiehlt: Alle Menschen in seinem Reich sollen gezählt werden. Darum macht sich Josef mit Maria auf den Weg nach Betlehem, in die Stadt seiner Vorfahren. Maria ist schwanger.",
-   "In Betlehem gibt es für die beiden keinen Platz in der Herberge. Dort bringt Maria ihren Sohn zur Welt. Sie wickelt ihn in Windeln und legt ihn in eine Krippe, einen Futtertrog für Tiere.",
+   "In Betlehem bringt Maria ihren Sohn zur Welt. Sie wickelt ihn in Windeln und legt ihn in eine Krippe, einen Futtertrog für Tiere. Denn in der Herberge ist kein Platz für sie.",
    "In der Nähe wachen Hirten in der Nacht bei ihren Schafen. Plötzlich steht ein Engel vor ihnen und sagt: „Fürchtet euch nicht! Heute ist euch der Retter geboren.“ Dann loben viele Engel Gott:|QUOTE|Die Hirten laufen los und finden das Kind, genau wie es der Engel gesagt hat."
   ],
   quote:{t:"Ehre sei Gott in der Höhe und Friede auf Erden und den Menschen ein Wohlgefallen.",s:"Lukas 2,14 (Luther 1912)"},
@@ -484,7 +484,7 @@ var BOOKS={
   pages:[
    "Jesus wird in Betlehem geboren. Zu dieser Zeit regiert König Herodes. Da kommen Sterndeuter aus dem Osten nach Jerusalem, gelehrte Männer, die den Himmel beobachten. Sie fragen: „Wo ist der neugeborene König der Juden? Wir haben seinen Stern aufgehen sehen.“",
    "König Herodes erschrickt. Er hat Angst um seine Macht. Heimlich schickt er die Sterndeuter nach Betlehem: „Sucht das Kind und sagt mir dann Bescheid. Ich will es auch anbeten.“ Doch das ist gelogen.",
-   "Der Stern zieht vor ihnen her und bleibt über dem Haus stehen, in dem das Kind ist. Sie fallen vor ihm nieder und schenken ihm Gold, Weihrauch und Myrrhe. Im Traum werden sie gewarnt und ziehen auf einem anderen Weg heim – nicht zu Herodes."
+   "Der Stern zieht vor ihnen her und bleibt über dem Ort stehen, wo das Kind ist. Sie gehen in das Haus, fallen vor ihm nieder und schenken ihm Gold, Weihrauch und Myrrhe. Im Traum werden sie gewarnt und ziehen auf einem anderen Weg heim – nicht zu Herodes."
   ],
   clues:[["Gelehrte, die den Himmel beobachten.","Sterndeuter"],["Der König, der Angst um seine Macht hat.","Herodes"],["Das Zeichen am Himmel, dem sie folgen.","Stern"],["Ein Geschenk aus Harz, das beim Verbrennen duftet.","Weihrauch"]]}
 };
@@ -523,15 +523,17 @@ function openBook(k){
       if(hit && S.words[hit[1]]) sp.classList.add("found");
       sp.onclick=function(){
         if(hit){ if(!S.words[hit[1]]){ S.words[hit[1]]=k; refreshWerk(); sayTxt=bookDone(k)?"Alle vier! Dieses Buch ist geschafft. Schließt es und öffnet das nächste.":say(OKLINES)+" Noch "+b.clues.filter(function(c){return !S.words[c[1]];}).length+" Wörter."; draw(); } }
-        else { sp.classList.remove("nope"); void sp.offsetWidth; sp.classList.add("nope"); }
+        else { sp.classList.remove("nope"); void sp.offsetWidth; sp.classList.add("nope"); S.miss[k]=(S.miss[k]||0)+1; if(S.miss[k]>=3){ S.err++; penalty(); refreshHud(); sayTxt="Nicht raten – lesen!"; draw(); } }
       };
     });
     $("pPrev").onclick=function(){p--;draw();};
     $("pNext").onclick=function(){p++;draw();};
     $("bkHint").onclick=function(){
-      var key="book"+k+p;
+      var key="book"+k+p, hits=[];
+      body.querySelectorAll(".page .w").forEach(function(sp){ if(!sp.classList.contains("found") && b.clues.some(function(c){return norm(c[1])===sp.dataset.w;})) hits.push(sp); });
+      if(!hits.length){ sayTxt="Hier fehlt euch nichts – blättert weiter."; draw(); return; }
       if(!S.hintShown[key]){S.hintShown[key]=true;S.hints++;penalty();refreshHud();}
-      body.querySelectorAll(".page .w").forEach(function(sp){ if(!sp.classList.contains("found") && b.clues.some(function(c){return norm(c[1])===sp.dataset.w;})){ sp.style.background="#f0c75e"; setTimeout(function(){ sp.style.background=""; },1500);} });
+      hits.forEach(function(sp){ sp.style.background="#f0c75e"; setTimeout(function(){ sp.style.background=""; },1500); });
     };
   }
   draw(); openModal();
@@ -539,22 +541,19 @@ function openBook(k){
 
 /* ---------- Malerheft ---------- */
 var CARDS=[
- {f:'<span class="big">3</span>',b:"<b>Drei</b>Gott als Vater, Sohn und Heiliger Geist. Bei Matthäus: drei Geschenke."},
- {f:'<span class="big">7</span>',b:"<b>Sieben</b>Die Zahl der Fülle: In sieben Tagen ist die Schöpfung vollendet."},
+ {f:'<span class="big">3</span>',b:"<b>Drei</b>Christen glauben an Gott als Vater, Sohn und Heiliger Geist. Bei Matthäus: drei Geschenke."},
+ {f:'<span class="big">7</span>',b:"<b>Sieben</b>Die heilige Zahl: In sieben Tagen ist die Schöpfung fertig."},
  {f:'<span class="big">3½</span>',b:"<b>Dreieinhalb</b>Die Hälfte von 7. In der Offenbarung: die begrenzte Zeit, in der das Böse wüten darf. Dann ist Schluss."},
  {f:'<span class="big">12</span>',b:"<b>Zwölf</b>Vollständigkeit: 12 Stämme Israels, 12 Apostel. Sie steht für das ganze Volk Gottes."},
- {f:'<span class="big">40</span>',b:"<b>Vierzig</b>Zeit der Prüfung: 40 Tage Sintflut, 40 Jahre Wüste, 40 Tage Fastenzeit."},
  {f:'<span class="sw" style="background:#f6f3ea"></span>Weiß',b:"<b>Weiß</b>Licht und Reinheit – oft auch Zeichen für den Glauben."},
  {f:'<span class="sw" style="background:#4f8a3a"></span>Grün',b:"<b>Grün</b>Frühling, neues Wachsen – Zeichen der Hoffnung."},
- {f:'<span class="sw" style="background:#b3261e"></span>Rot',b:"<b>Rot</b>Herz, Feuer, Blut – Zeichen der Liebe."},
- {f:'<span class="sw" style="background:#2a4f9c"></span>Blau',b:"<b>Blau</b>Farbe des Himmels. Maria trägt fast immer Blau. Das Blau aus dem Stein Lapislazuli war so teuer wie Gold."},
- {f:'<span class="sw" style="background:linear-gradient(135deg,#f8e2a0,#b48a3c)"></span>Gold',b:"<b>Gold</b>Der Himmel Gottes, das Ewige. Darum malen Künstler den Himmel oft golden."}
+ {f:'<span class="sw" style="background:#b3261e"></span>Rot',b:"<b>Rot</b>Herz, Feuer, Blut – Zeichen der Liebe."}
 ];
 function openHeft(){
   if(!S.heftOpen){ wsSay("Das Malerheft ist versiegelt. Erst wenn ihr in <b>beiden Büchern</b> alle Wörter gefunden habt, breche ich das Siegel."); return; }
   $("mTitle").textContent="Botticellis Malerheft";
   var body=$("mBody");
-  body.innerHTML='<p class="info" style="margin-top:0">Maler zu meiner Zeit malten nichts zufällig. Zahlen und Farben hatten eine Bedeutung. <b>Dreht alle 10 Karten um</b> und merkt euch, was draufsteht.</p><div class="cards" id="cards"></div><p class="note">Die Bedeutungen der Farben sind verbreitete Deutungen, keine festen Regeln.</p><div class="msg" id="heftMsg"></div>';
+  body.innerHTML='<p class="info" style="margin-top:0">Maler zu meiner Zeit malten nichts zufällig. Zahlen und Farben hatten eine Bedeutung. <b>Dreht alle Karten um</b> und merkt euch, was draufsteht.</p><div class="cards" id="cards"></div><p class="note">Die Bedeutungen der Farben sind verbreitete Deutungen, keine festen Regeln.</p><div class="msg" id="heftMsg"></div><div class="actions"><button class="btn" id="toBild" hidden>Zum Bild →</button></div>';
   var c=$("cards");
   CARDS.forEach(function(cd,i){
     var b=document.createElement("button"); b.className="card"+(S.flipped[i]?" flip":""); b.setAttribute("aria-label","Karte umdrehen");
@@ -567,7 +566,7 @@ function openHeft(){
 }
 function checkHeft(){
   var n=Object.keys(S.flipped).length, m=$("heftMsg");
-  if(m) { m.textContent=n<CARDS.length?("Umgedreht: "+n+" von "+CARDS.length):"Alle Karten gelesen. Das Bild auf der Staffelei ist frei!"; m.className="msg"+(n>=CARDS.length?" good":""); }
+  if(m) { m.textContent=n<CARDS.length?("Umgedreht: "+n+" von "+CARDS.length):"Alle Karten gelesen!"; m.className="msg"+(n>=CARDS.length?" good":""); var tb=$("toBild"); if(tb){ tb.hidden=n<CARDS.length; tb.onclick=function(){closeM(); goBild();}; if(n>=CARDS.length) setTimeout(function(){tb.scrollIntoView({behavior:"smooth",block:"center"});},300); } }
   if(n>=CARDS.length && !S.bildOpen){ S.bildOpen=true; refreshWerk(); wsSay("Ihr seid bereit. Geht zur <b>Staffelei</b> und zieht das Tuch weg. Ab dann läuft die Zeit!"); }
 }
 
@@ -622,7 +621,7 @@ function showClock(){
 }
 function tick(){
   S.left--; showClock();
-  if(S.left===120) bSay("Die Kerze brennt herunter … noch zwei Minuten.");
+  if(S.left<=120&&!S.warned){S.warned=true;bSay("Die Kerze brennt herunter … noch zwei Minuten.");}
   if(S.left<=0){ clearInterval(S.timer); S.timer=null; S.over=true; S.timed=false; showClock(); bSay("Die Zeit ist um. Aber ich bin geduldig – spielt ohne Uhr zu Ende."); }
 }
 function penalty(){
@@ -638,25 +637,25 @@ function bSay(t){ type($("bTxt"),t); }
 
 /* ---------- Rätsel ---------- */
 var R=[
- {id:"inschrift",title:"Die Inschrift",letter:"R",x:50,y:2.5,crop:[0,0,100,5],zones:[[0,0,100,5]],
-  info:'<p>Ganz oben steht ein Satz auf <b>Griechisch</b>. Ich habe ihn selbst geschrieben. Frei übersetzt:</p><div class="quote">„Ich, Sandro, malte dieses Bild am Ende des Jahres 1500, in den Wirren Italiens … nach dem 11. Kapitel der Offenbarung des Johannes, in der Zeit, in der der Teufel für <b>____ Jahre</b> losgelassen ist. Danach wird er gefesselt, und wir werden ihn niedergetreten sehen wie auf diesem Bild.“</div>',
+ {id:"inschrift",title:"Die Inschrift",letter:"R",x:50,y:5,crop:[0,0,100,5],zones:[[0,0,100,5]],
+  info:'<p>Ganz oben steht ein Satz auf <b>Griechisch</b>. Ich habe ihn selbst geschrieben. Frei übersetzt:</p><div class="quote">„Ich, Alessandro, malte dieses Bild am Ende des Jahres 1500, in den Unruhen Italiens … nach dem 11. Kapitel der Offenbarung des Johannes, in der Zeit, in der der Teufel für <b>____ Jahre</b> losgelassen ist. Danach wird er nach dem 12. Kapitel gefesselt, und wir werden ihn niedergetreten sehen wie auf diesem Bild.“</div>',
   steps:[
-   {type:"text",q:"Wie viele Jahre ist der Teufel los? Tipp aus dem Malerheft: die Hälfte der Zahl der Fülle.",ok:["3,5","3.5","3½","31/2","3 1/2","dreieinhalb","drei einhalb"],hint:"Die Zahl der Fülle ist 7. Die Hälfte davon?"},
-   {type:"mc",q:"Was will ich mit dieser halben Zahl sagen?",opts:["Das Böse hat nur begrenzte Zeit – dann ist Schluss.","Der Teufel ist halb so stark wie Gott.","Das Bild ist erst zur Hälfte fertig."],ok:0,hint:"Schaut auf die Karte 3½ im Malerheft."}],
+   {type:"text",q:"Wie viele Jahre ist der Teufel los? Die Antwort steht im Malerheft.",ok:["3,5","3.5","3½","31/2","dreieinhalb"],hint:"Die Karte zur Offenbarung: die Hälfte von 7."},
+   {type:"mc",q:"Was will ich mit dieser halben Zahl sagen?",opts:["Der Teufel ist halb so stark wie Gott.","Das Böse hat nur begrenzte Zeit – dann ist Schluss.","Die Welt geht in dreieinhalb Jahren unter."],ok:1,hint:"Schaut auf die Karte 3½ im Malerheft."}],
   expl:"Die Offenbarung des Johannes, das letzte Buch der Bibel, spricht von dreieinhalb Jahren, in denen das Böse wüten darf. Um 1500 dachten viele, diese Zeit sei jetzt. Meine Botschaft: Es ist schlimm – aber es hört auf."},
  {id:"reigen",title:"Der Engelreigen",letter:"E",x:50,y:17,crop:[0,4,100,30],zones:[[0,5,100,28]],
   info:'<p>Über dem Stall öffnet sich der <b>goldene Himmel</b>. Engel fassen sich an den Händen und tanzen im Kreis. Sie tragen weiße, rote und grüne Gewänder.</p>',
   steps:[
    {type:"num",q:"Wie viele Engel tanzen im Kreis?",ok:12,hint:"Zählt im Uhrzeigersinn und merkt euch, bei welchem Engel ihr anfangt."},
-   {type:"mc",q:"Warum gerade diese Zahl? Schaut ins Malerheft.",opts:["Sie steht für Vollständigkeit: Der ganze Himmel feiert mit.","Das Jahr hat 12 Monate.","Botticelli hatte 12 Schüler."],ok:0,hint:"12 Stämme, 12 Apostel …"}],
+   {type:"mc",q:"Warum gerade diese Zahl? Schaut ins Malerheft.",opts:["Zwölf Monate: Das Jahr ist vollendet.","Zwölf Stämme: Nur Israel feiert.","Vollständigkeit: Der ganze Himmel feiert mit."],ok:2,hint:"12 Stämme, 12 Apostel …"}],
   expl:"<b>12</b> Engel – die Zahl der Vollständigkeit. Und schaut auf ihre Farben: Weiß, Rot, Grün. Diese drei Farben kommen gleich noch einmal."},
  {id:"dach",title:"Die Engel auf dem Dach",letter:"F",x:50,y:41,crop:[25,31,50,17],zones:[[0,33,100,13]],
-  info:'<p>Auf dem Dach des Stalls knien drei Engel in <b>Weiß</b>, <b>Grün</b> und <b>Rot</b>. Viele deuten sie als die drei großen Tugenden, von denen Paulus schreibt:</p><div class="quote">„Nun aber bleibt Glaube, Hoffnung, Liebe, diese drei; aber die Liebe ist die größte unter ihnen.“<span class="src">1. Korinther 13,13 (Luther 1912)</span></div>',
+  info:'<p>Auf dem Dach knien drei Engel: links in <b>Weiß</b>, in der Mitte in <b>Rot</b>, rechts in <b>Grün</b>. Viele sehen darin Glaube, Hoffnung und Liebe, von denen Paulus schreibt:</p><div class="quote">„Nun aber bleibt Glaube, Hoffnung, Liebe, diese drei; aber die Liebe ist die größte unter ihnen.“<span class="src">1. Korinther 13,13 (Luther 1912)</span></div>',
   steps:[
-   {type:"match",q:"Ordnet zu – mit dem Wissen aus dem Malerheft:",pairs:[["Weiß","Glaube"],["Grün","Hoffnung"],["Rot","Liebe"]],choices:["Glaube","Hoffnung","Liebe"],hint:"Grün ist bis heute die Farbe der Hoffnung."}],
+   {type:"match",q:"Ordnet zu – mit dem Wissen aus dem Malerheft:",pairs:[["Weiß","Glaube"],["Rot","Liebe"],["Grün","Hoffnung"]],choices:["Glaube","Hoffnung","Liebe"],hint:"Grün ist bis heute die Farbe der Hoffnung."}],
   expl:"<b>Weiß</b> = Glaube, <b>Grün</b> = Hoffnung, <b>Rot</b> = Liebe. Das ist eine verbreitete Deutung; ich selbst habe sie nicht aufgeschrieben."},
  {id:"krippe",title:"Die Krippe",letter:"D",x:50,y:63,crop:[20,45,60,31],zones:[[20,46,60,32]],
-  info:'<p>In der Mitte kniet <b>Maria</b> in ihrem blauen Mantel vor dem Kind. Daneben sitzt <b>Josef</b>. Dahinter ein Stall mit <b>Ochs und Esel</b>. Aber: Was davon steht wirklich bei Lukas?</p>',
+  info:'<p>In der Mitte kniet <b>Maria</b> in ihrem blauen Mantel vor dem Kind. Daneben sitzt <b>Josef</b>. Darüber ein Strohdach vor einer Felshöhle, daneben <b>Ochs und Esel</b>. Aber: Was davon steht wirklich bei Lukas?</p>',
   steps:[
    {type:"multi",q:"Tippt alles an, was im Lukas-Buch vorkommt – und nur das.",opts:["Krippe","Ochs","Windeln","Esel","Stall","Hirten"],ok:[0,2,5],hint:"Blättert im Lukas-Buch. Von Tieren und einem Stall steht dort nichts – nur von einer Herberge ohne Platz."}],
   expl:"Lukas erzählt von <b>Krippe, Windeln und Hirten</b>. Ochs, Esel und Stall stehen in keiner biblischen Weihnachtsgeschichte. Die Tiere kommen aus dem Buch <b>Jesaja 1,3</b>: Der Ochse kennt seinen Herrn und der Esel die Krippe. Christen haben das auf Jesus bezogen. Matthäus spricht übrigens von einem <b>Haus</b>."},
@@ -669,9 +668,9 @@ var R=[
  {id:"unten",title:"Ganz unten",letter:"E",x:50,y:88,crop:[0,77,100,23],zones:[[0,78,100,22]],
   info:'<p>Schaut auf den unteren Rand: Drei Engel <b>umarmen</b> drei Menschen. Und am Rand verkriechen sich kleine dunkle Gestalten in Spalten der Erde: <b>Teufel</b>. Das habe ich oben in der Inschrift angekündigt.</p>',
   steps:[
-   {type:"mc",q:"Was tragen die Engel in den Händen – im ganzen Bild immer wieder?",opts:["Olivenzweige","Schwerter","Kerzen"],ok:0,hint:"Grüne Zweige mit schmalen Blättern."},
-   {type:"mc",q:"Wofür steht der Olivenzweig?",opts:["Für den Frieden – seit die Taube nach der Sintflut einen Olivenzweig zu Noah bringt.","Für Reichtum – Olivenöl war teuer.","Für den Sieg im Krieg."],ok:0,hint:"Denkt an Noah und die Arche (Genesis 8,11)."}],
-  expl:"Der <b>Olivenzweig</b> ist seit Noah das Zeichen dafür, dass das Unheil vorbei ist. Engel und Menschen sind versöhnt, das Böse flieht. Jetzt habt ihr alles, um meine Botschaft zu lesen."}
+   {type:"mc",q:"Was tragen die Engel in den Händen – im ganzen Bild immer wieder?",opts:["Palmzweige","Olivenzweige","Lorbeerzweige"],ok:1,hint:"Kleine, silbergrüne Blätter – wie bei Noahs Taube."},
+   {type:"mc",q:"Wofür steht der Olivenzweig?",opts:["Für den Sieg – wie der Lorbeerkranz.","Für Reichtum – Olivenöl war teuer.","Für den Frieden – seit die Taube Noah einen Olivenzweig bringt."],ok:2,hint:"Denkt an Noah und die Arche (Genesis 8,11)."}],
+  expl:"Der <b>Olivenzweig</b> ist seit Noah das Zeichen dafür, dass das Unheil vorbei ist. So zeige ich: Engel und Menschen sind versöhnt, das Böse flieht. Jetzt habt ihr alles, um meine Botschaft zu lesen."}
 ];
 
 var paintSrc=null, paintTried=false;
@@ -741,15 +740,15 @@ function renderStep(r){
   if(st.type==="num"||st.type==="text"){
     var go=function(){ var v=$("inp").value.trim(); if(!v){$("mMsg").textContent="Gebt erst etwas ein.";$("mMsg").className="msg";return;}
       var ok, lv=v.toLowerCase();
-      if(st.type==="num") ok=parseInt(v,10)===st.ok; else ok=st.ok.indexOf(lv.replace(/\s+/g," "))>=0||st.ok.indexOf(lv.replace(/\s+/g,""))>=0;
-      if(ok){ $("go").disabled=true; next(r); } else fail(st.type==="num"?(parseInt(v,10)<st.ok?"Zu wenig. Zählt noch einmal.":"Zu viele. Zählt noch einmal."):null); };
+      if(st.type==="num") ok=parseInt(v,10)===st.ok; else { lv=lv.replace(/jahren?|jahre/g,"").replace(/\s+/g,""); ok=st.ok.indexOf(lv)>=0; }
+      if(ok){ $("go").disabled=true; next(r); } else fail(st.type==="num"?"Falsch. Zählt noch einmal.":null); };
     $("go").onclick=go; $("inp").onkeydown=function(e){if(e.key==="Enter")go();};
   }
   if(st.type==="match"||st.type==="sort"){
     var lst=st.type==="match"?st.pairs:st.items;
-    $("go").onclick=function(){ var empty=false,ok=true; lst.forEach(function(p,k){var v=$("m"+k).value; if(!v)empty=true; if(v!==p[1])ok=false;});
-      if(empty){$("mMsg").textContent="Ordnet zuerst alles zu.";$("mMsg").className="msg";return;}
-      if(ok){ $("go").disabled=true; next(r);} else fail("Noch nicht alles richtig."); };
+    $("go").onclick=function(){ var empty=false,n=0; lst.forEach(function(p,k){var el=$("m"+k),v=el.value; if(!v)empty=true; el.style.borderColor=""; if(v&&v!==p[1]){n++; el.style.borderColor="var(--red)";}});
+      if(empty&&!n){$("mMsg").textContent="Ordnet zuerst alles zu.";$("mMsg").className="msg";return;}
+      if(!n&&!empty){ $("go").disabled=true; next(r);} else if(n) fail(n+" Zuordnung(en) falsch – rot markiert."); else {$("mMsg").textContent="Ordnet zuerst alles zu.";$("mMsg").className="msg";} };
   }
   if(st.type==="multi"){
     t.querySelectorAll(".chip").forEach(function(c){ c.onclick=function(){ c.classList.toggle("sel"); c.setAttribute("aria-pressed",String(c.classList.contains("sel"))); }; });
@@ -763,7 +762,7 @@ function renderStep(r){
 }
 function fail(t){
   S.err++; penalty(); refreshHud();
-  $("mMsg").textContent=t||"Leider falsch."; $("mMsg").className="msg bad";
+  $("mMsg").textContent=(t?t+" ":"")+say(BADLINES); $("mMsg").className="msg bad";
   bSay(say(BADLINES));
   document.body.classList.remove("hit"); void document.body.offsetWidth; document.body.classList.add("hit");
 }
@@ -804,13 +803,13 @@ function finish(){
   var sc=S.err+S.hints; $("eRank").textContent=sc===0?"Meister":sc<=2?"Geselle":sc<=5?"Lehrling":"Pilger";
   type($("endTxt"),"<b>Friede.</b> Das ist meine Botschaft. Mitten in einer Zeit voller Angst habe ich gemalt: Mit diesem Kind beginnt der Friede zwischen Himmel und Erde. Eine letzte Frage noch …");
   var Q=$("finalQ");
-  var opts=["„Wir haben seinen Stern aufgehen sehen.“","„Ehre sei Gott in der Höhe und Friede auf Erden und den Menschen ein Wohlgefallen.“","„Fürchtet euch nicht! Heute ist euch der Retter geboren.“"];
-  Q.innerHTML='<h2>In welchem Satz aus meinen Büchern steht das Wort?</h2><div class="opts">'+opts.map(function(o,k){return '<button class="opt" data-k="'+k+'">'+o+'</button>';}).join("")+'</div><div class="msg" id="fMsg"></div>';
+  var opts=["Die Hirten","Die Engel","Maria"];
+  Q.innerHTML='<h2>Wer spricht diesen Satz?</h2><p class="info" style="margin:0 0 .6em"><i>„Ehre sei Gott in der Höhe und Friede auf Erden und den Menschen ein Wohlgefallen.“</i></p><div class="opts">'+opts.map(function(o,k){return '<button class="opt" data-k="'+k+'">'+o+'</button>';}).join("")+'</div><div class="msg" id="fMsg"></div>';
   Q.querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){
     if(+b.dataset.k===1){ b.classList.add("right"); Q.querySelectorAll(".opt").forEach(function(x){x.disabled=true;});
-      $("fMsg").innerHTML="Richtig: <b>Lukas 2,14</b>. Das singen die Engel bei den Hirten. Und genau diesen Frieden habe ich in mein Bild gemalt."; $("fMsg").className="msg good";
+      $("fMsg").innerHTML="Richtig: die <b>Engel</b> bei den Hirten (Lukas 2,14). Und genau diesen Frieden habe ich in mein Bild gemalt."; $("fMsg").className="msg good";
       $("reflect").hidden=false; setTimeout(function(){$("reflect").scrollIntoView({behavior:"smooth",block:"center"});},200); }
-    else { b.classList.add("wrong"); b.disabled=true; $("fMsg").textContent="Nicht dieser. Welcher Satz enthält das Wort?"; $("fMsg").className="msg bad"; }
+    else { b.classList.add("wrong"); b.disabled=true; $("fMsg").textContent="Nicht ganz. Schaut im Lukas-Buch auf Seite 3."; $("fMsg").className="msg bad"; }
   }; });
   $("reflect").hidden=true;
 }
