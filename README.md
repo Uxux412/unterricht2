@@ -16,7 +16,6 @@ assets/site.js          baut Kopfzeile, Navigation, Brotkrumen, Kacheln, QR-Fens
 assets/qrcode.js        erzeugt die QR-Codes im Browser (qrcode-generator von Kazuhiko Arase, MIT-Lizenz)
 rundgemaelde/           Material: Rundgemälde von Europa 1849
 besatzung.html          Material: Strukturlegen Deutschland 1945–1949
-risiko/                 Spiel: Risiko-Begleiter (Würfeln, Rechner, Regeln)
 ```
 
 ## Neues Material

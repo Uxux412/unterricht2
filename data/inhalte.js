@@ -26,7 +26,7 @@ window.INHALTE = {
     { id: 'gemeinschaftskunde', name: 'Gemeinschaftskunde', ordner: 'gemeinschaftskunde', icon: 'waage',
       kurz: 'Politisches System, Gesellschaft, Recht und internationale Politik.' },
     { id: 'spiele', name: 'Spiele', ordner: 'spiele', icon: 'wuerfel',
-      kurz: 'Lernspiele, Quizze und Hilfen fürs Spielen am echten Brett.' }
+      kurz: 'Lernspiele, Escape Rooms und Quizze.' }
   ],
 
   bereiche: [
@@ -43,9 +43,7 @@ window.INHALTE = {
     { id: 'lernspiele', fach: 'spiele', name: 'Lernspiele',
       kurz: 'Pixel-Abenteuer: durchs Dorf laufen und in den Hütten Aufgaben lösen.' },
     { id: 'escape-rooms', fach: 'spiele', name: 'Escape Rooms',
-      kurz: 'Gegen die Uhr: Gegenstände untersuchen, Fallen entlarven, den Türcode knacken.' },
-    { id: 'brettspiele', fach: 'spiele', name: 'Brettspiele',
-      kurz: 'Begleiter, die neben dem Spielbrett auf Tablet oder Handy laufen.' }
+      kurz: 'Gegen die Uhr: Gegenstände untersuchen, Fallen entlarven, den Türcode knacken.' }
   ],
 
   materialien: [
@@ -120,10 +118,6 @@ window.INHALTE = {
     { id: 'phishing-escape', name: 'Escape Room: Phishing erkennen („Nachtschicht“)',
       bereich: 'escape-rooms', pfad: 'phishing-escape/index.html', status: 'aktiv', datum: '2026-11-25',
       kurz: 'Ein Hacker hat das Büro verriegelt: Phishing-Mails entlarven, Warnzeichen in der SMS finden, den echten Bank-Link wählen – 10 Minuten bis zur Tür. Ab Klasse 8 und für Fortbildungen.',
-      merkmale: ['Escape Room', 'Handy', 'Medienbildung'] },
-    { id: 'risiko', name: 'Risiko-Begleiter',
-      bereich: 'brettspiele', pfad: 'risiko/index.html', status: 'aktiv', datum: '2026-10-26',
-      kurz: 'Würfeln mit automatischer Würfelzahl, Rechner für neue Truppen und Kartentausch, alle Regeln zum Nachlesen.',
-      merkmale: ['Würfeln', 'Rechner', 'Regeln'] }
+      merkmale: ['Escape Room', 'Handy', 'Medienbildung'] }
   ]
 };

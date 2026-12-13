@@ -168,7 +168,7 @@
       document.getElementById('inhalt').innerHTML = `<div class="wrap">
         <p class="augenbraue">Übersicht</p>
         <h1>Alle Spiele</h1>
-        <p class="lead">Lernspiele, Escape Rooms, Quizze und Brettspiel-Begleiter. Über „QR-Code“ gibst du ein Spiel am Beamer an die Klasse.</p>
+        <p class="lead">Lernspiele, Escape Rooms und Quizze. Über „QR-Code“ gibst du ein Spiel am Beamer an die Klasse.</p>
         ${alleSpiele(true)}
       </div>`;
       document.body.insertAdjacentHTML('beforeend', fuss());
