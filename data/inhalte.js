@@ -117,7 +117,7 @@ window.INHALTE = {
       merkmale: ['Pixel-Spiel', 'Escape Room', 'Handy', 'Französische Revolution', 'WGE'] },
     { id: 'botticelli-escape', name: 'Escape Room: Das Rätsel der Mystischen Geburt (Weihnachten)',
       bereich: 'escape-rooms', pfad: 'botticelli-escape/index.html', status: 'aktiv', datum: '2026-12-13',
-      kurz: 'Weihnachts-Rätsel in Botticellis „Mystischer Geburt“ (1500): sechs Stationen im Bild, jede gibt einen Buchstaben des Lösungsworts. Mit oder ohne Zeitlimit.',
+      kurz: 'Botticelli führt durch seine Werkstatt: zwei Weihnachtsgeschichten lesen, Zahlen und Farben entschlüsseln, dann sechs Rätsel in der „Mystischen Geburt“ (1500) lösen.',
       merkmale: ['Escape Room', 'Interaktives Bild', 'Weihnachten', 'Religion'] },
     { id: 'phishing-escape', name: 'Escape Room: Phishing erkennen („Nachtschicht“)',
       bereich: 'escape-rooms', pfad: 'phishing-escape/index.html', status: 'aktiv', datum: '2026-11-25',
