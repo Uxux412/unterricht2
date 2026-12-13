@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>Das Rätsel der Mystischen Geburt · Weihnachts-Escape-Room</title>
+<style>
+:root{
+  --bg:#0b1026; --bg2:#141a3a; --panel:#1a2148; --line:#3a4373;
+  --ink:#f6f0e1; --muted:#c3bda8; --gold:#e9c46a; --gold2:#f6dd97; --red:#e2584d; --green:#6fbf8a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --hudH:58px; --ratio:0.6905;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#28305f 0%,var(--bg) 60%) fixed}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+a{color:var(--gold2)}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:48px;padding:.6em 1.3em;border-radius:999px;border:2px solid var(--gold);background:linear-gradient(#f0cf7c,#c99a3a);color:#24190a;font-weight:700;box-shadow:0 0 18px rgba(233,196,106,.35)}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--gold2);box-shadow:none}
+.btn.small{min-height:40px;padding:.35em 1em;font-size:.92rem}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:.5em}
+
+/* Sterne */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+#stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
+
+.screen{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
+
+/* Start */
+.start{display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.start-box{max-width:640px;text-align:center}
+.kicker{letter-spacing:.25em;text-transform:uppercase;font-size:.8rem;color:var(--gold)}
+.start h1{font-size:clamp(2rem,6vw,3.2rem);margin:.25em 0 .2em;color:var(--gold2);text-shadow:0 0 24px rgba(233,196,106,.45)}
+.start .sub{font-family:var(--serif);font-style:italic;color:var(--muted);margin:0 0 1.2em}
+.scroll{position:relative;text-align:left;margin:0 auto 1.4em;padding:18px 20px;background:linear-gradient(#efe2bf,#e2cf9f);color:#3a2a10;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:var(--serif);font-size:1.05rem}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-6px;right:-6px;height:12px;border-radius:6px;background:#b8924c}
+.scroll::before{top:-6px}.scroll::after{bottom:-6px}
+.scroll p{margin:.4em 0}
+.start .btns{display:flex;flex-direction:column;align-items:center;gap:8px}
+
+/* Spiel */
+.hud{position:sticky;top:0;z-index:20;height:var(--hudH);display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(11,16,38,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.hud .home{color:var(--muted);text-decoration:none;font-size:.9rem;white-space:nowrap}
+.hud .clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.25rem;color:var(--gold2);min-width:4.2em;text-align:center}
+.hud .clock.low{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.tray{display:flex;gap:5px;margin-left:auto}
+.tray b{display:inline-flex;align-items:center;justify-content:center;width:32px;height:38px;border-radius:5px;border:1px dashed var(--line);font-family:var(--serif);font-size:1.3rem;color:var(--gold2);background:#10163a}
+.tray b.got{border:1px solid var(--gold);background:#2a2550;box-shadow:0 0 10px rgba(233,196,106,.4);animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:none}}
+.stats{display:flex;gap:10px;font-size:.85rem;color:var(--muted)}
+
+.game{display:flex;gap:18px;justify-content:center;align-items:flex-start;padding:14px}
+.frame{position:relative;flex:none;height:calc(100dvh - var(--hudH) - 28px);max-height:1100px;aspect-ratio:2780/4026;max-width:calc(100vw - 28px);padding:10px;background:linear-gradient(135deg,#a7802f,#f0d38c 30%,#8f6a22 60%,#e0bd6b);border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.frame .inner{position:relative;width:100%;height:100%;overflow:hidden;background:#222}
+.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.imgfail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted)}
+.spot{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px solid var(--gold2);background:rgba(20,26,58,.72);color:var(--gold2);font-family:var(--serif);font-weight:700;font-size:1.15rem;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(246,221,151,.7);animation:ring 2.2s infinite}
+.spot:hover{background:rgba(233,196,106,.9);color:#24190a}
+.spot.done{animation:none;background:var(--gold);color:#24190a;border-color:#fff}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(246,221,151,.65)}80%,100%{box-shadow:0 0 0 18px rgba(246,221,151,0)}}
+
+.side{flex:0 1 330px;min-width:260px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:1.25rem;margin:0 0 .4em;color:var(--gold2)}
+.card p{margin:.4em 0}
+.list{list-style:none;padding:0;margin:.3em 0 0}
+.list li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.list li button{background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.list li .n{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--gold2)}
+.list li.done .n{background:var(--gold);color:#24190a}
+.list li.done button{color:var(--muted);text-decoration:line-through}
+#gateCard{border-color:var(--gold);box-shadow:0 0 22px rgba(233,196,106,.3)}
+@media (max-width:820px){
+  .game{flex-direction:column;align-items:center}
+  .frame{height:auto;width:min(calc(100vw - 20px),560px)}
+  .side{width:min(calc(100vw - 20px),560px);flex:none}
+  .stats{display:none}
+  .hud{gap:6px;padding:0 8px}
+  .hud .home .t{display:none}
+  .tray{gap:3px}
+  .tray b{width:26px;height:32px;font-size:1.1rem}
+}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,6,18,.78)}
+.modal-box{position:relative;width:min(720px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:18px 18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal-box h2{margin:0 0 .3em;color:var(--gold2);font-size:1.45rem;padding-right:40px}
+.close{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:1.3rem}
+.lupe{width:100%;border-radius:8px;border:2px solid var(--gold);background-repeat:no-repeat;margin:6px 0 10px;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.info{font-family:var(--serif);font-size:1.05rem}
+.quote{border-left:3px solid var(--gold);padding:.3em .8em;margin:.6em 0;font-style:italic;color:#eadfbf;background:rgba(233,196,106,.06)}
+.task{margin-top:12px;padding:12px;border-radius:10px;background:#0f1533;border:1px solid var(--line)}
+.task .q{font-weight:700;margin:0 0 .5em}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:.65em .9em;border-radius:9px;border:1px solid var(--line);background:#1b2350}
+.opt:hover{border-color:var(--gold)}
+.opt.wrong{border-color:var(--red);background:#3d1d2a}
+.opt.right{border-color:var(--green);background:#1d3d2d}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.row label{min-width:8em}
+select,input[type=text],input[type=number]{font:inherit;color:var(--ink);background:#1b2350;border:1px solid var(--line);border-radius:8px;padding:.5em .7em;min-height:44px}
+input[type=number]{width:6em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.msg{margin-top:10px;font-weight:600;min-height:1.4em}
+.msg.bad{color:var(--red)} .msg.good{color:var(--green)}
+.hint{margin-top:10px;padding:.6em .8em;border-radius:8px;background:rgba(233,196,106,.1);border:1px dashed var(--gold);font-size:.95rem}
+.reward{margin-top:12px;padding:12px;border-radius:10px;background:rgba(111,191,138,.12);border:1px solid var(--green)}
+.reward .big{font-family:var(--serif);font-size:2.4rem;color:var(--gold2);line-height:1;display:inline-block;margin-right:.3em;vertical-align:middle}
+body.hit .modal-box{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.penalty{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:var(--red);color:#fff;font-weight:700;padding:.3em .9em;border-radius:999px;animation:up 1.2s forwards}
+@keyframes up{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-20px)}}
+
+/* Ende */
+.end{display:flex;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+.end-box{max-width:680px}
+.end h1{font-size:clamp(2rem,6vw,3rem);color:var(--gold2);margin:.2em 0}
+.glow{font-family:var(--serif);font-size:clamp(2.6rem,10vw,4.5rem);letter-spacing:.2em;color:#fff;text-shadow:0 0 18px var(--gold),0 0 40px rgba(233,196,106,.6);margin:.1em 0 .3em}
+.endstats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:1em 0}
+.endstats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:96px}
+.endstats b{display:block;font-size:1.4rem;color:var(--gold2)}
+.endstats span{font-size:.8rem;color:var(--muted)}
+.end .card{text-align:left}
+
+footer{position:relative;z-index:1;text-align:center;font-size:.8rem;color:var(--muted);padding:18px 12px 28px}
+footer a{color:var(--muted)}
+.teacher{max-width:760px;margin:0 auto 10px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.9rem;color:var(--ink)}
+.teacher summary{cursor:pointer;font-weight:700;color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+
+<!-- START -->
+<section id="sStart" class="screen start">
+  <div class="start-box">
+    <div class="kicker">Weihnachts-Escape-Room</div>
+    <h1>Das Rätsel der Mystischen Geburt</h1>
+    <p class="sub">Sandro Botticelli · Florenz, 1500</p>
+    <div class="scroll">
+      <p>Florenz, Ende des Jahres 1500. Viele Menschen haben Angst: Krieg, Seuchen, und manche sagen, die Welt geht bald unter.</p>
+      <p>Der Maler <b>Sandro Botticelli</b> malt in dieser Zeit ein Weihnachtsbild. Darin hat er eine Botschaft versteckt – ein einziges Wort.</p>
+      <p>In seinem Bild warten <b>sechs Rätsel</b>. Jedes gelöste Rätsel schenkt euch einen Buchstaben. Ordnet am Ende die Buchstaben – dann kennt ihr Botticellis Botschaft.</p>
+      <p><i>Achtung: Jede falsche Antwort kostet 30 Sekunden. Ein Tipp auch.</i></p>
+    </div>
+    <div class="btns">
+      <button class="btn" id="btnStart">▶ Mit Zeitlimit starten (15 Min.)</button>
+      <button class="linkbtn" id="btnFree">Ohne Zeitlimit spielen</button>
+    </div>
+  </div>
+</section>
+
+<!-- SPIEL -->
+<section id="sGame" class="screen" hidden>
+  <header class="hud">
+    <a class="home" href="../index.html">🏠<span class="t"> Übersicht</span></a>
+    <div class="clock" id="clock" role="timer" aria-label="Restzeit">15:00</div>
+    <div class="stats"><span>Fehler: <b id="sErr">0</b></span><span>Tipps: <b id="sHint">0</b></span></div>
+    <div class="tray" id="tray" aria-label="Gesammelte Buchstaben"></div>
+  </header>
+  <div class="game">
+    <div class="frame">
+      <div class="inner" id="inner">
+        <img id="paint" alt="Sandro Botticelli: Mystische Geburt (1500). Oben eine griechische Inschrift, darunter ein Kreis tanzender Engel am Himmel, in der Mitte der Stall mit Maria, dem Kind und Josef, links und rechts Besucher mit Engeln, unten Engel, die Menschen umarmen, und kleine Teufel.">
+        <div class="imgfail" id="imgFail" hidden>Das Bild konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.</div>
+        <div id="spots"></div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card">
+        <h2>Eure Rätsel</h2>
+        <p style="font-size:.92rem;color:var(--muted)">Tippt auf die leuchtenden Punkte im Bild – oder hier auf die Liste.</p>
+        <ul class="list" id="list"></ul>
+      </div>
+      <div class="card" id="gateCard" hidden>
+        <h2>Botticellis Botschaft</h2>
+        <p>Ihr habt alle sechs Buchstaben. Ordnet sie zu einem Wort.</p>
+        <div class="row"><input type="text" id="word" autocomplete="off" autocapitalize="characters" maxlength="12" aria-label="Lösungswort" placeholder="Lösungswort"><button class="btn small" id="btnWord">Prüfen</button></div>
+        <div class="msg" id="wordMsg"></div>
+        <button class="linkbtn" id="btnWordHint">Tipp (–30 Sek.)</button>
+        <div class="hint" id="wordHint" hidden>Die Engel unten im Bild bringen es den Menschen. In Lukas 2,14 singen die Engel davon: „Ehre sei Gott in der Höhe und ______ auf Erden den Menschen seines Wohlgefallens.“</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ENDE -->
+<section id="sEnd" class="screen end" hidden>
+  <div class="end-box">
+    <div class="kicker">Rätsel gelöst</div>
+    <div class="glow">FRIEDE</div>
+    <div class="endstats">
+      <div><b id="eTime">–</b><span id="eTimeL">Restzeit</span></div>
+      <div><b id="eErr">0</b><span>Fehler</span></div>
+      <div><b id="eHint">0</b><span>Tipps</span></div>
+      <div><b id="eRank">–</b><span>Titel</span></div>
+    </div>
+    <div class="card">
+      <h2>Was Botticelli sagen wollte</h2>
+      <p>Um 1500 hatten viele Menschen Angst vor dem Ende der Welt. Botticelli malt trotzdem kein Bild der Angst: Oben tanzen die Engel, in der Mitte liegt das Kind, unten umarmen Engel die Menschen – und das Böse verkriecht sich in die Spalten der Erde.</p>
+      <p>Seine Botschaft: Mit der Geburt Jesu beginnt der <b>Friede zwischen Himmel und Erde</b>.</p>
+    </div>
+    <div class="card">
+      <h2>Zum Weiterdenken</h2>
+      <p>Wo wünschst du dir heute Frieden – in der Welt, in deiner Umgebung, bei dir selbst?</p>
+    </div>
+    <button class="btn ghost" id="btnAgain">↺ Noch einmal spielen</button>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal-box" id="mBox">
+    <button class="close" id="mClose" aria-label="Schließen">✕</button>
+    <h2 id="mTitle"></h2>
+    <div class="lupe" id="mLupe" role="img"></div>
+    <div class="info" id="mInfo"></div>
+    <div class="task" id="mTask"></div>
+    <div class="msg" id="mMsg" aria-live="polite"></div>
+    <div class="actions" id="mActions"></div>
+    <div class="hint" id="mHint" hidden></div>
+    <div class="reward" id="mReward" hidden></div>
+  </div>
+</div>
+
+<footer>
+  <details class="teacher" id="teacher" hidden>
+    <summary>Für Lehrkräfte: Lösungen</summary>
+    <ol>
+      <li>Inschrift: Botticelli denkt an das Ende der Welt und den Sieg über das Böse (Offenbarung des Johannes). → R</li>
+      <li>Engelreigen: 12 Engel. → E</li>
+      <li>Dach: Weiß = Glaube, Grün = Hoffnung, Rot = Liebe (1 Kor 13,13; gängige Deutung der Farben). → F</li>
+      <li>Krippe: Ochs und Esel stehen nicht bei Lukas, sie kommen aus Jesaja 1,3. → D</li>
+      <li>Besucher: Hirten → Lukas, Sterndeuter → Matthäus. → I</li>
+      <li>Unten: Engel umarmen Menschen, Teufel fliehen in Spalten der Erde. → E</li>
+    </ol>
+    <p>Lösungswort: <b>FRIEDE</b>. Seite mit <code>?lehrer</code> am Ende der Adresse aufrufen, um diesen Kasten zu sehen.</p>
+  </details>
+  <p>Bild: Sandro Botticelli, <i>Mystische Geburt</i>, 1500, National Gallery London (NG1034). Gemeinfrei, geladen von Wikimedia Commons.<br>
+    Texte und Rätsel: eigene Arbeit. Übersetzung der Inschrift: frei übertragen.</p>
+  <p><a href="../index.html">🏠 Übersicht</a> · <a href="../impressum/index.html">Impressum &amp; Datenschutz</a></p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var IMG_URLS=[
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Mystic_Nativity,_Sandro_Botticelli.jpg/1414px-Mystic_Nativity,_Sandro_Botticelli.jpg",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Mystic_Nativity,_Sandro_Botticelli.jpg?width=1400"
+];
+var RATIO=2780/4026;
+var START_SECONDS=15*60, PENALTY=30;
+var WORD="FRIEDE";
+
+/* Rätsel: x/y = Punkt im Bild (%), crop = Lupe [x,y,b,h] in % */
+var R=[
+ {id:"inschrift", title:"Die Inschrift", letter:"R", x:50, y:3.5, crop:[0,0,100,9],
+  info:'<p>Ganz oben hat Botticelli einen Satz auf <b>Griechisch</b> geschrieben. Frei übersetzt:</p>'+
+   '<div class="quote">„Ich, Sandro, malte dieses Bild am Ende des Jahres 1500, in den Wirren Italiens, … nach dem 11. Kapitel des Johannes, in der Zeit, in der der Teufel für dreieinhalb Jahre losgelassen ist. Danach wird er gefesselt, und wir werden ihn niedergetreten sehen wie auf diesem Bild.“</div>',
+  type:"mc", q:"Woran dachte Botticelli, als er das Bild malte?",
+  opts:["An ein fröhliches Familienfest","An das Ende der Welt und den Sieg über das Böse","An den Bau einer neuen Kirche in Florenz"], ok:1,
+  hint:"Lest das Ende des Satzes: Was passiert am Schluss mit dem Teufel?",
+  expl:"Botticelli bezieht sich auf die <b>Offenbarung des Johannes</b>, das letzte Buch der Bibel. Um 1500 erwarteten viele das Ende der Welt. In Florenz hatte der Bußprediger Savonarola gegen Prunk und Sünde gepredigt. Botticelli malt trotzdem Hoffnung: Am Ende verliert das Böse."},
+ {id:"reigen", title:"Der Engelreigen", letter:"E", x:50, y:17, crop:[3,6,94,26],
+  info:'<p>Über dem Stall öffnet sich der goldene Himmel. Engel fassen sich an den Händen und tanzen im Kreis. Sie tragen Zweige, an denen Kronen hängen.</p>',
+  type:"num", q:"Wie viele Engel tanzen im Kreis?", ok:12,
+  hint:"Zählt im Uhrzeigersinn und merkt euch, bei welchem Engel ihr angefangen habt.",
+  expl:"Es sind <b>12</b> Engel. Die Zwölf steht in der Bibel für Vollständigkeit: 12 Stämme Israels, 12 Apostel. Die Zweige sind <b>Olivenzweige</b> – seit der Arche Noah ein Zeichen des Friedens."},
+ {id:"dach", title:"Die Engel auf dem Dach", letter:"F", x:50, y:34, crop:[22,27,56,17],
+  info:'<p>Auf dem Dach des Stalls knien drei Engel. Sie tragen <b>Weiß</b>, <b>Rot</b> und <b>Grün</b>. Viele deuten die Farben als die drei großen Tugenden, von denen Paulus schreibt:</p>'+
+   '<div class="quote">„Für jetzt bleiben Glaube, Hoffnung, Liebe, diese drei; doch am größten unter ihnen ist die Liebe.“ (1 Kor 13,13)</div>',
+  type:"match", q:"Welche Farbe steht für welche Tugend?",
+  pairs:[["Weiß","Glaube"],["Grün","Hoffnung"],["Rot","Liebe"]], choices:["Glaube","Hoffnung","Liebe"],
+  hint:"Grün ist bis heute die Farbe der Hoffnung. Und Rot? Denkt an Herzen.",
+  expl:"<b>Weiß</b> = Glaube (rein, klar), <b>Grün</b> = Hoffnung (wie frisches Grün im Frühling), <b>Rot</b> = Liebe (Herz, Feuer). Das ist eine verbreitete Deutung – Botticelli selbst hat sie nicht aufgeschrieben."},
+ {id:"krippe", title:"Die Krippe", letter:"D", x:52, y:58, crop:[25,40,55,32],
+  info:'<p>In der Mitte kniet <b>Maria</b> vor dem Kind. Daneben sitzt <b>Josef</b>, den Kopf gesenkt. Im Stall dahinter: <b>Ochs und Esel</b>. Die beiden fehlen auf fast keinem Krippenbild.</p>',
+  type:"mc", q:"Woher kommen Ochs und Esel an der Krippe?",
+  opts:["Aus der Weihnachtsgeschichte bei Lukas (Lk 2)","Aus der Weihnachtsgeschichte bei Matthäus (Mt 2)","Aus keiner Weihnachtsgeschichte: Sie kommen aus dem Buch Jesaja (Jes 1,3)"], ok:2,
+  hint:"Lukas erzählt nur, dass Jesus in eine Krippe gelegt wird. Von Tieren steht dort nichts.",
+  expl:"Weder Lukas noch Matthäus nennen Ochs und Esel. Die Tiere kommen aus <b>Jesaja 1,3</b>: Dort heißt es, dass der Ochse seinen Besitzer kennt und der Esel die Krippe seines Herrn. Christen haben das später auf Jesus bezogen: Sogar die Tiere erkennen, wer da liegt."},
+ {id:"besucher", title:"Die Besucher", letter:"I", x:14, y:55, crop:[0,38,100,34],
+  info:'<p>Von links und rechts kommen Besucher zum Stall. Engel führen sie. Laut der National Gallery kommen <b>links die Sterndeuter</b> („Heilige Drei Könige“), <b>rechts die Hirten</b>. Botticelli malt beide Geschichten in ein Bild – die Bibel erzählt sie aber an verschiedenen Stellen.</p>',
+  type:"match", q:"In welchem Evangelium stehen sie?",
+  pairs:[["Hirten","Lukas"],["Sterndeuter","Matthäus"]], choices:["Lukas","Matthäus","Markus"],
+  hint:"Markus erzählt gar keine Weihnachtsgeschichte. Die Hirten hören die Engel auf dem Feld – das kennt ihr aus dem Krippenspiel (Lukas 2).",
+  expl:"Die <b>Hirten</b> stehen bei <b>Lukas</b> (Lk 2,8–20), die <b>Sterndeuter</b> bei <b>Matthäus</b> (Mt 2,1–12). Bei Lukas kommen die Armen, bei Matthäus die Gelehrten aus der Ferne. Botticelli zeigt: Alle sind eingeladen."},
+ {id:"unten", title:"Ganz unten", letter:"E", x:50, y:87, crop:[0,72,100,28],
+  info:'<p>Schaut genau auf den unteren Rand des Bildes. Dort passiert etwas, das man auf anderen Weihnachtsbildern kaum findet.</p>',
+  type:"mc", q:"Was zeigt Botticelli ganz unten?",
+  opts:["Engel kämpfen mit Schwertern gegen die Menschen","Engel und Menschen umarmen sich – kleine Teufel fliehen in Spalten der Erde","Hirten treiben ihre Schafe zurück auf die Weide"], ok:1,
+  hint:"Achtet auf die Paare in der Wiese – und auf die kleinen dunklen Gestalten am Rand.",
+  expl:"Drei Engel <b>umarmen</b> drei Menschen und tragen Olivenzweige. Die <b>Teufel</b> verkriechen sich in Erdspalten. Das passt zur Inschrift oben: Das Böse wird niedergetreten. Himmel und Erde sind versöhnt."}
+];
+
+var $=function(id){return document.getElementById(id)};
+var state;
+function reset(){state={done:{},letters:[],err:0,hints:0,timed:true,left:START_SECONDS,timer:null,over:false,cur:null,hintShown:{}};}
+reset();
+
+/* Sterne */
+(function(){var s=$("stars"),h="";for(var i=0;i<70;i++){h+='<i style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*3)+'s"></i>';}s.innerHTML=h;})();
+
+/* Lehrkräfte */
+if(/[?&]lehrer/.test(location.search)) $("teacher").hidden=false;
+
+/* Bild laden */
+var imgSrc=IMG_URLS[0], tryIdx=0, paint=$("paint");
+paint.onerror=function(){tryIdx++; if(tryIdx<IMG_URLS.length){imgSrc=IMG_URLS[tryIdx];paint.src=imgSrc;} else {$("imgFail").hidden=false;}};
+paint.onload=function(){imgSrc=paint.currentSrc||paint.src;};
+paint.src=imgSrc;
+
+/* Punkte + Liste */
+function build(){
+  var sp="",li="";
+  R.forEach(function(r,i){
+    sp+='<button class="spot" data-i="'+i+'" style="left:'+r.x+'%;top:'+r.y+'%" aria-label="Rätsel '+(i+1)+': '+r.title+'">'+(i+1)+'</button>';
+    li+='<li data-i="'+i+'"><span class="n">'+(i+1)+'</span><button data-i="'+i+'">'+r.title+'</button></li>';
+  });
+  $("spots").innerHTML=sp; $("list").innerHTML=li;
+  var t=""; for(var k=0;k<6;k++) t+="<b></b>"; $("tray").innerHTML=t;
+  document.querySelectorAll("[data-i]").forEach(function(b){ if(b.tagName==="BUTTON") b.onclick=function(){openR(+b.dataset.i);}; });
+}
+build();
+
+function refresh(){
+  R.forEach(function(r,i){
+    var d=!!state.done[r.id];
+    document.querySelector('.spot[data-i="'+i+'"]').classList.toggle("done",d);
+    document.querySelector('#list li[data-i="'+i+'"]').classList.toggle("done",d);
+  });
+  var bs=$("tray").children;
+  for(var k=0;k<6;k++){ var L=state.letters[k]; bs[k].textContent=L||""; if(L && !bs[k].classList.contains("got")) bs[k].classList.add("got"); }
+  $("sErr").textContent=state.err; $("sHint").textContent=state.hints;
+  if(state.letters.length===6) $("gateCard").hidden=false;
+}
+
+/* Zeit */
+function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),x=s%60;return m+":"+(x<10?"0":"")+x;}
+function tick(){
+  if(!state.timed) return;
+  state.left--; showClock();
+  if(state.left<=0){ state.timed=false; clearInterval(state.timer); state.over=true; $("clock").textContent="0:00"; alertMsg("⏰ Die Zeit ist um! Ihr dürft ohne Uhr weiterspielen."); }
+}
+function showClock(){var c=$("clock"); if(!state.timed){c.textContent=state.over?"0:00":"∞";c.classList.remove("low");return;} c.textContent=fmt(state.left); c.classList.toggle("low",state.left<=60);}
+function penalty(){
+  if(state.timed){ state.left-=PENALTY; showClock(); var p=document.createElement("div"); p.className="penalty"; p.textContent="–30 Sek."; document.body.appendChild(p); setTimeout(function(){p.remove();},1300); if(state.left<=0) tick(); }
+}
+function alertMsg(t){var p=document.createElement("div"); p.className="penalty"; p.style.background="#2a2550"; p.style.animationDuration="3.5s"; p.textContent=t; document.body.appendChild(p); setTimeout(function(){p.remove();},3600);}
+
+/* Start */
+function start(timed){
+  reset(); state.timed=timed; build(); refresh();
+  $("sStart").hidden=true; $("sEnd").hidden=true; $("sGame").hidden=false; $("gateCard").hidden=true;
+  $("word").value=""; $("wordMsg").textContent=""; $("wordHint").hidden=true;
+  showClock(); if(timed) state.timer=setInterval(tick,1000);
+  window.scrollTo(0,0);
+}
+$("btnStart").onclick=function(){start(true);};
+$("btnFree").onclick=function(){start(false);};
+$("btnAgain").onclick=function(){ $("sEnd").hidden=true; $("sStart").hidden=false; window.scrollTo(0,0); };
+
+/* Lupe */
+function lupe(el,c){
+  var x=c[0],y=c[1],w=c[2],h=c[3];
+  el.style.backgroundImage='url("'+imgSrc+'")';
+  el.style.backgroundSize=(100*100/w)+"% auto";
+  el.style.backgroundPosition=(w>=100?0:x/(100-w)*100)+"% "+(h>=100?0:y/(100-h)*100)+"%";
+  el.style.aspectRatio=String((w*RATIO)/h);
+  el.style.maxHeight="38vh";
+}
+
+/* Modal */
+function openR(i){
+  var r=R[i]; state.cur=i;
+  $("mTitle").textContent=(i+1)+" · "+r.title;
+  lupe($("mLupe"),r.crop); $("mLupe").setAttribute("aria-label","Ausschnitt: "+r.title);
+  $("mInfo").innerHTML=r.info;
+  $("mMsg").textContent=""; $("mMsg").className="msg";
+  $("mHint").hidden=true; $("mHint").textContent=r.hint;
+  $("mReward").hidden=true;
+  var t=$("mTask"), a=$("mActions"); a.innerHTML="";
+  var html='<p class="q">'+r.q+'</p>';
+  if(r.type==="mc"){
+    html+='<div class="opts">'+r.opts.map(function(o,k){return '<button class="opt" data-k="'+k+'">'+o+'</button>';}).join("")+'</div>';
+  } else if(r.type==="num"){
+    html+='<div class="row"><input type="number" id="numIn" inputmode="numeric" min="0" max="99" aria-label="Anzahl"><button class="btn small" id="numOk">Prüfen</button></div>';
+  } else if(r.type==="match"){
+    html+=r.pairs.map(function(p,k){return '<div class="row"><label for="m'+k+'"><b>'+p[0]+'</b> →</label><select id="m'+k+'"><option value="">– wählen –</option>'+r.choices.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select></div>';}).join("");
+    html+='<div class="row"><button class="btn small" id="matchOk">Prüfen</button></div>';
+  }
+  t.innerHTML=html;
+  if(state.done[r.id]){ solved(r,true); }
+  else {
+    var hb=document.createElement("button"); hb.className="linkbtn"; hb.textContent=state.hintShown[r.id]?"Tipp anzeigen":"Tipp (–30 Sek.)";
+    hb.onclick=function(){ if(!state.hintShown[r.id]){state.hintShown[r.id]=true;state.hints++;penalty();refresh();} $("mHint").hidden=false; hb.textContent="Tipp anzeigen"; };
+    a.appendChild(hb);
+    if(r.type==="mc") t.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){ if(+b.dataset.k===r.ok){b.classList.add("right");win(r);} else {b.classList.add("wrong");b.disabled=true;fail();} };});
+    if(r.type==="num"){ var go=function(){var v=parseInt($("numIn").value,10); if(isNaN(v)){$("mMsg").textContent="Gebt eine Zahl ein.";return;} if(v===r.ok) win(r); else fail(v<r.ok?"Zu wenig – zählt noch einmal genau.":"Zu viele – zählt noch einmal genau.");}; $("numOk").onclick=go; $("numIn").onkeydown=function(e){if(e.key==="Enter")go();}; }
+    if(r.type==="match") $("matchOk").onclick=function(){ var ok=true,empty=false; r.pairs.forEach(function(p,k){var v=$("m"+k).value; if(!v) empty=true; if(v!==p[1]) ok=false;}); if(empty){$("mMsg").textContent="Ordnet zuerst alles zu.";$("mMsg").className="msg";return;} if(ok) win(r); else fail("Noch nicht alles richtig zugeordnet."); };
+  }
+  $("modal").hidden=false; $("mClose").focus();
+}
+function closeM(){ $("modal").hidden=true; var i=state.cur; if(i!=null){var s=document.querySelector('.spot[data-i="'+i+'"]'); if(s) s.focus();} }
+$("mClose").onclick=closeM;
+$("modal").onclick=function(e){ if(e.target===$("modal")) closeM(); };
+document.addEventListener("keydown",function(e){ if(e.key==="Escape" && !$("modal").hidden) closeM(); });
+
+function fail(t){
+  state.err++; penalty(); refresh();
+  $("mMsg").textContent=t||"Leider falsch."; $("mMsg").className="msg bad";
+  document.body.classList.remove("hit"); void document.body.offsetWidth; document.body.classList.add("hit");
+}
+function win(r){
+  state.done[r.id]=true; state.letters.push(r.letter); refresh(); solved(r,false);
+}
+function solved(r,again){
+  $("mTask").querySelectorAll("button,input,select").forEach(function(el){el.disabled=true;});
+  if(r.type==="mc") { var b=$("mTask").querySelector('.opt[data-k="'+r.ok+'"]'); if(b) b.classList.add("right"); }
+  $("mActions").innerHTML="";
+  $("mMsg").textContent=again?"Schon gelöst.":"Richtig!"; $("mMsg").className="msg good";
+  var rw=$("mReward"); rw.hidden=false;
+  rw.innerHTML='<p><span class="big">'+r.letter+'</span>'+(again?"Diesen Buchstaben habt ihr schon.":"Ihr bekommt den Buchstaben <b>"+r.letter+"</b>.")+'</p><p>'+r.expl+'</p>';
+  var nx=document.createElement("button"); nx.className="btn small"; nx.textContent=state.letters.length===6?"Zur Botschaft →":"Weiter zum Bild";
+  nx.onclick=function(){ closeM(); if(state.letters.length===6){ $("gateCard").scrollIntoView({behavior:"smooth",block:"center"}); $("word").focus(); } };
+  rw.appendChild(nx);
+}
+
+/* Lösungswort */
+function checkWord(){
+  var v=$("word").value.trim().toUpperCase().replace(/\s+/g,"");
+  if(!v) return;
+  if(v===WORD || v==="FRIEDEN"){ finish(); }
+  else { state.err++; penalty(); refresh(); $("wordMsg").textContent="Das ist es noch nicht."; $("wordMsg").className="msg bad"; }
+}
+$("btnWord").onclick=checkWord;
+$("word").onkeydown=function(e){if(e.key==="Enter")checkWord();};
+$("btnWordHint").onclick=function(){ if($("wordHint").hidden){state.hints++;penalty();refresh();} $("wordHint").hidden=false; };
+
+function finish(){
+  clearInterval(state.timer);
+  $("sGame").hidden=true; $("sEnd").hidden=false; window.scrollTo(0,0);
+  var timed=!!state.timer && !state.over;
+  $("eTime").textContent=timed?fmt(state.left):(state.over?"0:00":"–");
+  $("eTimeL").textContent=timed?"Restzeit":"ohne Uhr";
+  $("eErr").textContent=state.err; $("eHint").textContent=state.hints;
+  var score=state.err+state.hints, rank;
+  if(score===0) rank="Meister"; else if(score<=2) rank="Geselle"; else if(score<=5) rank="Lehrling"; else rank="Pilger";
+  $("eRank").textContent=rank;
+}
+})();
+</script>
+</body>
+</html>
