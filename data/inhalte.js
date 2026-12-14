@@ -42,11 +42,17 @@ window.INHALTE = {
       kurz: 'Fragen für die Ecken rot, grün, blau – auflösen per Knopfdruck.' },
     { id: 'lernspiele', fach: 'spiele', name: 'Lernspiele',
       kurz: 'Pixel-Abenteuer: durchs Dorf laufen und in den Hütten Aufgaben lösen.' },
+    { id: 'mensch', fach: 'religion', name: 'Thema Mensch',
+      kurz: 'Identität, Vorbilder und die Frage: Wer entscheidet, wer ich bin?' },
     { id: 'escape-rooms', fach: 'spiele', name: 'Escape Rooms',
       kurz: 'Gegen die Uhr: Gegenstände untersuchen, Fallen entlarven, den Türcode knacken.' }
   ],
 
   materialien: [
+    { id: 'kernaussagen-identitaet', name: 'Kernaussagen zusammenfassen: Wer entscheidet, wer ich bin?',
+      bereich: 'mensch', pfad: 'religion/kernaussagen-identitaet/index.html', status: 'aktiv', datum: '2026-12-14',
+      kurz: 'Übung zur Klassenarbeit: Einleitungssatz bauen, Textlandkarte mit 7 Kernaussagen, „Steht das im Text?“, gute Formulierungen und Musterlösung.',
+      merkmale: ['Übung', 'Interaktiv', 'Musterlösung', 'Zusammenfassen'] },
     { id: 'foederalismus-karte', name: 'Föderalismus: Bundesländer und Hauptstädte (Karte)',
       bereich: 'bundesstaat', pfad: 'gemeinschaftskunde/foederalismus-karte/index.html', status: 'aktiv', datum: '2026-12-08',
       kurz: 'Zwei Karten: 16 Bundesländer und Hauptstädte zum Anklicken. Ein Klick zeigt den Namen, ein zweiter Klick blendet ihn wieder aus.',

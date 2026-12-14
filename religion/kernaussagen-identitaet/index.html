@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernaussagen zusammenfassen · Wer entscheidet, wer ich bin?</title>
+<style>
+  :root{ --ink:#262626; --grey:#6e6e6e; --bg:#fff; --linie:#e2e2e2; --akz:#15509e; --hell:#f3f6fb;
+         --gruen:#1f7a3a; --gruenh:#e7f4ea; --rot:#b3261e; --roth:#fbeaea; --gelb:#8a6100; --gelbh:#fff4d6; }
+  @media (prefers-color-scheme: dark){ :root{ --ink:#f0f0f0; --grey:#aaa; --bg:#151515; --linie:#333; --akz:#7fa8e6; --hell:#1d2430;
+         --gruen:#6fd08c; --gruenh:#16301e; --rot:#ff8a80; --roth:#3a1d1d; --gelb:#ffd36e; --gelbh:#33290f; } }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:"Calibri","Segoe UI",system-ui,sans-serif; line-height:1.55; font-size:18px}
+  header{padding:12px 16px; border-bottom:1px solid var(--linie); display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+  header a{color:var(--grey); text-decoration:none}
+  main{max-width:900px; margin:0 auto; padding:16px 16px 40px}
+  h1{font-size:30px; margin:16px 0 4px; line-height:1.2}
+  h2{font-size:23px; margin:44px 0 8px; color:var(--akz)}
+  .unter{color:var(--grey); margin:0 0 16px}
+  nav.stationen{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0}
+  nav.stationen a{padding:6px 12px; border:1px solid var(--linie); border-radius:20px; color:var(--akz); text-decoration:none; font-size:16px}
+  .kasten{background:var(--hell); border-radius:10px; padding:12px 16px; margin:14px 0}
+  .auftrag{border-left:4px solid var(--akz); padding:4px 12px; margin:10px 0 16px}
+  button{font:inherit; font-size:16px; padding:8px 14px; border:1px solid #b9b9b9; background:var(--bg); color:var(--ink); border-radius:8px; cursor:pointer; min-height:44px}
+  button:hover{border-color:var(--akz)}
+  button.an{background:var(--akz); color:#fff; border-color:var(--akz)}
+  .reihe{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
+  .fb{margin:8px 0 0; padding:8px 12px; border-radius:8px; font-size:16px; display:none}
+  .fb.ok{display:block; background:var(--gruenh); color:var(--gruen)}
+  .fb.no{display:block; background:var(--roth); color:var(--rot)}
+
+  /* Station 1 */
+  .baustein{margin:14px 0}
+  .baustein .frage{font-weight:700; margin-bottom:4px}
+  #einl-satz{font-size:20px; padding:12px 16px; border:2px dashed var(--linie); border-radius:10px; min-height:60px}
+  #einl-satz .luecke{display:inline-block; min-width:90px; border-bottom:2px solid var(--grey); color:var(--grey)}
+  #einl-satz .voll{color:var(--akz); font-weight:700}
+
+  /* Station 2: Textlandkarte */
+  .karte{width:100%; height:auto; display:block; margin:6px 0}
+  .karte .weg{fill:none; stroke:var(--linie); stroke-width:6; stroke-linecap:round}
+  .karte .abschnitt{font-size:13px; fill:var(--grey); font-weight:700; text-anchor:middle}
+  .karte .knoten{cursor:pointer}
+  .karte .knoten circle{fill:var(--bg); stroke:var(--akz); stroke-width:3}
+  .karte .knoten.offen circle{fill:var(--akz)}
+  .karte .knoten text.nr{font-size:20px; font-weight:700; fill:var(--akz); text-anchor:middle; dominant-baseline:central; pointer-events:none}
+  .karte .knoten.offen text.nr{fill:#fff}
+  .karte .knoten text.z{font-size:12px; fill:var(--grey); text-anchor:middle; pointer-events:none}
+  .karte .knoten:focus{outline:none} .karte .knoten:focus circle{stroke-width:5}
+  .ka-liste{display:grid; gap:8px; margin-top:10px}
+  .ka{border:1px solid var(--linie); border-radius:10px; padding:10px 14px}
+  .ka b{color:var(--akz)}
+  .ka .z{color:var(--grey); font-size:15px}
+  .ka .text{display:none; margin-top:6px}
+  .ka.offen .text{display:block}
+  .ka .tipp{color:var(--grey); font-size:15px}
+  .ka.offen .tipp{display:none}
+
+  /* Station 3: Steht das im Text? */
+  .aussage{border:1px solid var(--linie); border-radius:10px; padding:10px 14px; margin:10px 0}
+  .aussage p{margin:0 0 6px}
+  .aussage .reihe button{font-size:15px}
+  .aussage.richtig{border-color:var(--gruen)}
+  .aussage.falsch{border-color:var(--rot)}
+  #score3{font-weight:700}
+
+  /* Station 4: Welche Formulierung */
+  .paar{border:1px solid var(--linie); border-radius:10px; padding:10px 14px; margin:12px 0}
+  .paar .opt{display:block; width:100%; text-align:left; margin:6px 0; font-size:17px; line-height:1.45}
+  .paar .opt.gut{border-color:var(--gruen); background:var(--gruenh)}
+  .paar .opt.schlecht{border-color:var(--rot); background:var(--roth)}
+
+  /* Station 5: Musterlösung */
+  .muster{font-size:19px; line-height:1.7}
+  .muster p{margin:0 0 12px}
+  .m-einl{transition:background .2s}
+  .zeige-einl .m-einl{background:var(--gelbh); outline:2px solid var(--gelb); border-radius:4px}
+  .m-ka sup{display:none; color:#fff; background:var(--akz); border-radius:10px; padding:0 6px; font-size:12px; margin-right:3px; vertical-align:2px}
+  .zeige-ka .m-ka sup{display:inline}
+  .zeige-ka .m-ka{border-bottom:2px solid var(--akz)}
+  .zeige-sig .m-sig{background:var(--gruenh); color:var(--gruen); font-weight:700; border-radius:4px; padding:0 2px}
+  .legende{font-size:15px; color:var(--grey)}
+
+  .check{list-style:none; padding-left:4px} .check li{margin:6px 0}
+  footer{max-width:900px; margin:0 auto; padding:0 16px 30px; color:var(--grey); font-size:14px; text-align:center}
+  footer a{color:inherit; padding:8px; display:inline-block}
+  @media (max-width:560px){ body{font-size:17px} h1{font-size:25px} .karte .knoten text.z{font-size:14px} }
+  @media print{ header, nav.stationen, button, footer{display:none !important} .ka .text{display:block} }
+</style>
+</head>
+<body>
+<header><a href="../../index.html">🏠 Übersicht</a><span>·</span><b>Religion · Thema Mensch · Eingangsklasse</b></header>
+<main>
+<h1>Kernaussagen zusammenfassen: Wer entscheidet, wer ich bin?</h1>
+<p class="unter">Übung zur Klassenarbeit: So gelingt die Zusammenfassung des Textes über den Vortrag von Susanne Boshammer.</p>
+<div class="kasten">Du brauchst den Text vom Arbeitsblatt (Anlage 1) mit den Zeilennummern.
+Original online: <a href="https://www.bpb.de/lernen/kulturelle-bildung/273517/von-vorbildern-vorbetern-und-influencern-wer-entscheidet-wer-ich-bin/" target="_blank" rel="noopener">bpb.de: Von Vorbildern, Vorbetern und Influencern</a></div>
+
+<nav class="stationen">
+  <a href="#s1">1 · Einleitung</a><a href="#s2">2 · Textlandkarte</a><a href="#s3">3 · Steht das im Text?</a><a href="#s4">4 · Volle Punkte?</a><a href="#s5">5 · Musterlösung</a><a href="#s6">Checkliste</a>
+</nav>
+
+<!-- ============ Station 1 ============ -->
+<h2 id="s1">Station 1 · Der Einleitungssatz</h2>
+<p class="auftrag">Ein guter Einleitungssatz beantwortet vier Fragen: <b>Welcher Text? Von wem? Wo und wann erschienen? Worum geht es?</b> Wähle jeweils den richtigen Baustein.</p>
+<div id="einl"></div>
+<p><b>Dein Einleitungssatz:</b></p>
+<div id="einl-satz"></div>
+
+<!-- ============ Station 2 ============ -->
+<h2 id="s2">Station 2 · Die Textlandkarte: 7 Kernaussagen</h2>
+<p class="auftrag">Der Text hat <b>sieben</b> Kernaussagen. Viele Zusammenfassungen hören in der Mitte auf. Geh den Weg ab: Lies die Zeilen, notiere die Aussage in Stichworten und decke dann auf.</p>
+<svg class="karte" id="karte" viewBox="0 0 860 210" role="group" aria-label="Textlandkarte mit sieben Stationen"></svg>
+<div class="reihe"><button id="alle-auf">Alle aufdecken</button><button id="alle-zu">Alle zudecken</button></div>
+<div class="ka-liste" id="ka-liste"></div>
+
+<!-- ============ Station 3 ============ -->
+<h2 id="s3">Station 3 · Steht das so im Text?</h2>
+<p class="auftrag">Eine Zusammenfassung gibt nur wieder, was im Text steht. Entscheide bei jedem Satz: <b>stimmt</b>, <b>falsch verstanden</b> oder <b>steht nicht im Text</b> (eigene Meinung oder eigene Ideen).</p>
+<div id="aussagen"></div>
+<p id="score3"></p>
+
+<!-- ============ Station 4 ============ -->
+<h2 id="s4">Station 4 · Welche Formulierung bringt volle Punkte?</h2>
+<p class="auftrag">Jeweils zwei Formulierungen zur gleichen Stelle. Tippe die bessere an.</p>
+<div id="paare"></div>
+
+<!-- ============ Station 5 ============ -->
+<h2 id="s5">Station 5 · So kann eine gute Lösung aussehen</h2>
+<p class="auftrag">Vergleiche mit deiner Klassenarbeit. Blende die Markierungen nacheinander ein.</p>
+<div class="reihe">
+  <button data-zeige="einl">Einleitung</button>
+  <button data-zeige="ka">7 Kernaussagen</button>
+  <button data-zeige="sig">Signalwörter</button>
+</div>
+<p class="legende">Signalwörter zeigen, dass du wiedergibst, was <i>Boshammer</i> sagt, und nicht deine eigene Meinung.</p>
+<div class="muster kasten" id="muster">
+<p><span class="m-einl">Im Bericht „Von Vorbildern, Vorbetern und Influencern“ fasst Simon Clemens einen Vortrag der Philosophin Susanne Boshammer zusammen. Er erschien am 1. August 2018 auf der Website der Bundeszentrale für politische Bildung. Es geht um die Frage, wie unsere Identität entsteht und wer sie beeinflusst.</span></p>
+<p><span class="m-ka"><sup>1</sup><span class="m-sig">Boshammer betont</span> zuerst, dass nur der Mensch nach seiner Identität fragt, weil er über sich nachdenken und an sich zweifeln kann.</span>
+<span class="m-ka"><sup>2</sup>Diese Frage <span class="m-sig">sei</span> eine praktische: Wer sie stellt, dem fehlt nicht Wissen, sondern Selbstgewissheit. Er sucht Orientierung dafür, wie er leben will.</span></p>
+<p><span class="m-ka"><sup>3</sup><span class="m-sig">Laut Boshammer</span> prägen uns die Zuschreibungen anderer stark, auch weil wir niemanden enttäuschen wollen. Vorbilder und Influencer beeinflussen oft unbemerkt, wie wir uns sehen. Deshalb <span class="m-sig">gehe</span> es bei Identität auch um Macht. Wir bestimmen also selbst, wer wir sind, aber nicht allein.</span></p>
+<p><span class="m-ka"><sup>4</sup><span class="m-sig">Außerdem sei</span> Identität nie fertig. Ein Mensch kann sich so verändern, dass er nicht mehr zu seinem früheren Ich passt.</span>
+<span class="m-ka"><sup>5</sup><span class="m-sig">Nach Boshammer</span> besteht sie aus drei Teilen: der naturalen (die natürlichen Eigenschaften), der sozialen (die Rolle in der Gruppe, die immer wieder bestätigt werden muss) und der persönlichen (die eigene Sicht auf sich selbst, die man anderen kaum vermitteln kann).</span></p>
+<p><span class="m-ka"><sup>6</sup>In der Moderne <span class="m-sig">habe</span> der Spielraum, die eigene Identität zu gestalten, zugenommen. Ob man diese Freiheit nutzen kann, hängt <span class="m-sig">ihrer Ansicht nach</span> aber oft vom Geld ab.</span></p>
+<p><span class="m-ka"><sup>7</sup><span class="m-sig">Zum Schluss hält sie fest</span>, dass sich Identität im gelebten Leben zeigt. Antrieb der Suche ist der Wunsch nach Selbstgewissheit, und ein eigenes Leben kann man nur in Gemeinschaft führen.</span></p>
+</div>
+
+<!-- ============ Checkliste ============ -->
+<h2 id="s6">Checkliste für die nächste Zusammenfassung</h2>
+<ul class="check">
+  <li>☐ Einleitungssatz: Titel, Autor, Quelle mit Datum, Thema</li>
+  <li>☐ Den <b>ganzen</b> Text abgedeckt, auch Mitte und Schluss</li>
+  <li>☐ Begriffe nicht nur nennen, sondern kurz erklären</li>
+  <li>☐ Eigene Worte, keine abgeschriebenen Sätze</li>
+  <li>☐ Präsens, dazu Konjunktiv oder Signalwörter („laut Boshammer“, „sie betont“)</li>
+  <li>☐ Keine eigene Meinung, keine eigenen Beispiele, kein „Ich finde …“</li>
+</ul>
+</main>
+<footer><a href="../../index.html">🏠 Übersicht</a> · <a href="../../impressum/index.html">Impressum &amp; Datenschutz</a><br>
+Eigene Übung. Der Originaltext ist nur verlinkt, Musterlösung in eigenen Worten.</footer>
+
+<script>
+/* ---------- Station 1 ---------- */
+const EINL = [
+  { frage:'Welcher Text?', opts:['„Was ist Identität?“','„Von Vorbildern, Vorbetern und Influencern“'], ok:1,
+    fb:['Das ist der Titel der Fachtagung, nicht des Textes.','Richtig, das ist der Titel des Textes.'] },
+  { frage:'Von wem? (Wer hat den Text geschrieben?)', opts:['Susanne Boshammer','Simon Clemens'], ok:1,
+    fb:['Boshammer hat den Vortrag gehalten. Geschrieben hat den Text jemand anderes.','Richtig. Clemens berichtet über den Vortrag von Boshammer.'] },
+  { frage:'Welche Textsorte?', opts:['Bericht über einen Vortrag','Kommentar'], ok:0,
+    fb:['Richtig. Clemens gibt wieder, was Boshammer gesagt hat.','Ein Kommentar enthält die Meinung des Autors. Hier wird ein Vortrag wiedergegeben.'] },
+  { frage:'Wo und wann erschienen?', opts:['bei der Bundeszentrale für politische Bildung, 2018','in einem Schulbuch, 2016'], ok:0,
+    fb:['Richtig, das steht in der Quellenangabe unter dem Text.','Schau in die Quellenangabe unter dem Text.'] },
+  { frage:'Worum geht es?', opts:['wie Identität entsteht und wer sie beeinflusst','warum Influencer schlecht für Jugendliche sind'], ok:0,
+    fb:['Richtig, das ist das Thema.','Das ist eine Meinung. Das Thema ist neutral zu formulieren.'] }
+];
+const wahl = Array(EINL.length).fill(null);
+const einlBox = document.getElementById('einl');
+EINL.forEach((b,i)=>{
+  const d = document.createElement('div'); d.className='baustein';
+  d.innerHTML = `<div class="frage">${i+1}. ${b.frage}</div><div class="reihe"></div><div class="fb"></div>`;
+  const r = d.querySelector('.reihe'), fb = d.querySelector('.fb');
+  b.opts.forEach((o,j)=>{
+    const bt = document.createElement('button'); bt.textContent=o;
+    bt.onclick=()=>{ r.querySelectorAll('button').forEach(x=>x.classList.remove('an')); bt.classList.add('an');
+      fb.className = 'fb ' + (j===b.ok?'ok':'no'); fb.textContent = (j===b.ok?'✓ ':'✗ ') + b.fb[j];
+      wahl[i] = j===b.ok ? o : null; satz(); };
+    r.appendChild(bt);
+  });
+  einlBox.appendChild(d);
+});
+function L(i){ return wahl[i] ? `<span class="voll">${wahl[i]}</span>` : '<span class="luecke">?</span>'; }
+function satz(){
+  document.getElementById('einl-satz').innerHTML =
+   `In dem Text ${L(0)} von ${L(1)} handelt es sich um einen ${L(2)}, erschienen ${L(3)}. Es geht darum, ${L(4)}.`;
+}
+satz();
+
+/* ---------- Station 2 ---------- */
+const KA = [
+  { z:'Z. 6–11', t:'Typisch menschlich', s:'Was kann nur der Mensch?',
+    a:'Nur der Mensch fragt nach seiner Identität. Er ist sich seiner selbst bewusst und kann deshalb auch an sich zweifeln.' },
+  { z:'Z. 13–24', t:'Eine praktische Frage', s:'Fehlt Wissen – oder etwas anderes?',
+    a:'Wer nach seiner Identität fragt, dem fehlt nicht Wissen, sondern Selbstgewissheit. Er sucht Orientierung: „Wie will ich leben?“' },
+  { z:'Z. 25–44', t:'Andere reden mit', s:'Wer beeinflusst uns – und warum geht es um Macht?',
+    a:'Zuschreibungen anderer prägen uns stark, weil wir niemanden enttäuschen wollen. Vorbilder, Vorbeter und Influencer beeinflussen oft unbemerkt unser Selbstbild. Identität ist deshalb auch eine Machtfrage: Wir entscheiden selbst, aber nicht allein.' },
+  { z:'Z. 45–51', t:'Nie fertig', s:'Bleibt Identität gleich?',
+    a:'Identität ist veränderlich („fluide“). Man kann sich zu einer Person entwickeln, die nicht mehr zur alten Identität passt.' },
+  { z:'Z. 51–68', t:'Drei Teile', s:'Welche drei Komponenten? Erkläre jede kurz!',
+    a:'Naturale Identität: die natürlichen Eigenschaften. Soziale Identität: die Rolle in der Gruppe, die immer wieder bestätigt werden muss. Persönliche Identität: die eigene Sicht auf sich selbst, die man anderen nur schwer vermitteln kann.' },
+  { z:'Z. 70–83', t:'Freiheit – aber nicht für alle', s:'Was hat sich in der Moderne geändert? Wo ist die Grenze?',
+    a:'Der Mensch ist biologisch und sozial. Heute ist der Spielraum für die eigene Identität größer, die eigene Rolle muss man nicht einfach hinnehmen. Diese Freiheit können aber nicht alle nutzen, vor allem aus wirtschaftlichen Gründen.' },
+  { z:'Z. 84–91', t:'Identität zeigt sich im Leben', s:'Was treibt die Suche an? Wo ist ein Leben möglich?',
+    a:'Identität zeigt sich in der Lebenspraxis. Motor der Suche ist der Wunsch nach Selbstgewissheit. Es geht nicht darum, jemand zu sein, sondern ein Leben zu führen – und das geht nur in Gemeinschaft.' }
+];
+const liste = document.getElementById('ka-liste');
+KA.forEach((k,i)=>{
+  const d = document.createElement('div'); d.className='ka'; d.id='ka'+i;
+  d.innerHTML = `<b>${i+1} · ${k.t}</b> <span class="z">(${k.z})</span>
+    <div class="tipp">Leitfrage: ${k.s} <button style="margin-left:8px" data-i="${i}">Aufdecken</button></div>
+    <div class="text">${k.a}</div>`;
+  d.querySelector('button').onclick=()=>toggle(i,true);
+  liste.appendChild(d);
+});
+const svg = document.getElementById('karte'), NS='http://www.w3.org/2000/svg';
+const pts = [[60,120],[170,70],[290,130],[420,70],[540,130],[670,70],[800,120]];
+const p = document.createElementNS(NS,'path');
+p.setAttribute('d','M'+pts.map(q=>q.join(',')).join(' L')); p.setAttribute('class','weg'); svg.appendChild(p);
+[['Einstieg + Praxis der Identität',175],['Das bedeutungsvolle Leben',480],['Wer entscheidet, wer ich bin?',735]].forEach(([t,x])=>{
+  const tx=document.createElementNS(NS,'text'); tx.setAttribute('x',x); tx.setAttribute('y',22); tx.setAttribute('class','abschnitt'); tx.textContent=t; svg.appendChild(tx);
+});
+const knoten=[];
+pts.forEach(([x,y],i)=>{
+  const g=document.createElementNS(NS,'g'); g.setAttribute('class','knoten'); g.setAttribute('tabindex','0');
+  g.setAttribute('role','button'); g.setAttribute('aria-label','Kernaussage '+(i+1));
+  g.innerHTML=`<circle cx="${x}" cy="${y}" r="24"/><text class="nr" x="${x}" y="${y}">${i+1}</text><text class="z" x="${x}" y="${y+44}">${KA[i].z}</text>`;
+  g.onclick=()=>toggle(i); g.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(i);} };
+  svg.appendChild(g); knoten.push(g);
+});
+function toggle(i,force){
+  const d=document.getElementById('ka'+i); const auf = force!==undefined ? force : !d.classList.contains('offen');
+  d.classList.toggle('offen',auf); knoten[i].classList.toggle('offen',auf);
+  if(force===undefined) d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.getElementById('alle-auf').onclick=()=>KA.forEach((_,i)=>toggle(i,true));
+document.getElementById('alle-zu').onclick=()=>KA.forEach((_,i)=>toggle(i,false));
+
+/* ---------- Station 3 ---------- */
+const KAT=['stimmt','falsch verstanden','nicht im Text'];
+const AUS=[
+  { s:'Nach Boshammer fragen Menschen nach ihrer Identität, weil ihnen Selbstgewissheit fehlt, nicht weil sie zu wenig wissen.', k:0,
+    e:'Stimmt (Z. 16–21).' },
+  { s:'Laut Text steht die Identität eines Menschen spätestens mit dem Erwachsenwerden fest.', k:1,
+    e:'Falsch verstanden: Identität ist nie fertig, sie ist „fluide“ (Z. 45–51).' },
+  { s:'Influencer verdienen mit Werbung sehr viel Geld.', k:2,
+    e:'Kann sein, steht aber nicht im Text. In einer Zusammenfassung hat das nichts zu suchen.' },
+  { s:'Was andere über uns sagen, beeinflusst stark, wie wir uns selbst sehen.', k:0,
+    e:'Stimmt: Fremdzuschreibungen haben große Auswirkungen (Z. 25–33).' },
+  { s:'Nach Boshammer entscheiden allein die anderen darüber, wer wir sind.', k:1,
+    e:'Falsch verstanden: „selbst, aber nicht allein“ (Z. 42–43). Wir entscheiden mit, aber nicht ohne die anderen.' },
+  { s:'Ich finde, man sollte sich Vorbilder gut aussuchen.', k:2,
+    e:'Eigene Meinung. Gehört nicht in eine Zusammenfassung.' },
+  { s:'Laut Boshammer können heute alle Menschen gleich frei bestimmen, wer sie sein wollen.', k:1,
+    e:'Falsch verstanden: Die Freiheit ist gewachsen, aber manche können sie aus wirtschaftlichen Gründen kaum nutzen (Z. 78–83).' },
+  { s:'Die persönliche Identität kann man anderen nur schwer vermitteln.', k:0,
+    e:'Stimmt (Z. 64–68).' },
+  { s:'Eltern sollten ihren Kindern verbieten, Influencern zu folgen.', k:2,
+    e:'Steht nicht im Text. Dort wird nur die Sorge der Eltern vor „schlechten Vorbildern“ als Beispiel genannt (Z. 37–39).' },
+  { s:'Laut Text ist Identität vor allem eine Frage des Wissens über sich selbst.', k:1,
+    e:'Falsch verstanden: Es fehlt gerade nicht das Wissen, sondern die Selbstgewissheit (Z. 19–20).' }
+];
+const ausBox=document.getElementById('aussagen'); const ergebnis={};
+AUS.forEach((a,i)=>{
+  const d=document.createElement('div'); d.className='aussage';
+  d.innerHTML=`<p>${i+1}. ${a.s}</p><div class="reihe"></div><div class="fb"></div>`;
+  const r=d.querySelector('.reihe'), fb=d.querySelector('.fb');
+  KAT.forEach((k,j)=>{ const bt=document.createElement('button'); bt.textContent=k;
+    bt.onclick=()=>{ r.querySelectorAll('button').forEach(x=>x.classList.remove('an')); bt.classList.add('an');
+      const ok=j===a.k; ergebnis[i]=ok; d.className='aussage '+(ok?'richtig':'falsch');
+      fb.className='fb '+(ok?'ok':'no'); fb.textContent=(ok?'✓ ':'✗ Richtig wäre: „'+KAT[a.k]+'“. ')+a.e; score(); };
+    r.appendChild(bt); });
+  ausBox.appendChild(d);
+});
+function score(){ const n=Object.keys(ergebnis).length, r=Object.values(ergebnis).filter(Boolean).length;
+  document.getElementById('score3').textContent = `${r} von ${n} richtig` + (n===AUS.length ? (r>=8?' – stark!':' – lies die Erklärungen noch einmal.') : ''); }
+
+/* ---------- Station 4 ---------- */
+const PAARE=[
+  { thema:'Eigene Worte statt Abschreiben',
+    gut:'Boshammer betont, dass Menschen bei der Frage nach ihrer Identität nicht unwissend sind, sondern an sich zweifeln.',
+    schlecht:'Phasen, in denen nach Identität gefragt werde, seien nicht von Ahnungslosigkeit oder Unwissen geprägt, sondern durch den Zweifel.',
+    warum:'Die zweite Formulierung ist fast wörtlich aus Z. 16–18 abgeschrieben. Gefragt sind eigene Worte.' },
+  { thema:'Erklären statt nur Nennen',
+    gut:'Identität besteht aus drei Teilen: den natürlichen Eigenschaften, der Rolle in der Gruppe und der eigenen Sicht auf sich selbst.',
+    schlecht:'Identität besteht aus naturalen, sozialen und persönlichen Komponenten.',
+    warum:'Die zweite Formulierung nennt die Begriffe nur. Erst mit Erklärung gibt es volle Punkte.' },
+  { thema:'Genau statt allgemein',
+    gut:'In der Moderne hat die Freiheit zugenommen, die eigene Identität zu gestalten, doch wirtschaftliche Gründe schränken sie für manche ein.',
+    schlecht:'Die Identität wird von vielen verschiedenen Faktoren beeinflusst.',
+    warum:'Der zweite Satz passt auf jeden Text über Identität und sagt nichts Konkretes.' },
+  { thema:'Wiedergeben statt bewerten',
+    gut:'Am Ende hält Boshammer fest, dass man ein eigenes Leben nur in Gemeinschaft führen kann.',
+    schlecht:'Am Ende zeigt der Text sehr gut, wie wichtig Freunde und Familie sind, und das finde ich richtig.',
+    warum:'Die zweite Formulierung enthält eine eigene Meinung und Dinge, die nicht im Text stehen.' }
+];
+const paarBox=document.getElementById('paare');
+PAARE.forEach((p,i)=>{
+  const d=document.createElement('div'); d.className='paar';
+  d.innerHTML=`<b>${i+1}. ${p.thema}</b><div class="opts"></div><div class="fb"></div>`;
+  const o=d.querySelector('.opts'), fb=d.querySelector('.fb');
+  const reihen = (i%2===0) ? [['schlecht',p.schlecht],['gut',p.gut]] : [['gut',p.gut],['schlecht',p.schlecht]];
+  reihen.forEach(([art,txt])=>{ const bt=document.createElement('button'); bt.className='opt'; bt.textContent=txt;
+    bt.onclick=()=>{ o.querySelectorAll('.opt').forEach(x=>x.classList.remove('gut','schlecht'));
+      bt.classList.add(art); const ok=art==='gut';
+      fb.className='fb '+(ok?'ok':'no'); fb.textContent=(ok?'✓ Genau. ':'✗ Nicht ganz. ')+p.warum; };
+    o.appendChild(bt); });
+  paarBox.appendChild(d);
+});
+
+/* ---------- Station 5 ---------- */
+const muster=document.getElementById('muster');
+document.querySelectorAll('[data-zeige]').forEach(b=>b.onclick=()=>{
+  b.classList.toggle('an'); muster.classList.toggle('zeige-'+b.dataset.zeige); });
+</script>
+</body>
+</html>
