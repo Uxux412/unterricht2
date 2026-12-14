@@ -16,7 +16,7 @@
 window.INHALTE = {
 
   titel: 'Mein Unterricht',
-  untertitel: 'Geschichte · Religion · Gemeinschaftskunde · Spiele',
+  untertitel: 'Geschichte · Religion · Gemeinschaftskunde · Klassenarbeitsübungen · Spiele',
 
   faecher: [
     { id: 'geschichte', name: 'Geschichte', ordner: 'geschichte', icon: 'saeule',
@@ -25,6 +25,8 @@ window.INHALTE = {
       kurz: 'Bibel, Ethik, Weltreligionen und Fragen nach Sinn und Verantwortung.' },
     { id: 'gemeinschaftskunde', name: 'Gemeinschaftskunde', ordner: 'gemeinschaftskunde', icon: 'waage',
       kurz: 'Politisches System, Gesellschaft, Recht und internationale Politik.' },
+    { id: 'klassenarbeiten', name: 'Klassenarbeitsübungen', ordner: 'klassenarbeiten', icon: 'stift',
+      kurz: 'Nach der Klassenarbeit: So löst man die Aufgaben gut – mit Übungen und Musterlösungen.' },
     { id: 'spiele', name: 'Spiele', ordner: 'spiele', icon: 'wuerfel',
       kurz: 'Lernspiele, Escape Rooms und Quizze.' }
   ],
@@ -42,15 +44,15 @@ window.INHALTE = {
       kurz: 'Fragen für die Ecken rot, grün, blau – auflösen per Knopfdruck.' },
     { id: 'lernspiele', fach: 'spiele', name: 'Lernspiele',
       kurz: 'Pixel-Abenteuer: durchs Dorf laufen und in den Hütten Aufgaben lösen.' },
-    { id: 'mensch', fach: 'religion', name: 'Thema Mensch',
-      kurz: 'Identität, Vorbilder und die Frage: Wer entscheidet, wer ich bin?' },
+    { id: 'ka-religion', fach: 'klassenarbeiten', name: 'Religion',
+      kurz: 'Übungen zu Aufgaben aus den Religion-Klassenarbeiten.' },
     { id: 'escape-rooms', fach: 'spiele', name: 'Escape Rooms',
       kurz: 'Gegen die Uhr: Gegenstände untersuchen, Fallen entlarven, den Türcode knacken.' }
   ],
 
   materialien: [
     { id: 'kernaussagen-identitaet', name: 'Kernaussagen zusammenfassen: Wer entscheidet, wer ich bin?',
-      bereich: 'mensch', pfad: 'religion/kernaussagen-identitaet/index.html', status: 'aktiv', datum: '2026-12-14',
+      bereich: 'ka-religion', pfad: 'religion/kernaussagen-identitaet/index.html', status: 'aktiv', datum: '2026-12-14',
       kurz: 'Übung zur Klassenarbeit: Einleitungssatz bauen, Textlandkarte mit 7 Kernaussagen, „Steht das im Text?“, gute Formulierungen und Musterlösung.',
       merkmale: ['Übung', 'Interaktiv', 'Musterlösung', 'Zusammenfassen'] },
     { id: 'foederalismus-karte', name: 'Föderalismus: Bundesländer und Hauptstädte (Karte)',
