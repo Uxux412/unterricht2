@@ -46,11 +46,17 @@ window.INHALTE = {
       kurz: 'Pixel-Abenteuer: durchs Dorf laufen und in den Hütten Aufgaben lösen.' },
     { id: 'ka-religion', fach: 'klassenarbeiten', name: 'Religion',
       kurz: 'Übungen zu Aufgaben aus den Religion-Klassenarbeiten.' },
+    { id: 'ka-ggk', fach: 'klassenarbeiten', name: 'Gemeinschaftskunde',
+      kurz: 'Übungen zu Aufgaben aus den GGK-Klassenarbeiten.' },
     { id: 'escape-rooms', fach: 'spiele', name: 'Escape Rooms',
       kurz: 'Gegen die Uhr: Gegenstände untersuchen, Fallen entlarven, den Türcode knacken.' }
   ],
 
   materialien: [
+    { id: 'argumente-mehrheitswahlrecht', name: 'Argumente herausarbeiten: Absolute Mehrheit? Ja bitte!',
+      bereich: 'ka-ggk', pfad: 'gemeinschaftskunde/argumente-mehrheitswahlrecht/index.html', status: 'aktiv', datum: '2026-12-17',
+      kurz: 'Übung zur Klassenarbeit: Einleitungssatz bauen, Argumentlandkarte mit Gegenseite, „Steht das im Text?“, gute Formulierungen und Musterlösung.',
+      merkmale: ['Übung', 'Interaktiv', 'Musterlösung', 'Herausarbeiten'] },
     { id: 'kernaussagen-identitaet', name: 'Kernaussagen zusammenfassen: Wer entscheidet, wer ich bin?',
       bereich: 'ka-religion', pfad: 'religion/kernaussagen-identitaet/index.html', status: 'aktiv', datum: '2026-12-14',
       kurz: 'Übung zur Klassenarbeit: Einleitungssatz bauen, Textlandkarte mit 7 Kernaussagen, „Steht das im Text?“, gute Formulierungen und Musterlösung.',
