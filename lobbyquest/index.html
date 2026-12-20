@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Lobby-Quest – Verbände und Lobbyismus</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; min-height: 100vh; min-height: 100dvh; background: #16181d; color: #f0f2f5;
+               font-family: 'Segoe UI', Tahoma, sans-serif; overflow-x: hidden; }
+  body { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6px; }
+  #game { width: 100%; max-width: 960px; box-shadow: 0 12px 36px rgba(0,0,0,.75); border-radius: 8px;
+          overflow: hidden; background: #161e22; display: flex; flex-direction: column; position: relative; }
+  #hud { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; background: #263545;
+         padding: 7px 12px; border-bottom: 2px solid #18222c; font-size: 13px; font-weight: bold; z-index: 6; }
+  #hud small { font-size: 11.5px; color: #cbd5e1; font-weight: normal; }
+  .hudRight { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #rankBadge { background: #142234; color: #fde047; border: 1px solid #eab308; border-radius: 12px;
+               padding: 2px 8px; font-size: 11.5px; font-weight: bold; }
+  .hudBtn { background: #34495e; color: #f8fafc; border: 1px solid #64748b; border-radius: 10px;
+            padding: 3px 8px; font-size: 11.5px; font-weight: bold; cursor: pointer; user-select: none; min-height: 40px; min-width: 44px; }
+  .hudBtn:hover, .hudBtn:active { background: #476482; }
+  #wrap { position: relative; background: #161e22; width: 100%; display: flex; justify-content: center; align-items: center; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 380;
+           image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; background: #3b5c3b; }
+  #prompt { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: #e67e22; color: #fff;
+            padding: 6px 14px; border-radius: 18px; font-weight: bold; font-size: 13px; display: none;
+            max-width: 94%; text-align: center; line-height: 1.25;
+            border: 2px solid #fff3d1; box-shadow: 0 4px 12px rgba(0,0,0,.55); pointer-events: none; z-index: 4; }
+  #roomHud { position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+             background: rgba(20, 28, 38, 0.92); color: #ffe066; border: 2px solid #d4b87a; border-radius: 16px;
+             padding: 5px 12px; font-size: 12.5px; font-weight: bold; display: none; align-items: center;
+             justify-content: center; flex-wrap: wrap; gap: 8px; max-width: 96%; text-align: center;
+             box-shadow: 0 4px 14px rgba(0,0,0,.6); z-index: 5; }
+  #roomHud button { background: #7a4a24; color: #fff8e7; border: 1px solid #f1c40f; border-radius: 12px;
+                    padding: 4px 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  #roomHud button:hover { background: #965d30; }
+  /* Lernmodul-Tafel im Pergament-Look */
+  #modal { position: absolute; inset: 0; background: rgba(0,0,0,.22); display: none;
+           justify-content: center; align-items: flex-start; padding: 8px 10px; pointer-events: none; z-index: 30; }
+  #board { pointer-events: auto; background: #efe2be; color: #2b1d12; border: 3px solid #3a2312; outline: 2px solid #d4b87a;
+           border-radius: 6px; padding: 10px 14px; width: 100%; max-width: 520px; max-height: 95%;
+           overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: Georgia, serif; margin-top: 4px;
+           box-shadow: 0 0 28px rgba(255,220,130,.95), 0 6px 20px rgba(0,0,0,.65); transition: opacity .2s; }
+  #board.peek { opacity: 0.12; }
+  #board h2 { font-size: 15px; text-align: center; background: #d8c394; border: 1px solid #8c6b3f;
+              padding: 5px 8px; margin-bottom: 6px; color: #24160b; letter-spacing: .2px; }
+  #board p { font-size: 12px; margin-bottom: 7px; line-height: 1.38; }
+  .sheetNote { background: #e6d3a7; border-left: 3px solid #7a4a24; padding: 4px 8px; font-size: 11.5px;
+               margin-bottom: 8px; color: #3a200e; line-height: 1.35; }
+  .modeTabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .modeTab { flex: 1; background: #dec99a; color: #3a200e; border: 2px solid #8a6236; border-radius: 4px;
+             padding: 6px 8px; font-family: Georgia, serif; font-size: 12.5px; font-weight: bold; cursor: pointer; text-align: center; }
+  .modeTab.active { background: #7a4a24; color: #fff8e7; border-color: #3a200e; box-shadow: inset 0 1px 3px rgba(0,0,0,.3); }
+  .infoSourceBadge { display: inline-block; background: #d8c394; color: #3a200e; border: 1px solid #8c6b3f;
+                     border-radius: 3px; padding: 2px 6px; font-size: 11px; margin-bottom: 6px; font-weight: bold; }
+  .infoCard { background: #fbf2d8; border: 1.5px solid #8a6236; border-left: 4px solid #7a4a24; border-radius: 4px;
+              padding: 7px 10px; margin-bottom: 6px; font-size: 12.2px; line-height: 1.42; color: #24160b; }
+  .infoCard h4 { font-size: 12.8px; color: #5c3312; margin-bottom: 3px; }
+  .infoCard strong { color: #1e3a7a; background: rgba(255,230,128,.45); padding: 0 2px; border-radius: 2px; }
+  .row { margin-bottom: 8px; font-size: 12px; }
+  .row label { display: block; font-weight: bold; color: #332012; line-height: 1.3; margin-bottom: 2px; }
+  .row select { display: block; width: 100%; margin-top: 2px; padding: 6px 8px; font-size: 12.5px; background: #fbf2d8;
+                border: 2px solid #8a6236; border-radius: 4px; color: #24160b; font-family: Georgia, serif; }
+  .row select.ok { border-color: #1e8449; background: #d4efdf; font-weight: bold; }
+  .row select.bad { border-color: #c0392b; background: #f9d6d0; }
+  #feedback { font-size: 12px; font-weight: bold; margin: 7px 0; min-height: 16px; line-height: 1.35; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
+  .btns button { min-height: 44px; background: #7a4a24; color: #fff8e7; border: 2px solid #3a200e; padding: 6px 12px; border-radius: 5px;
+                 font-weight: bold; cursor: pointer; font-family: Georgia, serif; font-size: 12.5px; }
+  .btns button:hover { background: #965d30; }
+  /* Abschluss-Banner bei 12 Sternen */
+  #victory { position: absolute; inset: 0; background: rgba(15,23,42,.85); display: none;
+             justify-content: center; align-items: center; padding: 16px; z-index: 40; }
+  #victoryBox { background: #f4e8c1; color: #2c221e; border: 5px ridge #d4ac0d; border-radius: 8px;
+                padding: 20px; max-width: 480px; text-align: center; font-family: Georgia, serif;
+                box-shadow: 0 0 40px rgba(241,196,15,.85); }
+  #victoryBox h2 { font-size: 20px; color: #1e3a7a; margin-bottom: 10px; }
+  #victoryBox p { font-size: 14px; line-height: 1.45; margin-bottom: 14px; }
+  #victoryBox button { background: #1e3a7a; color: #fff; border: 2px solid #f1c40f; padding: 8px 18px;
+                       border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  /* Touch-Steuerkreuz */
+  #pad { display: flex; justify-content: space-between; align-items: center; background: #263545;
+         padding: 8px 14px; border-top: 2px solid #18222c; gap: 10px; z-index: 8; }
+  #pad.hiddenPad { display: none !important; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 46px); gap: 5px; }
+  .pb { background: #34495e; color: #fff; border: 2px solid #5279a8; border-radius: 8px; font-size: 20px;
+        display: flex; align-items: center; justify-content: center; user-select: none; cursor: pointer; touch-action: none; }
+  .pb:active { background: #2980b9; transform: scale(0.95); }
+  #bE { width: 96px; height: 64px; background: #e67e22; border-color: #b85d12; font-weight: bold; font-size: 16px; }
+  .err { color: #ff6b6b !important; font-weight: bold !important; }
+  /* Dezente Fußzeile für das Impressum UNTER dem Spiel statt daneben */
+  #footerBar { width: 100%; max-width: 960px; text-align: center; font-size: 11px; color: #94a3b8;
+               padding: 6px 8px 2px; line-height: 1.2; }
+  #footerBar a { color: #cbd5e1; text-decoration: none; display: inline-block; padding: 12px 8px; }
+  #footerBar a:hover { text-decoration: underline; }
+
+  /* 1. SMARTPHONE HOCHFORMAT (Portrait) */
+  @media (max-width: 780px) {
+    body { padding: 0; justify-content: flex-start; }
+    #game { border-radius: 0; max-width: 100%; width: 100%; }
+    #hud { padding: 6px 8px; font-size: 12px; gap: 4px; }
+    #hud small { width: 100%; font-size: 10.5px; text-align: center; order: 4; }
+    #roomHud { position: static; transform: none; width: 100%; max-width: 100%; border-radius: 0;
+               border-left: none; border-right: none; border-top: none; padding: 5px 8px; font-size: 11.5px; }
+    #prompt { font-size: 11.5px; padding: 4px 10px; bottom: 6px; }
+    #modal, #victory { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+                       padding: 8px; align-items: center; justify-content: center; }
+    #board { max-width: 100%; max-height: 92vh; max-height: 92dvh; padding: 12px 14px; margin-top: 0; border-radius: 8px; }
+    #board h2 { font-size: 15.5px; padding: 6px 10px; }
+    #board p { font-size: 13.5px; }
+    .modeTab { font-size: 13px; padding: 8px 8px; }
+    .infoCard { font-size: 13.5px; padding: 8px 10px; line-height: 1.45; }
+    .infoCard h4 { font-size: 14px; }
+    .row { font-size: 13.5px; margin-bottom: 10px; }
+    .row label { font-size: 13.5px; margin-bottom: 4px; }
+    .row select { font-size: 14.5px; padding: 8px 10px; min-height: 40px; }
+    #feedback { font-size: 13px; }
+    .btns button { font-size: 13.5px; padding: 8px 12px; min-height: 40px; flex: 1 1 auto; }
+    #pad { padding: 10px 12px; }
+    .dpad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 48px); gap: 6px; }
+    #bE { width: 100px; height: 70px; font-size: 16px; }
+    #footerBar { padding: 4px 6px; font-size: 10.5px; }
+  }
+
+  /* 2. SMARTPHONE QUERFORMAT (Landscape-Vollbildmodus wie bei echten Mobile Games) */
+  @media (max-height: 540px) and (orientation: landscape) {
+    html, body { height: 100vh; height: 100dvh; overflow: hidden; padding: 0; }
+    #game { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+    #hud { padding: 3px 10px; font-size: 11.5px; gap: 6px; flex-shrink: 0; border-bottom: 1px solid #18222c; }
+    #hud small { display: none; }
+    #rankBadge { font-size: 10.5px; padding: 1px 7px; }
+    .hudBtn { font-size: 10.5px; padding: 2px 7px; }
+    #wrap { flex: 1; min-height: 0; width: 100%; height: 100%; overflow: hidden; }
+    canvas { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+    #roomHud { position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+               width: auto; max-width: 92%; border-radius: 12px; padding: 3px 10px; font-size: 11px;
+               border: 1.5px solid #d4b87a; }
+    #roomHud span:nth-child(2) { display: none; }
+    #prompt { bottom: 6px; font-size: 11px; padding: 3px 10px; max-width: 62%; }
+    /* Steuerkreuz schwebt halbtransparent links & rechts unten über dem Spiel */
+    #pad { position: absolute; left: 0; right: 0; bottom: 6px; background: transparent;
+           border-top: none; padding: 0 10px; pointer-events: none; }
+    .dpad { pointer-events: auto; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 46px);
+            gap: 4px; opacity: 0.78; }
+    .pb { font-size: 17px; background: rgba(38, 53, 69, 0.85); }
+    #bE { pointer-events: auto; width: 84px; height: 70px; font-size: 16px; border-radius: 14px; opacity: 0.82; }
+    #modal, #victory { position: fixed; inset: 0; padding: 6px; background: rgba(15, 23, 42, 0.9);
+                       align-items: center; justify-content: center; }
+    #board { max-width: 680px; max-height: 94vh; max-height: 94dvh; padding: 8px 12px; }
+    #footerBar { position: fixed; top: 44px; right: 4px; width: auto; padding: 0;
+                 font-size: 9.5px; background: rgba(15, 23, 42, 0.65); border-radius: 6px; z-index: 7; }
+    #footerBar a { padding: 14px 8px; }
+  }
+</style>
+<style id="sq-fixes">
+  /* Ergänzungen Sozialversicherungs-Quest (Handy/Tablet-Check) */
+  .hudLinks { display: none; }
+  .okText { color: #1e7a3a; font-weight: bold; margin-top: 3px; line-height: 1.3; }
+  .goNext { display: block; width: 100%; margin-top: 8px; min-height: 46px; background: #1e7a3a; color: #fff;
+            border: 2px solid #0f3d1d; border-radius: 6px; font-weight: bold; font-family: Georgia, serif; font-size: 14px; cursor: pointer; }
+  #victoryBox .zweit { margin-left: 8px; background: #7a4a24; }
+  @media (max-width: 780px) {
+    #wrap { flex-direction: column; }
+    #roomHud button { min-height: 40px; }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    #footerBar { display: none; }
+    #titleHud { display: none; }
+    .hudLinks { display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: normal; }
+    .hudLinks a { color: #cbd5e1; text-decoration: none; padding: 0 6px; min-height: 44px; display: inline-flex; align-items: center; }
+  }
+  /* Tablets (iPad & Co.): große Schrift, Tafeln bildschirmfüllend */
+  @media (pointer: coarse) and (min-width: 781px) and (min-height: 541px) {
+    #hud { font-size: 15px; }
+    #rankBadge, .hudBtn { font-size: 13px; }
+    #roomHud { font-size: 15px; padding: 7px 14px; }
+    #roomHud button { font-size: 15px; min-height: 44px; padding: 6px 14px; }
+    #prompt { font-size: 15px; padding: 7px 16px; }
+    #modal, #victory { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); padding: 16px;
+                       align-items: center; justify-content: center; }
+    #board { max-width: 760px; max-height: 92vh; max-height: 92dvh; padding: 16px 22px; margin-top: 0; }
+    #board h2 { font-size: 19px; padding: 8px 12px; }
+    #board p { font-size: 16px; }
+    .modeTab { font-size: 15.5px; padding: 10px; }
+    .sheetNote { font-size: 14.5px; }
+    .infoSourceBadge { font-size: 13px; }
+    .infoCard { font-size: 16.5px; line-height: 1.5; padding: 10px 14px; }
+    .infoCard h4 { font-size: 17px; }
+    .row, .row label { font-size: 16px; }
+    .row select { font-size: 16px; padding: 10px 12px; min-height: 48px; }
+    #feedback { font-size: 15.5px; }
+    .btns button, .goNext { font-size: 15px; min-height: 48px; padding: 8px 14px; }
+    #victoryBox { max-width: 600px; }
+    #victoryBox h2 { font-size: 24px; }
+    #victoryBox p { font-size: 17px; }
+    #victoryBox button { font-size: 16px; min-height: 48px; }
+    .dpad { grid-template-columns: repeat(3, 70px); grid-template-rows: repeat(2, 60px); gap: 8px; }
+    #bE { width: 130px; height: 86px; font-size: 20px; }
+    #footerBar { font-size: 13px; }
+  }
+</style>
+<style id="sq-fixes-2">
+  /* Tafel offen: Tipps dürfen nicht zu Knöpfen/Links darunter durchgehen */
+  #modal { pointer-events: auto; }
+  /* Wischen auf dem Steuerkreuz-Feld scrollt nicht die Seite */
+  #pad { touch-action: none; }
+  /* Touch-Geräte: Tippziele mindestens 44 px, keine Mini-Schrift */
+  @media (pointer: coarse) {
+    .hudBtn, #qiHelp.inHud { min-height: 44px; min-width: 44px; }
+    #qiHelp.inHud { width: 44px; height: 44px; }
+    #roomHud button { min-height: 44px; }
+    .row select { min-height: 44px; }
+    .btns button, .modeTab, #victoryBox button, .goNext { min-height: 44px; }
+    #hud small { font-size: 12px; }
+    #rankBadge { font-size: 12px; }
+    .sheetNote { font-size: 13px; }
+    .infoSourceBadge { font-size: 12.5px; }
+  }
+  /* Handy quer: Kopfleiste einzeilig halten */
+  @media (max-height: 540px) and (orientation: landscape) {
+    #rankBadge { display: none; }
+    .hudBtn, #qiHelp.inHud { min-height: 40px; height: 40px; }
+  }
+  /* Tablet quer: Spiel füllt den Bildschirm, Steuerkreuz schwebt über dem Bild (nichts unter dem Rand) */
+  @media (pointer: coarse) and (orientation: landscape) and (min-height: 541px) {
+    html, body { height: 100vh; height: 100dvh; overflow: hidden; padding: 0; }
+    #game { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+    #hud { flex-shrink: 0; }
+    #wrap { flex: 1; min-height: 0; overflow: hidden; }
+    canvas { width: min(100%, calc((100vh - 66px) * 1.684)); width: min(100%, calc((100dvh - 66px) * 1.684)); height: auto; }
+    #pad { position: absolute; left: 0; right: 0; bottom: 12px; background: transparent; border-top: none;
+           padding: 0 16px; pointer-events: none; }
+    .dpad { pointer-events: auto; opacity: 0.85; }
+    #bE { pointer-events: auto; opacity: 0.9; }
+    .pb { background: rgba(38, 53, 69, 0.85); }
+    #footerBar { display: none; }
+    .hudLinks { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: normal; }
+    .hudLinks a { color: #cbd5e1; text-decoration: none; padding: 0 8px; min-height: 44px; display: inline-flex; align-items: center; }
+  }
+</style>
+<style id="lq-escape">
+  /* Lobby-Quest: Escape-Room-Rätsel */
+  .taskBox { background: #f6ead0; border: 2px dashed #8a6236; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+  .taskBox p { margin-bottom: 6px; }
+  .opt { display: block; width: 100%; text-align: left; margin: 5px 0; min-height: 44px; padding: 8px 10px;
+         background: #fbf2d8; border: 2px solid #8a6236; border-radius: 6px; color: #24160b;
+         font-family: Georgia, serif; font-size: 13px; cursor: pointer; }
+  .opt:hover { background: #f1e2b8; }
+  .opt.ok { background: #d4efdf; border-color: #1e8449; font-weight: bold; }
+  .opt.ok::before { content: "✔ "; color: #1e8449; }
+  .opt.bad { background: #f9d6d0; border-color: #c0392b; text-decoration: line-through; }
+  .keyLetter { font-size: 30px; font-weight: bold; text-align: center; color: #7a4a24; letter-spacing: 4px;
+               background: #fff4c8; border: 3px solid #d4ac0d; border-radius: 8px; margin: 6px auto; padding: 4px 14px; width: max-content; max-width: 100%; }
+  .codeTiles { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+  .codeTiles .tile { width: 44px; height: 52px; display: flex; align-items: center; justify-content: center;
+                     font-size: 28px; font-weight: bold; background: #fff4c8; border: 3px solid #d4ac0d; border-radius: 6px; color: #3a200e; }
+  .codeTiles .tile.leer { background: #e6d3a7; border-style: dashed; color: #8a6236; }
+  .codeIn { display: block; width: 100%; max-width: 260px; margin: 6px auto; padding: 8px 10px; font-size: 24px; text-align: center;
+            letter-spacing: 6px; text-transform: uppercase; border: 3px solid #7a4a24; border-radius: 6px; background: #fbf2d8;
+            font-family: Georgia, serif; color: #24160b; }
+  .zitat { background: #fffaf0; border-left: 5px solid #1e3a7a; padding: 8px 10px; margin-bottom: 8px; font-style: italic; }
+  .zitat p { font-size: 12.5px; margin-bottom: 5px; }
+  .zitatQuelle { font-size: 11px; font-style: normal; color: #5c3312; text-align: right; }
+  .notizH { font-size: 14px; margin: 10px 0 5px; color: #1e3a7a; border-bottom: 2px solid #8a6236; padding-bottom: 2px; }
+  .fehlt { color: #8a6236; font-style: italic; }
+  @media (max-width: 780px) { .opt { font-size: 14px; } .zitat p { font-size: 13.5px; } }
+  @media (pointer: coarse) and (min-width: 781px) and (min-height: 541px) {
+    .opt { font-size: 16px; min-height: 50px; } .zitat p { font-size: 16px; } .notizH { font-size: 18px; }
+    .codeTiles .tile { width: 56px; height: 64px; font-size: 34px; }
+  }
+</style>
+<style id="sq-fixes-3">
+  @media (max-width: 400px) {
+    #titleHud, #btnTogglePad { display: none; }
+    #hud { padding: 4px 6px; gap: 4px; }
+    #rankBadge { font-size: 11.5px; }
+    #roomHud > span:nth-child(2) { display: none; }
+    #roomHud { gap: 6px; padding: 4px 6px; }
+    #roomHud button { font-size: 12px; padding: 4px 8px; }
+    .dpad { grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 46px); gap: 5px; }
+    #pad { padding: 6px 10px; }
+    #bE { width: 92px; height: 64px; }
+  }
+</style>
+<style id="sq-fixes-4">
+  @media (pointer: coarse) and (orientation: landscape) and (min-height: 541px) {
+    #titleHud, #hud small { display: none; }
+  }
+</style>
+<style id="sq-fixes-5">
+  @media (min-width: 781px), (max-height: 540px) and (orientation: landscape) {
+    #roomHud { left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 96%; transform: none; }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    #roomTitleTxt { display: none; }
+    #roomHud { padding: 3px 6px; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="hud">
+    <span id="titleHud">🏛️ Lobby-Quest</span>
+    <span id="stars">🔑 Hinweise: 0 / 10</span>
+    <div class="hudRight">
+      <span id="rankBadge">🏅 Rang: Bürger/in</span>
+      <button id="btnNotizHud" class="hudBtn" type="button" title="Notizbuch">📒 Notizen</button>
+      <button id="btnTogglePad" class="hudBtn" type="button" title="Steuerkreuz ein-/ausblenden">🎮 Pad</button>
+      <button id="btnFullscreen" class="hudBtn" type="button" title="Vollbild umschalten">⛶ Vollbild</button>
+      <span class="hudLinks"><a href="../index.html">🏠 Übersicht</a><a href="../impressum/index.html">Impressum &amp; Datenschutz</a></span>
+    </div>
+    <small id="help">Tippe auf ein Haus. Oder nutze die Pfeile und [E].</small>
+  </div>
+  <div id="wrap">
+    <div id="roomHud">
+      <span id="roomTitleTxt">🏛️ Im Haus</span>
+      <span style="color:#cbd5e1;font-weight:normal;font-size:11.5px;">Finde 5 Hinweise, dann knack das Schloss!</span>
+      <button id="btnNotiz" type="button">📒 Notizen</button>
+      <button id="btnLeaveRoomHud" type="button">🚪 Raus ins Dorf</button>
+    </div>
+    <canvas id="c" width="1280" height="760"></canvas>
+    <div id="prompt"></div>
+    <div id="modal"><div id="board"></div></div>
+    <div id="victory">
+      <div id="victoryBox">
+        <h2>🎉 Beide Escape-Rooms geknackt! 🎉</h2>
+        <p><strong>Super – du bist entkommen!</strong><br>Dein Rang: <strong>„Lobby-Profi“</strong>.<br><br><strong>Verbände</strong> vertreten gemeinsame Interessen (Art. 9 GG).<br><strong>Lobbyismus</strong> = gezielter Einfluss auf Politiker und Gesetze.<br><br>Jetzt füllst du dein <strong>Arbeitsblatt</strong> aus. Alles steht im 📒 Notizbuch.</p>
+        <button id="closeVictory" type="button">📒 Zum Notizbuch</button><button id="nochmal" class="zweit" type="button">🔄 Nochmal spielen</button>
+      </div>
+    </div>
+  </div>
+  <div id="pad">
+    <div class="dpad">
+      <div></div><div class="pb" data-dx="0" data-dy="-1">↑</div><div></div>
+      <div class="pb" data-dx="-1" data-dy="0">←</div><div class="pb" data-dx="0" data-dy="1">↓</div><div class="pb" data-dx="1" data-dy="0">→</div>
+    </div>
+    <div class="pb" id="bE">[E]</div>
+  </div>
+</div>
+<footer id="footerBar">
+  <a href="../index.html">🏠 Übersicht</a> · <a href="../impressum/index.html">Impressum &amp; Datenschutz</a>
+</footer>
+
+<script src="../assets/quest-intro.js"></script>
+<script src="texte.js"></script>
+<script src="inhalt.js"></script>
+<script>QuestIntro({ key: "lobbyquest", title: "LOBBY-QUEST", pages: [["Willkommen in der Lobby-Stadt!", "", "Wer hat Einfluss auf die Politik?", "Finde es heraus!", "", "Start: die Tafel in der Mitte.", "Dort steht Artikel 9 vom Grundgesetz."], ["DEINE MISSION:", "", "Haus 1: Die Verbände", "(Was sind Verbände?)", "Haus 2: Die Lobby", "(Was ist Lobbyismus?)", "", "Beide Häuser sind ESCAPE-ROOMS!"], ["SO GEHT'S:", "", "Im Raum: Tippe auf die Dinge mit ❓.", "Jeder gelöste Hinweis gibt 🔑 1 Buchstaben.", "5 Buchstaben = Lösungswort.", "Damit knackst du das 🔐 Tür-Schloss.", "", "Laufen: Antippen, Steuerkreuz", "oder Pfeile. Aktion: [E]", "", "📱 Tipp: Handy quer drehen"]] });</script>
+<script>
+// =====================================================================
+// TEIL B – LERNINHALTE & INFOTEXTE IN EINFACHER SPRACHE
+// =====================================================================
+// Inhalte stehen in inhalt.js (TAFEL_ART9, ESCAPE)
+
+// =====================================================================
+// TEIL C – SPIELLOGIK (Steuerung, Infotafel + Aufgaben-Tabs, Selbsttest)
+// =====================================================================
+const T = 20, COLS = 32, ROWS = 19;
+const MAP = [
+  "################################",
+  "###################.....########",
+  "######.HHHHH#######......HHHHH.#",
+  "#####..HHHHH#######..#...HHHHH.#",
+  "####...HHHHH#..#..#..#...HHHHH##",
+  "##.......D.....####..####..D...#",
+  "#..............................#",
+  "....#########.#.........########",
+  "#...#########....FFFFF....######",
+  "#...##########...FFFFF...#######",
+  "#...##########...FFFFF...#######",
+  "#...##########...FFFFF....######",
+  "#...##########...........#######",
+  "#...#########....#####.##.######",
+  "#................###############",
+  ".....#########...###############",
+  "...###########...###############",
+  "...###########...###############",
+  "################################"
+];
+const SOLID = "T#HF";
+// Dorf-Hintergrund (eigene KI-Grafik); bis er geladen ist, zeichnet der Code das alte Dorf
+const DORF_BG = new Image();
+DORF_BG.onload = () => { try { buildVillageCache(); } catch (e) {} };
+DORF_BG.src = "bilder/dorf.webp";
+
+const HOUSES = [
+  { id: "verbaende", name: "Haus 1: Die Verbände", c: 7,  r: 2, door: { c: 9,  r: 5 } },
+  { id: "lobby",     name: "Haus 2: Die Lobby",    c: 25, r: 2, door: { c: 27, r: 5 } }
+];
+// Tafel mit Artikel 9 auf dem Platz (Felder F = Spalten 17–21, Zeilen 8–11), Standplatz unten davor
+const TAFEL = { id: "tafel", name: "Tafel: Artikel 9", door: { c: 19, r: 12 } };
+
+const RANKS = [
+  "Bürger/in",
+  "Verbandsmitglied",
+  "Lobby-Profi 🏆"
+];
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const promptEl = document.getElementById("prompt");
+const roomHudEl = document.getElementById("roomHud");
+const roomTitleTxt = document.getElementById("roomTitleTxt");
+const modal = document.getElementById("modal");
+const board = document.getElementById("board");
+const victoryEl = document.getElementById("victory");
+const padEl = document.getElementById("pad");
+
+// Sozialversicherungs-Quest: abgeleitet aus brdquest/ (2 Häuser)
+// Mobile-Buttons: Steuerkreuz ein-/ausblenden & Vollbild-Modus
+document.getElementById("btnTogglePad").addEventListener("click", () => {
+  padEl.classList.toggle("hiddenPad");
+});
+document.getElementById("btnFullscreen").addEventListener("click", () => {
+  const docEl = document.documentElement;
+  if (!document.fullscreenElement) {
+    if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+  } else if (document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+});
+
+let scene = "village";
+const player = { c: 15, r: 16, dir: "up" };
+const intPlayer = { x: 890, y: 455, dir: "left", stepTick: 0 };
+let hoverStationId = null;
+
+const ROOM_STATIONS = [
+  {
+    id: "info",
+    label: "📖 INFOTAFEL",
+    prompt: "[E] oder Tippen: 📖 Infotafel lesen",
+    standX: 430,
+    standY: 418,
+    centerX: 415,
+    centerY: 345,
+    proxRadius: 95,
+    hitbox: { x1: 340, y1: 215, x2: 495, y2: 430 }
+  },
+  {
+    id: "quiz",
+    label: "🧩 AUFGABEN-TISCH",
+    prompt: "[E] oder Tippen: 🧩 Aufgabe lösen",
+    standX: 624,
+    standY: 558,
+    centerX: 624,
+    centerY: 465,
+    proxRadius: 122,
+    hitbox: { x1: 455, y1: 365, x2: 795, y2: 565 }
+  },
+  {
+    id: "exit",
+    label: "🚪 AUSGANG INS DORF",
+    prompt: "[E] oder Tippen: 🚪 Haus verlassen (zurück ins Dorf)",
+    standX: 905,
+    standY: 450,
+    centerX: 965,
+    centerY: 340,
+    proxRadius: 95,
+    hitbox: { x1: 895, y1: 165, x2: 1055, y2: 465 }
+  }
+];
+
+let stars = 0, showGrid = false, modalOpen = false, victoryShown = false, current = null, lastMove = 0;
+const solved = {};
+const found = { verbaende: [], lobby: [] };
+let tafelGelesen = false;
+try {
+  const st = JSON.parse(sessionStorage.getItem("lobbyquest-stand") || "{}");
+  Object.assign(solved, st.solved || {});
+  if (st.found) { found.verbaende = st.found.verbaende || []; found.lobby = st.found.lobby || []; }
+  tafelGelesen = !!st.tafel;
+} catch (e) {}
+function speichern() {
+  try { sessionStorage.setItem("lobbyquest-stand", JSON.stringify({ solved, found, tafel: tafelGelesen })); } catch (e) {}
+}
+const draftAnswers = {};
+const houseOptions = {};
+const STAR_STEPS = [0, 3, 6];
+const particles = [];
+
+function spawnParticles(cx, cy, count) {
+  for (let i = 0; i < count; i++) {
+    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const spd = 1.5 + Math.random() * 3.5;
+    particles.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 1.2,
+      life: 45 + Math.floor(Math.random() * 25),
+      col: ["#fff799", "#ffe042", "#f5c418", "#ffffff"][i % 4]
+    });
+  }
+}
+
+function updateStarsHud() {
+  const solvedCount = HOUSES.filter(h => solved[h.id]).length;
+  stars = found.verbaende.length + found.lobby.length;
+  document.getElementById("stars").textContent =
+    "🔑 Hinweise: " + stars + " / 10" + (solvedCount === 2 ? " 🎉" : "");
+  document.getElementById("rankBadge").textContent = "🏅 Rang: " + RANKS[solvedCount];
+  const helpEl = document.getElementById("help");
+  if (helpEl && helpEl.className !== "err") {
+    const ziel = HOUSES.find(x => !solved[x.id]);
+    helpEl.textContent = !tafelGelesen ? "Start: Tippe auf die Tafel in der Mitte (Artikel 9)."
+      : !ziel ? "🎉 Beide Räume geknackt! Füll jetzt dein Arbeitsblatt aus (📒 Notizen)."
+      : "➜ Nächstes Ziel: " + ziel.name + (ziel.id === "lobby" ? " (oben rechts)" : " (oben links)") + ". Tippe auf das Haus.";
+  }
+}
+function tafelHere() {
+  return (player.r === 12 || player.r === 7) && player.c >= 17 && player.c <= 21 ||
+         (player.c === 16 || player.c === 22) && player.r >= 8 && player.r <= 11;
+}
+function tafelAtTile(tc, tr) { return tc >= 17 && tc <= 21 && tr >= 7 && tr <= 11; }
+function ankommen(ziel) { if (ziel === TAFEL) openTafel(); else enterHouse(ziel); }
+
+function tile(c, r) { return (c < 0 || r < 0 || c >= COLS || r >= ROWS) ? "#" : MAP[r][c]; }
+function walkable(c, r) { return !SOLID.includes(tile(c, r)); }
+function doorHere() { return HOUSES.find(h => h.door.c === player.c && h.door.r === player.r) || null; }
+
+let autoWalkTimer = null;
+function stopAutoWalk() {
+  if (autoWalkTimer) {
+    clearInterval(autoWalkTimer);
+    autoWalkTimer = null;
+  }
+}
+
+function findVillagePath(startC, startR, goalC, goalR) {
+  if (startC === goalC && startR === goalR) return [];
+  const q = [[startC, startR]];
+  const prev = new Map();
+  prev.set(startC + "," + startR, null);
+  while (q.length) {
+    const [c, r] = q.shift();
+    if (c === goalC && r === goalR) {
+      const path = [];
+      let cur = c + "," + r;
+      while (prev.get(cur) !== null) {
+        const [pc, pr] = cur.split(",").map(Number);
+        path.push([pc, pr]);
+        cur = prev.get(cur);
+      }
+      return path.reverse();
+    }
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      const nc = c + dx, nr = r + dy;
+      const key = nc + "," + nr;
+      if (!prev.has(key) && walkable(nc, nr)) {
+        prev.set(key, c + "," + r);
+        q.push([nc, nr]);
+      }
+    }
+  }
+  return null;
+}
+
+function houseAtTile(tc, tr) {
+  for (const h of HOUSES) {
+    const w = h.id === "wahlrecht" ? 4 : 5;
+    if (
+      (tc === h.door.c && tr === h.door.r) ||
+      (tc >= h.c - 1 && tc <= h.c + w && tr >= h.r - 2 && tr <= h.door.r)
+    ) {
+      return h;
+    }
+  }
+  return null;
+}
+
+function walkToTileAndAct(goalC, goalR, openHouseOnArrival) {
+  stopAutoWalk();
+  const path = findVillagePath(player.c, player.r, goalC, goalR);
+  if (!path) return;
+  if (path.length === 0) {
+    if (openHouseOnArrival) ankommen(openHouseOnArrival);
+    return;
+  }
+  autoWalkTimer = setInterval(() => {
+    if (modalOpen || scene !== "village" || !path.length) {
+      stopAutoWalk();
+      return;
+    }
+    const [nextC, nextR] = path.shift();
+    const dx = nextC - player.c, dy = nextR - player.r;
+    player.dir = dx > 0 ? "right" : dx < 0 ? "left" : dy > 0 ? "down" : "up";
+    player.c = nextC;
+    player.r = nextR;
+    updatePrompt();
+    if (path.length === 0) {
+      stopAutoWalk();
+      if (openHouseOnArrival && player.c === openHouseOnArrival.door.c && player.r === openHouseOnArrival.door.r) {
+        ankommen(openHouseOnArrival);
+      }
+    }
+  }, 95);
+}
+
+function isInteriorWalkable(x, y) {
+  if (typeof raum !== "undefined" && raum && raum.floor) {
+    if (x < 30 || x > 1250 || y > 735) return false;
+    if (!imVieleck(x, y, raum.floor)) return false;
+    return !raum.block.some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
+  }
+  if (x < 215 || x > 1045) return false;
+  if (y > 724) return false;
+  const wallBottomY = 295 + Math.abs(x - 640) * 0.52;
+  if (y < wallBottomY) return false;
+  const tableDiamond = Math.abs(x - 624) / 172 + Math.abs(y - 468) / 74;
+  if (tableDiamond < 1.0) return false;
+  return true;
+}
+
+function nearInteriorStation(px = intPlayer.x, py = intPlayer.y) {
+  let best = null, bestDist = Infinity;
+  for (const st of ROOM_STATIONS) {
+    const d1 = Math.hypot(px - st.standX, py - st.standY);
+    const d2 = Math.hypot(px - st.centerX, py - st.centerY);
+    const d = Math.min(d1, d2);
+    if (d <= st.proxRadius && d < bestDist) {
+      best = st;
+      bestDist = d;
+    }
+  }
+  return best;
+}
+
+function stationAtPoint(cx, cy) {
+  for (const st of ROOM_STATIONS) {
+    const b = st.hitbox;
+    if (cx >= b.x1 && cx <= b.x2 && cy >= b.y1 && cy <= b.y2) return st;
+  }
+  return null;
+}
+
+function tryMove(dx, dy) {
+  if (modalOpen) return;
+  stopAutoWalk();
+  if (scene === "interior") {
+    intPlayer.dir = dx > 0 ? "right" : dx < 0 ? "left" : dy > 0 ? "down" : "up";
+    const stepX = dx * 26, stepY = dy * 20;
+    const nx = intPlayer.x + stepX, ny = intPlayer.y + stepY;
+    if (isInteriorWalkable(nx, ny)) {
+      intPlayer.x = nx;
+      intPlayer.y = ny;
+      intPlayer.stepTick = performance.now();
+    } else if (dx !== 0 && isInteriorWalkable(intPlayer.x + stepX, intPlayer.y)) {
+      intPlayer.x += stepX;
+      intPlayer.stepTick = performance.now();
+    } else if (dy !== 0 && isInteriorWalkable(intPlayer.x, intPlayer.y + stepY)) {
+      intPlayer.y += stepY;
+      intPlayer.stepTick = performance.now();
+    } else {
+      for (const [altX, altY] of (dx !== 0 ? [[stepX, 14], [stepX, -14]] : [[16, stepY], [-16, stepY]])) {
+        if (isInteriorWalkable(intPlayer.x + altX, intPlayer.y + altY)) {
+          intPlayer.x += altX;
+          intPlayer.y += altY;
+          intPlayer.stepTick = performance.now();
+          break;
+        }
+      }
+    }
+    updatePrompt();
+    return;
+  }
+  player.dir = dx > 0 ? "right" : dx < 0 ? "left" : dy > 0 ? "down" : "up";
+  if (walkable(player.c + dx, player.r + dy)) { player.c += dx; player.r += dy; }
+  updatePrompt();
+}
+
+function updatePrompt() {
+  if (modalOpen) {
+    promptEl.style.display = "none";
+    return;
+  }
+  if (scene === "interior") {
+    const st = nearInteriorStation();
+    const fehlt = ESCAPE[current.id].objects.length - found[current.id].length;
+    if (st) {
+      promptEl.textContent = "[E] oder Tippen: " + stationLabel(st);
+    } else if (solved[current.id]) {
+      promptEl.textContent = "🔓 Geknackt! Geh durch die Tür 🚪 zurück ins Dorf.";
+    } else if (fehlt > 0) {
+      promptEl.textContent = "Tippe auf die Dinge mit ❓. Noch " + fehlt + " Hinweis" + (fehlt > 1 ? "e" : "") + ".";
+    } else {
+      promptEl.textContent = "Alle Hinweise gefunden! Tippe auf das 🔐 Tür-Schloss.";
+    }
+    promptEl.style.display = "block";
+    return;
+  }
+  if (tafelHere()) {
+    promptEl.textContent = "[E] Tafel lesen: Artikel 9 Grundgesetz" + (tafelGelesen ? " ✅" : "");
+    promptEl.style.display = "block";
+    return;
+  }
+  const h = doorHere();
+  if (h && !modalOpen) {
+    promptEl.textContent = "[E] Ins Haus gehen: " + h.name + (solved[h.id] ? " (gelöst ✅)" : "");
+    promptEl.style.display = "block";
+  } else promptEl.style.display = "none";
+}
+
+function enterHouse(h) {
+  stopAutoWalk();
+  current = h;
+  scene = "interior";
+  modalOpen = false;
+  raumAnwenden(h.id);
+  intPlayer.x = raum ? raum.spawn[0] : 760;
+  intPlayer.y = raum ? raum.spawn[1] : 680;
+  intPlayer.dir = "up";
+  raumTitel();
+  roomHudEl.style.display = "flex";
+  updatePrompt();
+}
+
+function leaveHouseToVillage() {
+  board.removeAttribute("style");
+  modal.style.display = "none";
+  modalOpen = false;
+  scene = "village";
+  current = null;
+  roomHudEl.style.display = "none";
+  updatePrompt();
+}
+
+function closeStationModalToRoom() {
+  board.removeAttribute("style");
+  modal.style.display = "none";
+  modalOpen = false;
+  if (current && scene === "interior") raumTitel();
+  updatePrompt();
+}
+
+function raumTitel() {
+  if (!current) return;
+  roomTitleTxt.textContent = (solved[current.id] ? "🔓 " : "🔐 ") + current.name + " · 🔑 " +
+    found[current.id].length + "/" + ESCAPE[current.id].objects.length;
+}
+function stationLabel(st) {
+  if (!current) return st.label;
+  if (st.id === "lock") return solved[current.id] ? "🚪 AUSGANG (offen)" : "🔐 TÜR-SCHLOSS";
+  const o = ESCAPE[current.id].objects.find(x => x.id === st.id);
+  return (found[current.id].includes(st.id) ? "✅ " : "❓ ") + o.icon + " " + o.name;
+}
+
+function triggerInteriorStation(st) {
+  if (!st || !current) return;
+  intPlayer.dir = st.standX < intPlayer.x ? "left" : "right";
+  intPlayer.x = st.standX;
+  intPlayer.y = st.standY;
+  intPlayer.stepTick = performance.now();
+  if (st.id === "lock") {
+    if (solved[current.id]) leaveHouseToVillage(); else openLock();
+  } else {
+    openObject(st.id);
+  }
+}
+
+function interact() {
+  if (modalOpen) return;
+  if (scene === "village") {
+    if (tafelHere()) { openTafel(); return; }
+    const h = doorHere();
+    if (h) enterHouse(h);
+  } else if (scene === "interior") {
+    const st = nearInteriorStation();
+    if (st) triggerInteriorStation(st);
+  }
+}
+
+canvas.addEventListener("pointermove", e => {
+  if (scene !== "interior" || modalOpen) {
+    canvas.style.cursor = "default";
+    hoverStationId = null;
+    return;
+  }
+  const rect = canvas.getBoundingClientRect();
+  const cx = ((e.clientX - rect.left) / rect.width) * 1280;
+  const cy = ((e.clientY - rect.top) / rect.height) * 760;
+  const st = stationAtPoint(cx, cy);
+  hoverStationId = st ? st.id : null;
+  canvas.style.cursor = st ? "pointer" : "default";
+});
+
+// Geisterklick-Schutz (Handy): Häuser, Stationen und [E] reagieren schon beim Antippen (pointerdown).
+// Der "click" desselben Tipps würde sonst den Knopf treffen, der gerade erst eingeblendet wurde.
+let geisterSperre = false, geisterZeit = 0;
+function geisterklickSperren() { geisterSperre = true; geisterZeit = performance.now(); }
+window.addEventListener("click", e => {
+  if (!geisterSperre) return;
+  geisterSperre = false;
+  if (performance.now() - geisterZeit < 1500) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+window.addEventListener("pointerdown", () => {
+  if (geisterSperre && performance.now() - geisterZeit > 30) geisterSperre = false;
+}, true);
+
+canvas.addEventListener("pointerdown", e => {
+  if (modalOpen) return;
+  const rect = canvas.getBoundingClientRect();
+  const cx = ((e.clientX - rect.left) / rect.width) * 1280;
+  const cy = ((e.clientY - rect.top) / rect.height) * 760;
+
+  if (scene === "interior") {
+    const st = stationAtPoint(cx, cy);
+    if (st) {
+      e.preventDefault();
+      geisterklickSperren();
+      triggerInteriorStation(st);
+      return;
+    }
+    if (isInteriorWalkable(cx, cy)) {
+      intPlayer.dir = cx < intPlayer.x ? "left" : "right";
+      intPlayer.x = Math.round(cx);
+      intPlayer.y = Math.round(cy);
+      intPlayer.stepTick = performance.now();
+      updatePrompt();
+    }
+  } else if (scene === "village") {
+    const tc = Math.floor(cx / TW), tr = Math.floor(cy / TW);
+    if (tafelAtTile(tc, tr)) {
+      e.preventDefault();
+      geisterklickSperren();
+      if (tafelHere()) openTafel(); else walkToTileAndAct(TAFEL.door.c, TAFEL.door.r, TAFEL);
+      return;
+    }
+    const tappedHouse = houseAtTile(tc, tr);
+    if (tappedHouse) {
+      e.preventDefault();
+      geisterklickSperren();
+      if (player.c === tappedHouse.door.c && player.r === tappedHouse.door.r) {
+        enterHouse(tappedHouse);
+      } else {
+        walkToTileAndAct(tappedHouse.door.c, tappedHouse.door.r, tappedHouse);
+      }
+      return;
+    }
+    if (walkable(tc, tr)) {
+      e.preventDefault();
+      walkToTileAndAct(tc, tr, null);
+    }
+  }
+});
+
+document.getElementById("btnLeaveRoomHud").addEventListener("click", leaveHouseToVillage);
+document.getElementById("btnNotiz").addEventListener("click", () => { if (!modalOpen) openNotizen(); });
+document.getElementById("btnNotizHud").addEventListener("click", () => { if (!modalOpen) openNotizen(); });
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function add(parent, tag, text) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+
+function saveCurrentDrafts() {
+  if (!current || !modalOpen) return;
+  const sels = [...board.querySelectorAll("select")];
+  if (sels.length) {
+    draftAnswers[current.id] = sels.map(s => s.value);
+  }
+}
+
+// ---------- Tafeln: Artikel 9, Hinweis-Objekte, Tür-Schloss, Notizbuch ----------
+const optOrder = {};
+function modalStart() {
+  modalOpen = true;
+  board.removeAttribute("style");
+  board.innerHTML = "";
+  modal.style.display = "flex";
+  promptEl.style.display = "none";
+  setTimeout(() => { board.scrollTop = 0; }, 0);
+}
+function karte(parent, heading, html) {
+  const card = add(parent, "div");
+  card.className = "infoCard";
+  add(card, "h4", heading);
+  const p = document.createElement("div");
+  p.innerHTML = html;
+  card.appendChild(p);
+  return card;
+}
+function knopfLeiste(parent) {
+  const b = add(parent, "div");
+  b.className = "btns";
+  return b;
+}
+function knopf(parent, text, fn, cls) {
+  const b = add(parent, "button", text);
+  b.type = "button";
+  if (cls) b.className = cls;
+  b.addEventListener("click", fn);
+  return b;
+}
+
+function openTafel() {
+  stopAutoWalk();
+  current = null;
+  modalStart();
+  add(board, "h2", TAFEL_ART9.title);
+  const z = add(board, "div");
+  z.className = "zitat";
+  TAFEL_ART9.zitat.forEach(t => add(z, "p", t));
+  add(z, "div", "Quelle: Grundgesetz, Artikel 9 (Auszug)").className = "zitatQuelle";
+  TAFEL_ART9.karten.forEach(k => karte(board, k.heading, k.text));
+  const btns = knopfLeiste(board);
+  const ziel = HOUSES.find(x => !solved[x.id]);
+  knopf(btns, ziel ? "✔ Verstanden – los zu " + ziel.name.split(":")[0] : "✔ Verstanden", () => {
+    tafelGelesen = true;
+    speichern();
+    updateStarsHud();
+    closeStationModalToRoom();
+    if (ziel) walkToTileAndAct(ziel.door.c, ziel.door.r, ziel);
+  }, "goNext");
+}
+
+function openObject(id) {
+  const H = ESCAPE[current.id], o = H.objects.find(x => x.id === id), t = o.task;
+  const done = () => found[current.id].includes(id);
+  modalStart();
+  add(board, "h2", (done() ? "✅ " : "❓ ") + o.icon + " " + o.name);
+  karte(board, o.heading, o.text);
+  const box = add(board, "div");
+  box.className = "taskBox";
+  add(box, "p").innerHTML = "<strong>🧩 Rätsel:</strong> " + t.q;
+  const fb = document.createElement("div");
+  fb.id = "feedback";
+  const key = current.id + "-" + id;
+
+  if (t.type === "mc") {
+    if (!optOrder[key]) optOrder[key] = shuffle([...t.options]);
+    optOrder[key].forEach(opt => {
+      const b = knopf(box, opt, () => {
+        if (done()) return;
+        if (opt === t.a) { b.classList.add("ok"); geloest(o, fb); }
+        else {
+          b.classList.add("bad");
+          fb.style.color = "#a5281b";
+          fb.textContent = "✘ Leider falsch. Lies den Text oben noch einmal.";
+        }
+      }, "opt");
+      if (done() && opt === t.a) b.classList.add("ok");
+    });
+  } else {
+    if (!optOrder[key]) optOrder[key] = shuffle([...t.items]);
+    const sels = [];
+    optOrder[key].forEach(([txt, cat]) => {
+      const row = add(box, "div");
+      row.className = "row";
+      add(row, "label", txt);
+      const s = document.createElement("select");
+      s.appendChild(new Option("– wählen –", ""));
+      t.cats.forEach(c => s.appendChild(new Option(c, c)));
+      if (done()) { s.value = cat; s.className = "ok"; }
+      s.addEventListener("change", () => { s.className = ""; });
+      s.dataset.a = cat;
+      row.appendChild(s);
+      sels.push(s);
+    });
+    if (!done()) {
+      const pb = knopfLeiste(box);
+      knopf(pb, "✔ Prüfen", () => {
+        let right = 0;
+        sels.forEach(s => { const ok = s.value === s.dataset.a; s.className = ok ? "ok" : "bad"; if (ok) right++; });
+        if (right === sels.length) { pb.remove(); geloest(o, fb); }
+        else {
+          fb.style.color = "#a5281b";
+          fb.textContent = right + " von " + sels.length + " richtig. Grün ist richtig, rot ist falsch. Lies oben nach.";
+        }
+      });
+    }
+  }
+  box.appendChild(fb);
+  if (done()) zeigeSchluessel(o, fb, false);
+  const btns = knopfLeiste(board);
+  knopf(btns, "🚶 Zurück in den Raum", closeStationModalToRoom);
+}
+
+function geloest(o, fb) {
+  found[current.id].push(o.id);
+  speichern();
+  updateStarsHud();
+  raumTitel();
+  const st = ROOM_STATIONS.find(x => x.id === o.id);
+  if (st) spawnParticles(st.centerX, st.centerY, 28);
+  zeigeSchluessel(o, fb, true);
+}
+
+function zeigeSchluessel(o, fb, neu) {
+  const H = ESCAPE[current.id];
+  fb.style.color = "#1e7a3a";
+  fb.textContent = neu ? "✔ Richtig! Du findest einen Schlüssel-Buchstaben:" : "✔ Schon gelöst. Dein Buchstabe:";
+  add(fb, "div", "🔑 " + H.code[o.nr - 1]).className = "keyLetter";
+  const rest = H.objects.length - found[current.id].length;
+  if (solved[current.id]) return;
+  add(fb, "div", rest > 0 ? "Merk dir den Buchstaben! Noch " + rest + " Hinweis" + (rest > 1 ? "e" : "") + " im Raum."
+    : "Alle 5 Buchstaben gefunden! Jetzt knackst du das Schloss.");
+  if (rest === 0) {
+    const go = add(fb, "button", "🔐 Zum Tür-Schloss");
+    go.type = "button";
+    go.className = "goNext";
+    go.addEventListener("click", () => {
+      const st = ROOM_STATIONS.find(x => x.id === "lock");
+      if (st) { intPlayer.x = st.standX; intPlayer.y = st.standY; }
+      openLock();
+    });
+  }
+}
+
+function openLock() {
+  const H = ESCAPE[current.id];
+  modalStart();
+  add(board, "h2", "🔐 Das Tür-Schloss");
+  add(board, "p", "Die Tür ist zu. Bilde aus deinen 5 Buchstaben das Lösungswort.");
+  const tiles = add(board, "div");
+  tiles.className = "codeTiles";
+  const letters = found[current.id].map(id => H.code[H.objects.find(o => o.id === id).nr - 1]).sort(); // alphabetisch: kleines Buchstabenrätsel
+  for (let i = 0; i < H.code.length; i++) add(tiles, "span", letters[i] || "?").className = letters[i] ? "tile" : "tile leer";
+  const note = add(board, "div");
+  note.className = "sheetNote";
+  note.textContent = letters.length < H.code.length
+    ? "Du hast erst " + letters.length + " von " + H.code.length + " Buchstaben. Such weiter: Tippe im Raum auf die Dinge mit ❓."
+    : "💡 " + H.codeTipp;
+  const inp = document.createElement("input");
+  inp.type = "text";
+  inp.maxLength = H.code.length;
+  inp.className = "codeIn";
+  inp.setAttribute("autocapitalize", "characters");
+  inp.setAttribute("autocomplete", "off");
+  inp.setAttribute("spellcheck", "false");
+  inp.placeholder = "Lösungswort";
+  board.appendChild(inp);
+  const fb = add(board, "div");
+  fb.id = "feedback";
+  const btns = knopfLeiste(board);
+  const pruefe = () => {
+    if (inp.value.trim().toUpperCase() === H.code) knacken(fb, btns);
+    else {
+      fb.style.color = "#a5281b";
+      fb.textContent = "✘ Das Schloss bleibt zu. " + (letters.length < H.code.length ? "Finde zuerst alle Buchstaben." : "Stell die Buchstaben anders zusammen.");
+    }
+  };
+  knopf(btns, "🔓 Öffnen", pruefe);
+  knopf(btns, "🚶 Zurück in den Raum", closeStationModalToRoom);
+  inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") pruefe(); });
+}
+
+function knacken(fb, btns) {
+  const H = ESCAPE[current.id];
+  solved[current.id] = true;
+  speichern();
+  updateStarsHud();
+  raumTitel();
+  const st = ROOM_STATIONS.find(x => x.id === "lock");
+  if (st) spawnParticles(st.centerX, st.centerY, 40);
+  board.innerHTML = "";
+  add(board, "h2", "🔓 Geknackt! Die Tür geht auf!");
+  add(board, "div", "🔑 " + H.code).className = "keyLetter";
+  karte(board, "📝 Merksatz – schreib ihn auf dein Arbeitsblatt", H.merksatz);
+  const b = knopfLeiste(board);
+  const rest = HOUSES.filter(x => !solved[x.id]);
+  if (rest.length) {
+    const ziel = rest[0];
+    knopf(b, "➜ Weiter zu " + ziel.name, () => { leaveHouseToVillage(); walkToTileAndAct(ziel.door.c, ziel.door.r, ziel); }, "goNext");
+  } else if (!victoryShown) {
+    victoryShown = true;
+    setTimeout(() => { victoryEl.style.display = "flex"; }, 900);
+  }
+  knopf(b, "🚶 Zurück in den Raum", closeStationModalToRoom);
+}
+
+function openNotizen() {
+  modalStart();
+  add(board, "h2", "📒 Notizbuch");
+  add(board, "p", "Hier steht alles, was du gefunden hast. Damit füllst du dein Arbeitsblatt aus.");
+  add(board, "h3", "📜 Artikel 9 Grundgesetz").className = "notizH";
+  if (tafelGelesen) TAFEL_ART9.karten.slice(0, 3).forEach(k => karte(board, k.heading, k.text));
+  else add(board, "p", "❓ Noch nicht gelesen. Geh zur Tafel in der Mitte.");
+  HOUSES.forEach(h => {
+    const H = ESCAPE[h.id];
+    add(board, "h3", (solved[h.id] ? "🔓 " : "🔐 ") + H.title + ": " + H.frage).className = "notizH";
+    H.objects.forEach(o => {
+      if (found[h.id].includes(o.id)) karte(board, o.icon + " " + o.heading, o.text);
+      else add(board, "p", "❓ " + o.icon + " " + o.name + ": noch nicht gefunden.").className = "fehlt";
+    });
+    if (solved[h.id]) karte(board, "📝 Merksatz", H.merksatz);
+  });
+  const btns = knopfLeiste(board);
+  knopf(btns, "✖ Schließen", closeStationModalToRoom);
+}
+
+document.getElementById("closeVictory").addEventListener("click", () => {
+  victoryEl.style.display = "none";
+  leaveHouseToVillage();
+  spawnParticles(790, 392, 40);
+  openNotizen();
+});
+document.getElementById("nochmal").addEventListener("click", () => {
+  try { sessionStorage.removeItem("lobbyquest-stand"); } catch (e) {}
+  location.reload();
+});
+
+const DIRS = {
+  ArrowUp: [0, -1], KeyW: [0, -1],
+  ArrowDown: [0, 1], KeyS: [0, 1],
+  ArrowLeft: [-1, 0], KeyA: [-1, 0],
+  ArrowRight: [1, 0], KeyD: [1, 0]
+};
+window.addEventListener("keydown", e => {
+  if (modalOpen) {
+    if (e.code === "Escape") {
+      saveCurrentDrafts();
+      closeStationModalToRoom();
+    }
+    return;
+  }
+  if (scene === "interior" && e.code === "Escape") {
+    e.preventDefault();
+    leaveHouseToVillage();
+    return;
+  }
+  if (DIRS[e.code]) {
+    e.preventDefault();
+    const now = performance.now();
+    if (e.repeat && now - lastMove < 75) return;
+    lastMove = now;
+    tryMove(DIRS[e.code][0], DIRS[e.code][1]);
+  } else if (e.code === "KeyE" || e.code === "Enter" || e.code === "Space") {
+    e.preventDefault();
+    interact();
+  } else if (e.code === "KeyG") {
+    showGrid = !showGrid;
+  }
+});
+
+document.querySelectorAll(".pb[data-dx]").forEach(b => {
+  let iv = null;
+  const go = () => tryMove(+b.dataset.dx, +b.dataset.dy);
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    go();
+    clearInterval(iv);
+    iv = setInterval(go, 130);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev =>
+    b.addEventListener(ev, () => { clearInterval(iv); iv = null; })
+  );
+});
+document.getElementById("bE").addEventListener("pointerdown", e => {
+  e.preventDefault();
+  if (!modalOpen) { geisterklickSperren(); interact(); }
+});
+
+function selfTest() {
+  const errors = [];
+  if (MAP.length !== ROWS) errors.push("MAP hat " + MAP.length + " statt " + ROWS + " Zeilen");
+  MAP.forEach((l, i) => { if (l.length !== COLS) errors.push("Zeile " + i + " hat " + l.length + " Zeichen"); });
+  if (!walkable(player.c, player.r)) errors.push("Startfeld im Dorf ist gesperrt");
+
+  const seen = new Set([player.c + "," + player.r]), q = [[player.c, player.r]];
+  while (q.length) {
+    const [c, r] = q.shift();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = (c + dx) + "," + (r + dy);
+      if (!seen.has(k) && walkable(c + dx, r + dy)) { seen.add(k); q.push([c + dx, r + dy]); }
+    }
+  }
+  if (!seen.has(TAFEL.door.c + "," + TAFEL.door.r)) errors.push("Tafel-Standplatz nicht erreichbar");
+  HOUSES.forEach(h => {
+    if (tile(h.door.c, h.door.r) !== "D") errors.push(h.name + ": Türfeld ist kein D");
+    if (!seen.has(h.door.c + "," + h.door.r)) errors.push(h.name + ": Tür nicht erreichbar");
+    const H = ESCAPE[h.id];
+    if (!H) { errors.push(h.name + ": keine Inhalte"); return; }
+    if (H.code.length !== H.objects.length) errors.push(h.name + ": Code passt nicht zur Zahl der Hinweise");
+    const nrs = H.objects.map(o => o.nr).sort().join();
+    if (nrs !== H.objects.map((o, i) => i + 1).join()) errors.push(h.name + ": Nummern der Hinweise falsch");
+    H.objects.forEach(o => {
+      const t = o.task;
+      if (t.type === "mc" && !t.options.includes(t.a)) errors.push(o.id + ": richtige Antwort fehlt in den Optionen");
+      if (t.type === "mc" && new Set(t.options).size !== t.options.length) errors.push(o.id + ": doppelte Optionen");
+      if (t.type === "sort" && t.items.some(([, c]) => !t.cats.includes(c))) errors.push(o.id + ": Kategorie fehlt");
+    });
+
+    // Raum prüfen
+    raumAnwenden(h.id);
+    const ids = ROOM_STATIONS.map(st => st.id).sort().join();
+    const soll = [...H.objects.map(o => o.id), "lock"].sort().join();
+    if (ids !== soll) errors.push(h.name + ": Stationen im Raum passen nicht zu den Hinweisen");
+    if (!isInteriorWalkable(raum.spawn[0], raum.spawn[1])) errors.push(h.name + ": Eingang im Raum nicht begehbar");
+    ROOM_STATIONS.forEach(st => {
+      if (!isInteriorWalkable(st.standX, st.standY)) errors.push(h.name + "/" + st.id + ": Standpunkt nicht begehbar");
+      if (nearInteriorStation(st.standX, st.standY)?.id !== st.id) errors.push(h.name + "/" + st.id + ": Näherung schlägt nicht an");
+      const mx = (st.hitbox.x1 + st.hitbox.x2) / 2, my = (st.hitbox.y1 + st.hitbox.y2) / 2;
+      if (stationAtPoint(mx, my)?.id !== st.id) errors.push(h.name + "/" + st.id + ": Klickfläche überlappt");
+    });
+    const sx = raum.spawn[0], sy = raum.spawn[1];
+    const rSeen = new Set([sx + "," + sy]), rq = [[sx, sy]], erreicht = new Set();
+    while (rq.length) {
+      const [rx, ry] = rq.shift();
+      const near = nearInteriorStation(rx, ry);
+      if (near) erreicht.add(near.id);
+      for (const [dx, dy] of [[26, 0], [-26, 0], [0, 20], [0, -20]]) {
+        const nx = rx + dx, ny = ry + dy, key = nx + "," + ny;
+        if (!rSeen.has(key) && isInteriorWalkable(nx, ny)) { rSeen.add(key); rq.push([nx, ny]); }
+      }
+    }
+    ROOM_STATIONS.forEach(st => { if (!erreicht.has(st.id)) errors.push(h.name + "/" + st.id + ": zu Fuß nicht erreichbar"); });
+  });
+  raum = null;
+
+  if (errors.length) {
+    console.error("KI-PRÜFSCHLEIFE FEHLGESCHLAGEN:", errors);
+    const help = document.getElementById("help");
+    help.textContent = "Selbsttest: " + errors.join(" · ");
+    help.className = "err";
+  } else {
+    console.log("KI-Prüfschleife OK: Dorf, Tafel, 2 Escape-Rooms fehlerfrei.");
+  }
+  return errors;
+}
+
+// =====================================================================
+// TEIL D – GRAFIK (1280×760 PER-PIXEL-ENGINE & OFFSCREEN-CACHE)
+// =====================================================================
+canvas.width = 1280;
+canvas.height = 760;
+ctx.imageSmoothingEnabled = false;
+
+let activeCtx = ctx;
+
+function P(x, y, w, h, col) {
+  activeCtx.fillStyle = col;
+  activeCtx.fillRect(x | 0, y | 0, Math.max(1, w | 0), Math.max(1, h | 0));
+}
+function hash(c, r, s) {
+  let h = (c * 374761393 + r * 668265263 + s * 982451653) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function bitmapP(rows, x, y, s, pal, flip) {
+  const sw = Math.max(1, Math.round(s));
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[flip ? row.length - 1 - c : c];
+      if (ch !== "." && pal[ch]) P(Math.round(x + c * s), Math.round(y + r * s), sw, sw, pal[ch]);
+    }
+  }
+}
+function discP(cx, cy, rx, ry, col) {
+  const x0 = Math.round(cx), y0 = Math.round(cy);
+  for (let dy = -ry; dy <= ry; dy++) {
+    const f = 1 - (dy * dy) / (ry * ry + 0.5);
+    if (f <= 0) continue;
+    const hw = Math.round(rx * Math.sqrt(f));
+    P(x0 - hw, y0 + dy, hw * 2, 1, col);
+  }
+}
+function cobbleStone(x, y, w, h, baseCol, lightCol, darkCol, outlineCol) {
+  if (w < 4 || h < 4) return;
+  P(x + 1, y, w - 2, h, outlineCol);
+  P(x, y + 1, w, h - 2, outlineCol);
+  P(x + 1, y + 1, w - 2, h - 2, baseCol);
+  P(x + 2, y + 1, w - 4, 1, lightCol);
+  P(x + 1, y + 2, 1, h - 4, lightCol);
+  P(x + 2, y + h - 2, w - 3, 1, darkCol);
+  P(x + w - 2, y + 2, 1, h - 3, darkCol);
+}
+
+const TW = 40;
+function isWater(c, r) {
+  return (c + r < 4) || (c === 0 && r <= 5) || (c === 31 && r === 0);
+}
+
+function drawWater1280(X, Y, c, r, t) {
+  P(X, Y, TW, TW, "#3572bd");
+  for (let py = 0; py < TW; py += 2) {
+    const wave = Math.sin((X + py * 2) * 0.08) * 4;
+    P(X, Y + py, TW, 1, ((py + c * 3) % 6 === 0) ? "#4686d4" : "#3572bd");
+    if (wave > 2) P(X + 6 + (py % 18), Y + py, 8, 1, "#5c9ce6");
+  }
+  const o = Math.floor(t / 280 + c + r) % 6;
+  P(X + 5 + o * 2, Y + 8, 12, 2, "#7ab8ff");
+  P(X + 18 - o * 2, Y + 24, 14, 2, "#7ab8ff");
+  P(X + 8, Y + 32, 8, 1, "#c2e4ff");
+  if (!isWater(c + 1, r)) {
+    for (let py = 0; py < TW; py++) {
+      const curve = Math.round(Math.sin(py * 0.16 + r) * 2);
+      P(X + TW - 8 + curve, Y + py, 3, 1, "#b8e2ff");
+      P(X + TW - 5 + curve, Y + py, 3, 1, "#6b5538");
+      P(X + TW - 2 + curve, Y + py, 4, 1, "#2f5928");
+      P(X + TW - 6 + curve, Y + py, 1, 1, "#182b16");
+    }
+  }
+  if (!isWater(c, r + 1)) {
+    for (let px = 0; px < TW; px++) {
+      const curve = Math.round(Math.cos(px * 0.16 + c) * 2);
+      P(X + px, Y + TW - 8 + curve, 1, 3, "#b8e2ff");
+      P(X + px, Y + TW - 5 + curve, 1, 3, "#6b5538");
+      P(X + px, Y + TW - 2 + curve, 1, 4, "#2f5928");
+      P(X + px, Y + TW - 6 + curve, 1, 1, "#182b16");
+    }
+  }
+}
+
+function drawGrass1280(X, Y, c, r) {
+  P(X, Y, TW, TW, "#4c853b");
+  for (let i = 0; i < 20; i++) {
+    const h = hash(c, r, i);
+    const gx = X + (h % 36), gy = Y + ((h >> 6) % 36);
+    const col = ["#3d6e2f", "#5e9c49", "#6eb057", "#345e27"][i % 4];
+    P(gx, gy, 2, 1, col);
+    P(gx + 1, gy - 1, 1, 2, col);
+  }
+}
+
+function drawPath1280(X, Y, c, r) {
+  P(X, Y, TW, TW, "#574c3f");
+  const rowHeights = [13, 14, 13];
+  let py = Y;
+  for (let ri = 0; ri < 3; ri++) {
+    const rh = rowHeights[ri];
+    const globalRow = r * 3 + ri;
+    const offset = (globalRow % 2) * 9 + (hash(c, globalRow, 1) % 3);
+    let px = X - offset;
+    let si = 0;
+    while (px < X + TW) {
+      const sw = 18 + (hash(c * 7 + si, globalRow, 2) % 5);
+      const x0 = Math.max(X, px), x1 = Math.min(X + TW, px + sw);
+      const w = x1 - x0;
+      if (w >= 5) {
+        const v = hash(c * 11 + si, globalRow, 3) % 4;
+        const base = ["#b5a68e", "#ada088", "#bca890", "#a69880"][v];
+        const light = ["#cabda6", "#c4b69e", "#d1bfa8", "#bdb098"][v];
+        const dark = ["#8c7f6a", "#857864", "#91836e", "#7d715d"][v];
+        cobbleStone(x0, py, w, rh, base, light, dark, "#4a4034");
+      }
+      px += sw;
+      si++;
+    }
+    py += rh;
+  }
+}
+
+function drawPlaza1280(X, Y, c, r) {
+  P(X, Y, TW, TW, "#d4c39a");
+  for (let ry = 0; ry < 2; ry++) {
+    for (let rx = 0; rx < 2; rx++) {
+      const px = X + rx * 20, py = Y + ry * 20;
+      const v = hash(c * 2 + rx, r * 2 + ry, 17) % 3;
+      const col = ["#d6c59c", "#cfbe95", "#ddd0a8"][v];
+      P(px, py, 20, 20, col);
+      P(px, py, 20, 1, "#e6d9b5");
+      P(px, py, 1, 20, "#e6d9b5");
+      P(px, py + 19, 20, 1, "#bba980");
+      P(px + 19, py, 1, 20, "#bba980");
+    }
+  }
+  if (c === 13) { P(X, Y, 2, TW, "#756548"); P(X + 2, Y, 2, TW, "#ebe0be"); }
+  if (c === 18) { P(X + TW - 2, Y, 2, TW, "#756548"); P(X + TW - 4, Y, 2, TW, "#b3a078"); }
+  if (r === 7)  { P(X, Y, TW, 2, "#756548"); P(X, Y + 2, TW, 2, "#ebe0be"); }
+  if (r === 11) { P(X, Y + TW - 2, TW, 2, "#756548"); P(X, Y + TW - 4, TW, 2, "#b3a078"); }
+}
+
+function drawHedge1280(X, Y, c, r) {
+  drawPath1280(X, Y, c, r);
+  const up = tile(c, r - 1) !== "#", dn = tile(c, r + 1) !== "#";
+  const lf = tile(c - 1, r) !== "#", rt = tile(c + 1, r) !== "#";
+
+  const x0 = X + (lf ? 2 : 0), x1 = X + TW - (rt ? 2 : 0);
+  const y0 = Y + (up ? 2 : 0), y1 = Y + TW - (dn ? 2 : 0);
+  const w = x1 - x0, h = y1 - y0;
+
+  P(x0, y0, w, h, "#142615");
+  const frontH = dn ? 14 : 0;
+  const topH = h - frontH - (dn ? 2 : 0);
+  P(x0 + (lf ? 2 : 0), y0 + (up ? 2 : 0), w - (lf ? 2 : 0) - (rt ? 2 : 0), topH, "#46913d");
+
+  for (let i = 0; i < 14; i++) {
+    const hv = hash(c, r, i + 50);
+    const lx = x0 + 5 + (hv % Math.max(4, w - 10));
+    const ly = y0 + 4 + ((hv >> 5) % Math.max(4, topH - 7));
+    discP(lx, ly, 4, 3, (i % 3 === 0) ? "#367530" : "#58a84a");
+    if (i % 2 === 0) P(lx - 2, ly - 1, 3, 2, "#70bf5e");
+  }
+
+  if (!dn) {
+    P(x0 + 3, Y + TW - 2, w - 6, 1, "#2c6328");
+    P(x0 + 4, Y + TW - 1, w - 8, 1, "#5ca84e");
+  }
+  if (!rt) {
+    P(X + TW - 2, y0 + 3, 1, topH - 6, "#2c6328");
+  }
+
+  if (dn) {
+    const fy = y1 - frontH;
+    P(x0 + (lf ? 2 : 0), fy, w - (lf ? 2 : 0) - (rt ? 2 : 0), frontH - 2, "#245223");
+    P(x0 + (lf ? 2 : 0), fy, w - (lf ? 2 : 0) - (rt ? 2 : 0), 2, "#326e2e");
+    for (let px = x0 + 4; px < x1 - 4; px += 6) {
+      P(px, fy + 3, 3, frontH - 7, "#1a3d1a");
+    }
+    P(x0 + 1, y1 - 2, w - 2, 2, "#102011");
+  }
+
+  if (up) {
+    P(x0 + 1, y0, w - 2, 2, "#142615");
+    P(x0 + 2, y0 + 2, w - 4, 3, "#68bd59");
+    P(x0 + 5, y0 + 2, w - 10, 1, "#86d672");
+  }
+  if (lf) {
+    P(x0, y0 + 1, 2, h - 2, "#142615");
+    P(x0 + 2, y0 + 2, 3, topH - 2, "#5ca84e");
+  }
+  if (rt) {
+    P(x1 - 2, y0 + 1, 2, h - 2, "#142615");
+    P(x1 - 5, y0 + 2, 3, topH - 2, "#2c6328");
+  }
+}
+
+function foliageBall(cx, cy, r, seed) {
+  discP(cx, cy, r + 1.5, r + 1, "#112012");
+  discP(cx, cy + 0.5, r, r - 0.5, "#1f4722");
+  discP(cx - 0.5, cy - 0.5, r - 1.5, r - 2, "#2f6b2f");
+  discP(cx - 1.5, cy - 2, Math.max(2, r - 3.5), Math.max(2, r - 4), "#46913f");
+  discP(cx - 2.5, cy - 3, Math.max(1, r - 6), Math.max(1, r - 6.5), "#64b553");
+  for (let i = 0; i < 16; i++) {
+    const h = hash(seed, i, 77);
+    const ang = (h % 360) * (Math.PI / 180);
+    const dist = (h >> 8) % Math.max(2, r - 2);
+    const lx = Math.round(cx + Math.cos(ang) * dist);
+    const ly = Math.round(cy + Math.sin(ang) * dist * 0.85);
+    const col = (ly < cy - 1) ? ((i % 2) ? "#7ad164" : "#52a146") : ((i % 2) ? "#265426" : "#18381a");
+    P(lx, ly, 2, 2, col);
+  }
+}
+
+function drawTree1280(X, Y, c, r) {
+  const ox = ((hash(c, r, 3) % 7) - 3), oy = ((hash(c, r, 4) % 7) - 3);
+  const cx = X + 20 + ox, cy = Y + 17 + oy;
+  discP(cx, cy + 20, 18, 7, "rgba(0,0,0,.32)");
+  P(cx - 5, cy + 8, 10, 13, "#1a0f08");
+  P(cx - 4, cy + 8, 8, 12, "#4f311c");
+  P(cx - 3, cy + 8, 3, 11, "#6e4629");
+  P(cx - 6, cy + 18, 4, 3, "#3b2313");
+  P(cx + 3, cy + 18, 4, 3, "#3b2313");
+  const s = c * 31 + r * 17;
+  foliageBall(cx - 9, cy + 4, 11, s + 1);
+  foliageBall(cx + 9, cy + 4, 11, s + 2);
+  foliageBall(cx, cy + 6, 12, s + 3);
+  foliageBall(cx - 7, cy - 3, 11, s + 4);
+  foliageBall(cx + 7, cy - 3, 11, s + 5);
+  foliageBall(cx, cy - 6, 13, s + 6);
+}
+
+function barrel1280(x, y) {
+  discP(x + 9, y + 25, 10, 4, "rgba(0,0,0,.3)");
+  P(x + 1, y, 16, 25, "#1a0f08");
+  P(x, y + 3, 18, 19, "#1a0f08");
+  P(x + 2, y + 2, 14, 21, "#784724");
+  P(x + 4, y + 2, 4, 21, "#9c6236");
+  P(x + 12, y + 2, 3, 21, "#573218");
+  P(x + 7, y + 2, 1, 21, "#4a2a14");
+  P(x + 11, y + 2, 1, 21, "#4a2a14");
+  [4, 12, 19].forEach(ry => {
+    P(x + 1, y + ry, 16, 2, "#2b2d33");
+    P(x + 3, y + ry, 5, 1, "#5a5e6b");
+  });
+  P(x + 3, y + 1, 12, 2, "#b07648");
+}
+
+function vegCrate1280(x, y, col1, col2, col3) {
+  P(x - 1, y + 4, 30, 20, "#1c1008");
+  P(x + 1, y + 6, 26, 16, "#8c5a30");
+  P(x + 1, y + 6, 26, 3, "#b87e4a");
+  P(x + 1, y + 13, 26, 2, "#59361a");
+  P(x + 1, y + 6, 3, 16, "#a66e3e");
+  P(x + 24, y + 6, 3, 16, "#6e4422");
+  for (let i = 0; i < 7; i++) {
+    const fx = x + 3 + (i % 4) * 6 + (i > 3 ? 2 : 0);
+    const fy = y + 1 + (i > 3 ? 3 : 0);
+    const c = [col1, col2, col3][i % 3];
+    discP(fx + 2, fy + 2, 3.5, 3, "#1c1008");
+    discP(fx + 2, fy + 2, 2.5, 2, c);
+    P(fx + 1, fy + 1, 1, 1, "#ffffff");
+  }
+}
+
+function frontAwning1280(x, y, w) {
+  const h = 20;
+  P(x - 2, y - 1, w + 4, h + 2, "#1c0f08");
+  const stripeW = 9;
+  for (let sx = 0; sx < w; sx += stripeW) {
+    const sw = Math.min(stripeW, w - sx);
+    const isRed = ((sx / stripeW) | 0) % 2 === 0;
+    const topC = isRed ? "#cc3729" : "#f2ead8";
+    const midC = isRed ? "#b02b1e" : "#dfd5c0";
+    const botC = isRed ? "#821d13" : "#b8ae9a";
+    P(x + sx, y, sw, 11, topC);
+    P(x + sx, y + 11, sw, 5, midC);
+    P(x + sx, y + 16, sw, 4, botC);
+    P(x + sx + sw - 1, y, 1, 16, botC);
+    P(x + sx + 1, y + h, sw - 2, 3, "#1c0f08");
+    P(x + sx + 2, y + h, sw - 4, 2, midC);
+  }
+  P(x, y + 1, w, 2, "rgba(255,255,255,.32)");
+  P(x, y + 15, w, 1, "#1c0f08");
+}
+
+function sideAwningRight1280(x, y) {
+  for (let dy = 0; dy < 44; dy++) {
+    const w = 16 + ((dy * 0.45) | 0);
+    const stripe = ((dy / 7) | 0) % 2 === 0;
+    const col = stripe ? "#cc3729" : "#f2ead8";
+    const shd = stripe ? "#8c2016" : "#bfb5a2";
+    P(x + 172, y + 14 + dy, w, 1, col);
+    P(x + 172 + w - 4, y + 14 + dy, 4, 1, shd);
+    P(x + 170, y + 14 + dy, 2, 1, "#1c0f08");
+    P(x + 172 + w, y + 14 + dy, 2, 1, "#1c0f08");
+  }
+  P(x + 170, y + 58, 38, 3, "#1c0f08");
+}
+
+function roof3DParallelogram1280(cx, ridgeTopY, ridgeLen, halfW, dropH, opts) {
+  const cL = opts.cLight, cM = opts.cMid, cD = opts.cDark, cO = opts.cOutline || "#1a0d07";
+  const gridL = opts.gridLeft || cM, gridR = opts.gridRight || cD;
+  const wallCol = opts.wallCol, wallShade = opts.wallShade || wallCol;
+  const bargeCol = opts.bargeCol || "#3b1f0e", bargeHi = opts.bargeHi || "#593118";
+  const bargeThick = opts.bargeThick || 8;
+  const gablePeakY = ridgeTopY + ridgeLen;
+  const eaveY = gablePeakY + dropH;
+
+  if (wallCol) {
+    for (let dx = -halfW; dx <= halfW; dx++) {
+      const slopeY = Math.round((Math.abs(dx) / halfW) * dropH);
+      const yGableTop = gablePeakY + slopeY;
+      const gh = eaveY - yGableTop;
+      if (gh > 0) {
+        P(cx + dx, yGableTop, 1, gh, dx < 0 ? wallCol : wallShade);
+        P(cx + dx, yGableTop, 1, Math.min(gh, bargeThick + 3), "rgba(0,0,0,.22)");
+      }
+    }
+  }
+
+  for (let dx = -halfW; dx <= halfW; dx++) {
+    const absDx = Math.abs(dx);
+    const slopeY = Math.round((absDx / halfW) * dropH);
+    const yTop = ridgeTopY + slopeY;
+    const yBot = gablePeakY + slopeY;
+    const isLeft = dx < 0;
+
+    for (let py = yTop; py <= yBot; py++) {
+      const v = py - yTop;
+      const u = absDx;
+      let col = isLeft ? cL : cM;
+      if (v > ridgeLen - 5) col = isLeft ? cM : cD;
+      const d1 = (u + v * 2) % 12;
+      const d2 = (u * 2 + 1200 - v * 3) % 14;
+      if (d1 === 0 || d1 === 1 || d2 === 0) {
+        col = isLeft ? gridL : gridR;
+      } else if (isLeft && (d1 === 2 || d2 === 1) && v > 3 && v < ridgeLen - 4) {
+        col = opts.cHighlight || cL;
+      }
+      P(cx + dx, py, 1, 1, col);
+    }
+
+    P(cx + dx, yTop - 2, 1, 2, cO);
+    P(cx + dx, yTop, 1, 2, isLeft ? (opts.cHighlight || cL) : cL);
+
+    P(cx + dx, yBot - 1, 1, 2, cO);
+    P(cx + dx, yBot + 1, 1, bargeThick, isLeft ? bargeHi : bargeCol);
+    P(cx + dx, yBot + 1, 1, 2, opts.bargeTopHi || bargeHi);
+    P(cx + dx, yBot + 1 + bargeThick, 1, 2, cO);
+  }
+
+  const yOutTop = ridgeTopY + dropH;
+  P(cx - halfW - 2, yOutTop - 1, 3, ridgeLen + bargeThick + 4, cO);
+  P(cx + halfW, yOutTop - 1, 3, ridgeLen + bargeThick + 4, cO);
+
+  const rW = opts.ridgeWidth || 6;
+  const rHalf = (rW / 2) | 0;
+  P(cx - rHalf - 2, ridgeTopY - 2, rW + 4, ridgeLen + 4, cO);
+  P(cx - rHalf, ridgeTopY, rW, ridgeLen + 1, opts.ridgeCol || cD);
+  P(cx - rHalf, ridgeTopY, Math.max(2, rHalf), ridgeLen + 1, opts.ridgeHi || cL);
+}
+
+function drawParliamentStatic1280(X, Y, roofTheme) {
+  P(X - 4, Y + 114, 210, 10, "rgba(0,0,0,.32)");
+  P(X + 194, Y + 32, 12, 88, "rgba(0,0,0,.22)");
+
+  P(X + 8, Y + 36, 184, 78, "#171311");
+  P(X + 12, Y + 40, 176, 68, "#362d27");
+  for (let py = 8; py < 66; py += 8) P(X + 12, Y + 40 + py, 176, 1, "#261f1b");
+
+  cobbleStone(X + 78, Y + 48, 44, 56, "#9e9687", "#cfc7b8", "#696358", "#1c1714");
+  P(X + 84, Y + 54, 32, 48, "#1f0b08");
+  const doorBase = roofTheme === "black" ? "#2c303a" : "#6b2219";
+  const doorHi   = roofTheme === "black" ? "#434957" : "#872e22";
+  P(X + 86, Y + 56, 13, 44, doorBase);
+  P(X + 101, Y + 56, 13, 44, doorBase);
+  P(X + 88, Y + 60, 9, 15, doorHi);
+  P(X + 103, Y + 60, 9, 15, doorHi);
+  P(X + 88, Y + 79, 9, 17, doorHi);
+  P(X + 103, Y + 79, 9, 17, doorHi);
+  P(X + 95, Y + 76, 3, 3, "#f5c842");
+  P(X + 102, Y + 76, 3, 3, "#f5c842");
+
+  [16, 40, 64, 122, 146, 170].forEach(cx => {
+    const sx = X + cx;
+    P(sx - 2, Y + 40, 18, 62, "#1c1714");
+    P(sx, Y + 42, 14, 58, "#d9d2c4");
+    P(sx + 1, Y + 42, 4, 58, "#f5f0e6");
+    P(sx + 10, Y + 42, 4, 58, "#9e9788");
+    P(sx + 4, Y + 44, 1, 54, "#8f8879");
+    P(sx + 7, Y + 44, 1, 54, "#8f8879");
+    P(sx + 10, Y + 44, 1, 54, "#7a7467");
+    cobbleStone(sx - 4, Y + 38, 22, 6, "#e6dfd1", "#ffffff", "#aba495", "#1c1714");
+    cobbleStone(sx - 3, Y + 98, 20, 6, "#cfc8b8", "#f0eadc", "#968f80", "#1c1714");
+  });
+
+  cobbleStone(X + 4, Y + 100, 70, 20, "#b8b0a0", "#e3dcd0", "#7d7668", "#1c1714");
+  cobbleStone(X + 12, Y + 105, 54, 10, "#8f8879", "#b8b0a0", "#5e594e", "#1c1714");
+  cobbleStone(X + 126, Y + 100, 70, 20, "#b8b0a0", "#e3dcd0", "#7d7668", "#1c1714");
+  cobbleStone(X + 134, Y + 105, 54, 10, "#8f8879", "#b8b0a0", "#5e594e", "#1c1714");
+  for (let st = 0; st < 3; st++) {
+    cobbleStone(X + 72, Y + 100 + st * 6, 56, 7, "#ded7c8", "#ffffff", "#968f80", "#1c1714");
+  }
+
+  cobbleStone(X - 2, Y + 24, 204, 16, "#d6cfc0", "#f5f0e6", "#968f80", "#1c1714");
+  P(X + 2, Y + 36, 196, 3, "#2b2520");
+  for (let tx = 6; tx < 194; tx += 10) {
+    P(X + tx, Y + 29, 5, 6, "#6e685c");
+    P(X + tx + 1, Y + 30, 3, 4, "#e6dfd1");
+  }
+
+  const cx = X + 100, ridgeTopY = Y - 66, ridgeLen = 40, halfW = 96, dropH = 48;
+  if (roofTheme === "black") {
+    roof3DParallelogram1280(cx, ridgeTopY, ridgeLen, halfW, dropH, {
+      cHighlight: "#525866",
+      cLight: "#343942",
+      cMid: "#23272e",
+      cDark: "#15181d",
+      gridLeft: "#1a1d24",
+      gridRight: "#0f1115",
+      cOutline: "#090a0d",
+      wallCol: "#dfd8c8",
+      wallShade: "#cfc8b8",
+      bargeCol: "#2b2f38",
+      bargeHi: "#454b59",
+      bargeTopHi: "#7b8499",
+      bargeThick: 9,
+      ridgeWidth: 12,
+      ridgeCol: "#2b2f38",
+      ridgeHi: "#6c7487"
+    });
+  } else {
+    roof3DParallelogram1280(cx, ridgeTopY, ridgeLen, halfW, dropH, {
+      cHighlight: "#e0483e",
+      cLight: "#ba2c23",
+      cMid: "#911f18",
+      cDark: "#63120d",
+      gridLeft: "#751712",
+      gridRight: "#4a0c09",
+      cOutline: "#1f0705",
+      wallCol: "#dfd8c8",
+      wallShade: "#cfc8b8",
+      bargeCol: "#7a1b14",
+      bargeHi: "#b0281e",
+      bargeTopHi: "#eb5e55",
+      bargeThick: 9,
+      ridgeWidth: 12,
+      ridgeCol: "#7a1b14",
+      ridgeHi: "#e0483e"
+    });
+  }
+
+  [-74, -54, -34, -18, 18, 34, 54, 74].forEach(dx => {
+    const slopeY = Math.round((Math.abs(dx) / halfW) * dropH);
+    const yTop = ridgeTopY + slopeY;
+    [11, 25].forEach(vOff => {
+      const sx = cx + dx + (vOff === 25 ? (dx < 0 ? -5 : 5) : 0);
+      const sy = yTop + vOff;
+      if (roofTheme === "black") {
+        P(sx - 1, sy - 2, 4, 6, "#0d0f14");
+        P(sx - 2, sy - 1, 6, 4, "#0d0f14");
+        P(sx, sy - 2, 2, 6, "#6c7587");
+        P(sx - 2, sy, 6, 2, "#6c7587");
+        P(sx, sy, 2, 2, "#b8c2d4");
+      } else {
+        P(sx - 1, sy - 2, 4, 6, "#360705");
+        P(sx - 2, sy - 1, 6, 4, "#360705");
+        P(sx, sy - 2, 2, 6, "#e3463b");
+        P(sx - 2, sy, 6, 2, "#e3463b");
+        P(sx, sy, 2, 2, "#ff9e96");
+      }
+    });
+  });
+
+  cobbleStone(X + 88, Y - 2, 24, 18, "#cfc8b8", "#f5f0e6", "#878072", "#3b362f");
+  cobbleStone(X + 66, Y + 5, 22, 12, "#c2bba9", "#ebe5d8", "#878072", "#3b362f");
+  cobbleStone(X + 112, Y + 5, 22, 12, "#c2bba9", "#ebe5d8", "#878072", "#3b362f");
+  if (roofTheme === "black") {
+    cobbleStone(X - 4, Y + 20, 208, 6, "#383d47", "#6e778a", "#1c1f26", "#0b0d12");
+  } else {
+    cobbleStone(X - 4, Y + 20, 208, 6, "#a6241b", "#e8564a", "#5e110c", "#1f0705");
+  }
+}
+
+function drawParliamentAnim1280(X, Y, t, roofTheme) {
+  const cx = X + 100, ridgeTopY = Y - 66, halfW = 96, dropH = 48;
+  let idx = 0;
+  [-74, -54, -34, -18, 18, 34, 54, 74].forEach(dx => {
+    const slopeY = Math.round((Math.abs(dx) / halfW) * dropH);
+    const yTop = ridgeTopY + slopeY;
+    [11, 25].forEach(vOff => {
+      const sx = cx + dx + (vOff === 25 ? (dx < 0 ? -5 : 5) : 0);
+      const sy = yTop + vOff;
+      const pulse = (Math.floor(t / 320) + idx * 2) % 5 === 0;
+      if (pulse) {
+        if (roofTheme === "black") {
+          P(sx, sy - 2, 2, 6, "#9aa4b8");
+          P(sx - 2, sy, 6, 2, "#9aa4b8");
+          P(sx, sy, 2, 2, "#e2e8f0");
+        } else {
+          P(sx, sy - 2, 2, 6, "#ff6b61");
+          P(sx - 2, sy, 6, 2, "#ff6b61");
+          P(sx, sy, 2, 2, "#ffd1cc");
+        }
+      }
+      idx++;
+    });
+  });
+}
+
+function drawMerchantStatic1280(X, Y) {
+  P(X - 6, Y + 114, 212, 10, "rgba(0,0,0,.32)");
+  P(X + 190, Y + 36, 12, 84, "rgba(0,0,0,.22)");
+
+  barrel1280(X - 12, Y + 72);
+  barrel1280(X - 6, Y + 92);
+
+  sideAwningRight1280(X, Y);
+
+  P(X + 10, Y + 36, 168, 84, "#1a0e07");
+  P(X + 14, Y + 40, 160, 76, "#754626");
+  for (let py = 6; py < 74; py += 8) P(X + 14, Y + 40 + py, 160, 1, "#4f2d16");
+
+  const cx = X + 94, ridgeTopY = Y - 66, ridgeLen = 38, halfW = 78, dropH = 50;
+  roof3DParallelogram1280(cx, ridgeTopY, ridgeLen, halfW, dropH, {
+    cHighlight: "#cc834e",
+    cLight: "#b06c3e",
+    cMid: "#8c522b",
+    cDark: "#613619",
+    gridLeft: "#6e3e1e",
+    gridRight: "#472510",
+    cOutline: "#1a0d07",
+    wallCol: "#ead8b8",
+    wallShade: "#dac6a4",
+    bargeCol: "#422310",
+    bargeHi: "#63361b",
+    bargeTopHi: "#804927",
+    bargeThick: 8,
+    ridgeWidth: 6,
+    ridgeCol: "#4f2b14",
+    ridgeHi: "#8c522b"
+  });
+
+  cobbleStone(X + 22, Y - 30, 38, 28, "#9c5e34", "#c78352", "#613619", "#1a0d07");
+  for (let dy = 0; dy < 12; dy++) {
+    const w = 42 - dy * 2;
+    P(X + 41 - (w >> 1), Y - 38 + dy, w, 1, dy < 3 ? "#1a0d07" : "#b87444");
+  }
+  P(X + 30, Y - 20, 18, 9, "#241209");
+
+  P(X + 18, Y + 22, 152, 6, "#3b2010");
+  P(X + 54, Y - 2, 80, 4, "#3b2010");
+  P(X + 64, Y + 26, 5, 18, "#3b2010");
+  P(X + 119, Y + 26, 5, 18, "#3b2010");
+  for (let d = 0; d < 16; d++) {
+    P(X + 44 + d, Y + 26 + d, 4, 2, "#3b2010");
+    P(X + 140 - d, Y + 26 + d, 4, 2, "#3b2010");
+  }
+  cobbleStone(X + 80, Y + 1, 28, 22, "#c79a63", "#e6c291", "#78492a", "#1c0f08");
+  P(X + 85, Y + 5, 18, 14, "#140d0a");
+  P(X + 93, Y + 5, 2, 14, "#4a2c18");
+
+  P(X + 16, Y + 58, 68, 58, "#26150b");
+  P(X + 20, Y + 62, 60, 30, "#17100c");
+  frontAwning1280(X + 14, Y + 44, 72);
+  vegCrate1280(X + 18, Y + 92, "#4da63f", "#7cd468", "#2e7324");
+  vegCrate1280(X + 50, Y + 92, "#3b8c32", "#8ce072", "#2e7324");
+
+  frontAwning1280(X + 86, Y + 44, 36);
+  P(X + 84, Y + 64, 32, 56, "#120a06");
+  P(X + 88, Y + 68, 24, 52, "#24130b");
+  P(X + 106, Y + 94, 3, 3, "#f1c40f");
+
+  P(X + 122, Y + 58, 5, 30, "#2b170b");
+  P(X + 170, Y + 58, 5, 30, "#2b170b");
+  cobbleStone(X + 118, Y + 84, 64, 38, "#9c6b3b", "#cfa06b", "#5e3b1c", "#1c0f08");
+  P(X + 124, Y + 96, 22, 18, "#2b180c");
+  P(X + 152, Y + 96, 22, 18, "#2b180c");
+  for (let i = 0; i < 6; i++) {
+    cobbleStone(X + 122 + i * 9, Y + 78, 9, 8, i % 2 ? "#e0b26c" : "#bd8142", "#fae0a8", "#784c20", "#1c0f08");
+  }
+}
+
+function pebble1280(cx, cy) {
+  discP(cx, cy + 4, 10, 6, "rgba(0,0,0,.28)");
+  cobbleStone(cx - 8, cy - 6, 16, 12, "#989ea8", "#dce1e8", "#646973", "#1c1a1f");
+  P(cx - 4, cy - 4, 8, 3, "#c5cbd4");
+}
+
+const STAR_1280 = [
+  "......oooo......",
+  ".....oLLLLo.....",
+  ".....oLMMMo.....",
+  "....ooLMMMoo....",
+  "ooooLLLMMMLLoooo",
+  "oLLLLLLMMMLLLLLo",
+  ".ooLLLMMMMMLLoo.",
+  "...oMMMMMMMMo...",
+  "...oMMMDoDMMo...",
+  "..oMMDo..oDMMo..",
+  "..oMDo....oDMo..",
+  "...oo......oo..."
+];
+function label1280(lines, cx, cy) {
+  activeCtx.save();
+  activeCtx.font = "bold 28px 'Segoe UI', monospace";
+  activeCtx.textAlign = "center";
+  activeCtx.textBaseline = "middle";
+  const arr = Array.isArray(lines) ? lines : [lines];
+  arr.forEach((txt, idx) => {
+    const ly = cy + idx * 30;
+    activeCtx.strokeStyle = "rgba(228,216,188,.92)";
+    activeCtx.lineWidth = 5;
+    activeCtx.strokeText(txt, cx, ly);
+    activeCtx.fillStyle = "#221911";
+    activeCtx.fillText(txt, cx, ly);
+  });
+  activeCtx.restore();
+}
+
+const villageCache = document.createElement("canvas");
+villageCache.width = 1280;
+villageCache.height = 760;
+
+function buildVillageCache() {
+  const prev = activeCtx;
+  activeCtx = villageCache.getContext("2d");
+  activeCtx.imageSmoothingEnabled = false;
+
+  if (DORF_BG.complete && DORF_BG.naturalWidth) {
+    activeCtx.drawImage(DORF_BG, 0, 0, 1280, 760);
+  } else {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const X = c * TW, Y = r * TW, k = MAP[r][c];
+      if (k === "T" && isWater(c, r)) drawWater1280(X, Y, c, r, 0);
+      else if (k === "T" || k === ".") drawGrass1280(X, Y, c, r);
+      else if (k === "#") drawHedge1280(X, Y, c, r);
+      else if (k === "P" || k === "F") drawPlaza1280(X, Y, c, r);
+      else drawPath1280(X, Y, c, r);
+
+      if (k === "D") {
+        cobbleStone(X + 4, Y - 2, 32, 9, "#9c988e", "#cfcbc0", "#6e6b63", "#24201c");
+        cobbleStone(X + 8, Y + 11, 24, 11, "#82412c", "#a85c43", "#57291a", "#24120a");
+      }
+    }
+  }
+  for (let r = 0; r < ROWS - 1; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (MAP[r][c] === "#" && !"#T".includes(MAP[r + 1][c])) {
+        P(c * TW, (r + 1) * TW, TW, 8, "rgba(0,0,0,.24)");
+      }
+    }
+  }
+  barrel1280(29 * TW + 10, 6 * TW + 8);
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (MAP[r][c] === "T" && !isWater(c, r)) drawTree1280(c * TW, r * TW, c, r);
+    }
+  }
+
+  }
+  if (bildOk(BILD.haus1)) zeichneBild(activeCtx, BILD.haus1, 282, 17, 230, 190); else drawMerchantStatic1280(7 * TW, 2 * TW);
+  if (bildOk(BILD.haus2)) zeichneBild(activeCtx, BILD.haus2, 992, 2, 210, 213); else drawParliamentStatic1280(25 * TW, 2 * TW, "red");
+
+  label1280(["HAUS 1:", "DIE VERBÄNDE"], 7 * TW + 100, 2 * TW + 152);
+  label1280(["HAUS 2:", "DIE LOBBY"], 25 * TW + 100, 2 * TW + 152);
+
+  label1280(["START: ARTIKEL 9"], 790, 268);
+
+  activeCtx = prev;
+}
+
+const interiorCache = document.createElement("canvas");
+interiorCache.width = 1280;
+interiorCache.height = 760;
+
+const MODEL1_SPRITE = [
+  "............oooooo.........ooooooo....",
+  "..........ooLLLLLLoo.....ooYYYYYYYoo..",
+  ".........oLLLLLLLLLLo...oYYyyyyyyyYYo.",
+  "........oLLLLLLLLHHHLo.oYYyyoooooyyYYo",
+  ".......oLLLLLLLHHHHHHLoYYyo.....ooyYYo",
+  ".......oLLLLLLLHDoHHHHoYYo.......oYYyo",
+  ".......oLLLLLLDoDoHHHHoYYo.......oYYyo",
+  "........ooooDoDDoHHHHHoYYo.....ooYYyo.",
+  "........oLLDDDDDHHHHHHoYYyo...oYYyyo..",
+  ".......oLLLDDDDHHHHHHHHoYYyoooYYyyo...",
+  "......oLLLLHHHHHHHHHHHHooYYYYYyyoo....",
+  "......oLLLHHHHHHHHHHHHHDooYYYYoo......",
+  "......oLLHHHHHHHHHHHHHHDDooYYyo.......",
+  "......oLHHHHHHHHHHHHHHHHDDooYYyo......",
+  ".....ooooooooooooooooooHDDDooYYyo.....",
+  "....oBBbBBBBboBBBBboBmooHHDo.oYYyo....",
+  "...oBBBbBBBBboBBBBboBmBmoHDo.oYYyo....",
+  "...oBbbbBBBBboBBBBboBmoBoHDo.oYYyo....",
+  "...obmmmbbbbbobbbbbobBmBoHDo..oKko....",
+  "....oommmmmmmommmmmmoomooHDo..oKko....",
+  "....oLHoooooooooooooooLHHHDo..oKko....",
+  "...oLHHoPPPPPPPPPPPPPoLHHHDo.aoKko....",
+  "...oLHHoPpppppppppppPoLHHDoaaaKko.....",
+  "...oLHHoppppoooopppppoHHHDoaaaKhho....",
+  "..oLLHHoooooobboooooqoHHDooaaaKhso....",
+  "..oLLHHoPpppbBbbppppqoHHDoAAAAKsso....",
+  "..oLLHHoPpppooooppppqoHHDo.ooooKko....",
+  "..oLLHHopppoppppppoooHHHDo....oKko....",
+  ".oLLLHHopppopoooqpopqHHHDDo...oKko....",
+  ".oLLLHHopppoppppppopqHHHDDo...oKko....",
+  ".oLLLHHopppoooooooopqHHHDDo...oYYo....",
+  ".oLLLHHoqqqqqqqqqqqqoHHHDDo...oYYo....",
+  ".oLLLHHHooooooooooooHHHHDDo...oYYo....",
+  "oLLLLHHHHHHHHHHHHHHHHHHHDDDo..oYYo....",
+  "oLLLHHHHHHHHHHHHHHHHHHHHDDDo..oYyo....",
+  "oLLLHHHHHHHHHHHHHHHHDoHHDDDo.oYYyo....",
+  "oLLHHHHoHHHHHHHHDHHDo.oHDDDo.oYYyo....",
+  "oLHHHHo.oHHHHHHDooHDo.oHDDDo.oYYyo....",
+  "oLHHHo..oAAoHHHDo.oo..oAAoDo.oYYgo....",
+  "oLHHo...okkoHHHDo.....okkoDo.oYYgo....",
+  "oLHo....oAAooHHDo.....oAAooo..oYgo....",
+  "ooo.....opppoHHo......opppo...oYyo....",
+  "........opppoHDo......opppo...oYyo....",
+  "........opppqoo.......opppqo..oYyo....",
+  ".......oopppqoo......oopppqo..oYyo....",
+  "......oPPPPppqoo....oPPPPppq.ooYyo....",
+  "......oooooooooo....oooooooo..ooyo....",
+  "...............................oo....."
+];
+
+const MODEL1_PAL = {
+  o: "#140c08",
+  L: "#c8783c",
+  H: "#ad622c",
+  D: "#7d421a",
+  B: "#d9b282",
+  b: "#ba8d5c",
+  m: "#8c6238",
+  P: "#a36236",
+  p: "#824923",
+  q: "#592f14",
+  a: "#785c48",
+  A: "#594233",
+  h: "#f2a679",
+  s: "#c47850",
+  k: "#4c3d52",
+  K: "#73607a",
+  Y: "#fffb96",
+  y: "#ffe042",
+  g: "#d49818"
+};
+
+function buildInteriorCache() {
+  const prev = activeCtx;
+  activeCtx = interiorCache.getContext("2d");
+  activeCtx.imageSmoothingEnabled = false;
+
+  P(0, 0, 1280, 760, "#151f24");
+
+  for (let y = 268; y < 760; y++) {
+    const dy = y - 268;
+    const xL = Math.max(24, 640 - dy * 2);
+    const xR = Math.min(1256, 640 + dy * 2);
+    if (xR > xL) {
+      const plank = (y % 14 === 0) ? "#4f2e16" : ((y % 7 === 0) ? "#6e4222" : "#804e2a");
+      P(xL, y, xR - xL, 1, plank);
+    }
+  }
+  for (let k = -520; k <= 520; k += 40) {
+    for (let d = 0; d < 360; d++) {
+      const fx = 640 + k + d * 2, fy = 268 + Math.abs(k) * 0.5 + d;
+      if (fx > 44 && fx < 1236 && fy > 274 && fy < 752) {
+        P(fx, fy, 3, 1, "#4a2b14");
+        if (d % 48 === 0) P(fx - 6, fy + 3, 14, 1, "#3d2210");
+      }
+    }
+  }
+
+  for (let x = 40; x < 640; x++) {
+    const yTop = Math.round(324 - (x - 40) * 0.5 - 248);
+    const isPost = (x < 60) || (Math.abs(x - 204) < 10) || (Math.abs(x - 432) < 10) || (x > 624);
+    if (isPost) {
+      const pCol = (x % 9 === 0) ? "#2b170a" : "#59341a";
+      P(x, yTop, 1, 248, pCol);
+    } else {
+      P(x, yTop, 1, 248, "#87532d");
+      for (let py = 0; py < 248; py += 24) {
+        P(x, yTop + py, 1, 2, "#3d2210");
+        P(x, yTop + py + 2, 1, 3, "#a1663b");
+        P(x, yTop + py + 20, 1, 4, "#6b3f20");
+      }
+    }
+    P(x, yTop - 14, 1, 3, "#170d06");
+    P(x, yTop - 11, 1, 11, "#9c6238");
+    P(x, yTop, 1, 3, "#241309");
+    P(x, yTop + 236, 1, 12, "#4a2a14");
+    P(x, yTop + 246, 1, 3, "#170d06");
+  }
+
+  for (let x = 640; x < 1240; x++) {
+    const yTop = Math.round(24 + (x - 640) * 0.5);
+    const isPost = (x < 656) || (Math.abs(x - 868) < 10) || (Math.abs(x - 1072) < 10) || (x > 1220);
+    if (isPost) {
+      const pCol = (x % 9 === 0) ? "#241308" : "#4a2b15";
+      P(x, yTop, 1, 248, pCol);
+    } else {
+      P(x, yTop, 1, 248, "#734524");
+      for (let py = 0; py < 248; py += 24) {
+        P(x, yTop + py, 1, 2, "#331c0d");
+        P(x, yTop + py + 2, 1, 3, "#8c5730");
+        P(x, yTop + py + 20, 1, 4, "#59341a");
+      }
+    }
+    P(x, yTop - 14, 1, 3, "#170d06");
+    P(x, yTop - 11, 1, 11, "#87532f");
+    P(x, yTop, 1, 3, "#241309");
+    P(x, yTop + 236, 1, 12, "#3d2210");
+    P(x, yTop + 246, 1, 3, "#170d06");
+  }
+
+  [[42, 86], [456, 96]].forEach(([wx, ww]) => {
+    for (let dx = 0; dx < ww; dx++) {
+      const x = wx + dx;
+      const wy = Math.round(324 - (x - 40) * 0.5 - 184);
+      const isFrame = dx < 8 || dx > ww - 9;
+      P(x, wy, 1, 92, isFrame ? "#945b32" : "#263440");
+      P(x, wy, 1, 3, "#1c0f08");
+      P(x, wy + 89, 1, 4, "#1c0f08");
+      if (!isFrame) {
+        P(x, wy + 8, 1, 76, "#3b4f5e");
+        P(x, wy + 44, 1, 4, "#4a2b15");
+        if (Math.abs(dx - ww / 2) < 2) P(x, wy + 8, 1, 76, "#4a2b15");
+      }
+    }
+  });
+
+  for (let dx = 0; dx < 108; dx++) {
+    const x = 924 + dx;
+    const dy = Math.round(24 + (x - 640) * 0.5 + 64);
+    const isFrame = dx < 10 || dx > 97;
+    P(x, dy, 1, 184, isFrame ? "#87532f" : "#61391d");
+    P(x, dy, 1, 3, "#1c0f08");
+    if (!isFrame && dx > 18 && dx < 88 && (dx < 48 || dx > 56)) {
+      cobbleStone(x, dy + 20, 1, 64, "#4d2b15", "#704223", "#331b0c", "#261409");
+      cobbleStone(x, dy + 96, 1, 68, "#4d2b15", "#704223", "#331b0c", "#261409");
+    }
+  }
+  discP(1004, 300, 5, 5, "#1c0f08");
+  discP(1004, 300, 3.5, 3.5, "#e0ab38");
+
+  for (let dx = 0; dx < 208; dx++) {
+    const x = 188 + dx;
+    const yW = Math.round(324 - (x - 40) * 0.5);
+    P(x, yW - 8, 1, 52, "#575a63");
+    P(x, yW - 8, 1, 3, "#8c919e");
+    P(x, yW + 41, 1, 3, "#1c1a1f");
+  }
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 7; col++) {
+      const sx = 200 + col * 26 + (row % 2) * 10;
+      const sw = Math.min(26, 384 - sx);
+      if (sw >= 8) {
+        const sy = Math.round(324 - (sx - 40) * 0.5 + 16 - (row + 1) * 17);
+        const isSide = col === 0;
+        cobbleStone(sx, sy, sw, 17, isSide ? "#5e626e" : "#7c818f", "#a3a8b8", "#41444d", "#1c1a1f");
+      }
+    }
+  }
+  for (let dx = 52; dx < 152; dx++) {
+    const x = 200 + dx;
+    const yBase = Math.round(324 - (x - 40) * 0.5 + 12);
+    const arch = Math.round(Math.pow((dx - 102) / 50, 2) * 28);
+    P(x, yBase - 92 + arch, 1, 92 - arch, "#170e0b");
+  }
+  for (let dx = -12; dx < 196; dx++) {
+    const x = 200 + dx;
+    const yBase = Math.round(324 - (x - 40) * 0.5 - 116);
+    P(x, yBase - 24, 1, 24, dx < 24 ? "#5e361a" : "#8a532c");
+    P(x, yBase - 24, 1, 4, "#b37344");
+    P(x, yBase - 27, 1, 3, "#1c0f08");
+    P(x, yBase - 2, 1, 3, "#1c0f08");
+  }
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 5; col++) {
+      const sx = 224 + col * 26 + (row % 2) * 9;
+      const sw = Math.min(26, 360 - sx);
+      if (sw >= 8) {
+        const sy = Math.round(324 - (sx - 40) * 0.5 - 140 - (row + 1) * 17);
+        cobbleStone(sx, sy, sw, 17, col === 0 ? "#575b66" : "#757a87", "#9ca1b0", "#3d404a", "#1c1a1f");
+      }
+    }
+  }
+
+  for (let dx = 0; dx < 164; dx++) {
+    const x = 20 + dx;
+    const yTop = Math.round(432 - dx * 0.45);
+    P(x, yTop, 1, 96, dx < 124 ? "#8c5832" : "#61391d");
+    P(x, yTop - 12, 1, 12, "#ad7145");
+    P(x, yTop - 15, 1, 3, "#1c0f08");
+    P(x, yTop + 93, 1, 3, "#1c0f08");
+    if (dx > 12 && dx < 112 && Math.abs(dx - 62) > 4) {
+      P(x, yTop + 12, 1, 32, "#6e4222");
+      P(x, yTop + 52, 1, 32, "#6e4222");
+    }
+  }
+  [[48, 428], [96, 406], [48, 468], [96, 446]].forEach(([kx, ky]) => {
+    cobbleStone(kx, ky, 8, 6, "#d9a338", "#ffe680", "#8c6214", "#1c0f08");
+  });
+  cobbleStone(24, 388, 36, 28, "#a83226", "#d94e3f", "#6e1b12", "#1c0f08");
+  P(28, 406, 28, 6, "#efe2be");
+  cobbleStone(76, 372, 20, 24, "#a3aab5", "#e4eaf2", "#686e78", "#1c1a1f");
+
+  for (let dx = 0; dx < 156; dx++) {
+    const x = 1080 + dx;
+    const yTop = Math.round(320 + dx * 0.48);
+    P(x, yTop, 1, 136, dx < 28 ? "#8c5832" : "#693e20");
+    P(x, yTop - 10, 1, 10, "#ad7145");
+    P(x, yTop - 13, 1, 3, "#1c0f08");
+    P(x, yTop + 133, 1, 3, "#1c0f08");
+    if (dx >= 32 && dx <= 144) {
+      P(x, yTop + 16, 1, 44, "#26150a");
+      P(x, yTop + 72, 1, 44, "#26150a");
+      const bIdx = ((dx - 32) / 10) | 0;
+      const bCol1 = ["#c0392b", "#2980b9", "#27ae60", "#d4ac0d", "#8e44ad", "#d35400", "#c0392b"][bIdx % 7];
+      const bCol2 = ["#27ae60", "#c0392b", "#d4ac0d", "#2980b9", "#d35400", "#8e44ad", "#16a085"][bIdx % 7];
+      if ((dx - 32) % 10 > 1) {
+        P(x, yTop + 22, 1, 36, bCol1);
+        P(x, yTop + 78, 1, 36, bCol2);
+      }
+    }
+  }
+
+  const rCX = 650, rCY = 548, rW = 432, rH = 196;
+  for (let dy = -rH; dy <= rH; dy++) {
+    const f = 1 - Math.abs(dy) / rH;
+    const span = Math.round(f * rW);
+    P(rCX - span, rCY + dy, span * 2, 1, "#26120c");
+    if (span > 8)  P(rCX - span + 6,  rCY + dy, (span - 6) * 2,  1, "#d4b075");
+    if (span > 24) P(rCX - span + 20, rCY + dy, (span - 20) * 2, 1, "#8f3024");
+    if (span > 48) P(rCX - span + 40, rCY + dy, (span - 40) * 2, 1, "#c49a60");
+    if (span > 60) {
+      P(rCX - span + 52, rCY + dy, (span - 52) * 2, 1, "#7a251b");
+      for (let ox = -span + 68; ox < span - 68; ox += 36) {
+        if ((Math.abs(ox) + Math.abs(dy * 2)) % 36 < 6) {
+          P(rCX + ox, rCY + dy, 4, 1, "#d9b372");
+        }
+      }
+    }
+    if (dy > 0 && dy % 5 === 0) {
+      P(rCX - span - 6, rCY + dy, 6, 2, "#e8dec8");
+      P(rCX + span, rCY + dy, 6, 2, "#e8dec8");
+    }
+  }
+
+  [[436, 472, 84], [592, 536, 88], [796, 432, 80], [636, 380, 64]].forEach(([lx, ly, lh]) => {
+    discP(lx + 12, ly + lh, 18, 6, "rgba(0,0,0,.38)");
+    cobbleStone(lx, ly, 24, lh, "#6e4222", "#8f5932", "#472913", "#1c0f08");
+  });
+  const tCX = 624, tCY = 448, tW = 196, tH = 88;
+  for (let dy = -tH; dy <= tH; dy++) {
+    const span = Math.round((1 - Math.abs(dy) / tH) * tW);
+    if (dy >= 0) {
+      P(tCX - span, tCY + dy, span * 2, 18, "#1c0f08");
+      P(tCX - span + 3, tCY + dy, span - 3, 15, "#6e4222");
+      P(tCX, tCY + dy, span - 3, 15, "#4d2c15");
+    }
+    P(tCX - span, tCY + dy, span * 2, 1, (Math.abs(dy) % 12 === 0) ? "#5e361a" : "#8f5932");
+  }
+  cobbleStone(700, 396, 68, 36, "#9e2e22", "#c94032", "#661b13", "#1c0f08");
+  P(706, 422, 56, 6, "#efe2be");
+
+  cobbleStone(552, 408, 144, 64, "#29170b", "#54321b", "#1a0e06", "#140a04");
+  cobbleStone(558, 412, 64, 54, "#f2e5c2", "#ffffff", "#c9b88f", "#3b2312");
+  cobbleStone(624, 412, 66, 54, "#e3d4ad", "#f7ecd0", "#b5a47c", "#3b2312");
+  for (let l = 0; l < 7; l++) {
+    P(568, 420 + l * 6, 44, 2, "#6e5a3e");
+    P(634, 420 + l * 6, 44, 2, "#6e5a3e");
+  }
+
+  cobbleStone(464, 432, 40, 18, "#c99626", "#ffe066", "#876112", "#1c0f08");
+  cobbleStone(474, 392, 20, 42, "#fff6cc", "#ffffff", "#ebd894", "#4a3510");
+
+  cobbleStone(682, 540, 16, 46, "#4f2e16", "#6e4222", "#331c0c", "#140b06");
+  cobbleStone(728, 562, 16, 48, "#4f2e16", "#6e4222", "#331c0c", "#140b06");
+  cobbleStone(774, 538, 16, 44, "#4f2e16", "#6e4222", "#331c0c", "#140b06");
+  for (let dy = -26; dy <= 26; dy++) {
+    const span = Math.round((1 - Math.abs(dy) / 26) * 56);
+    if (dy >= 0) {
+      P(736 - span, 526 + dy, span * 2, 12, "#140b06");
+      P(736 - span + 2, 526 + dy, span - 2, 9, "#784926");
+      P(736, 526 + dy, span - 2, 9, "#523016");
+    }
+    P(736 - span, 526 + dy, span * 2, 1, (Math.abs(dy) % 7 === 0) ? "#633b1d" : "#9c6236");
+  }
+
+  discP(415, 396, 48, 13, "rgba(0,0,0,.38)");
+  cobbleStone(378, 336, 14, 62, "#4f2e16", "#784926", "#2b170b", "#140b06");
+  cobbleStone(438, 336, 14, 62, "#4f2e16", "#784926", "#2b170b", "#140b06");
+  cobbleStone(368, 386, 32, 12, "#5e361a", "#8a532c", "#331c0c", "#140b06");
+  cobbleStone(428, 386, 32, 12, "#5e361a", "#8a532c", "#331c0c", "#140b06");
+  cobbleStone(356, 250, 118, 98, "#6e4222", "#9c6236", "#3d2210", "#140b06");
+  cobbleStone(364, 258, 102, 82, "#f2e5c2", "#ffffff", "#c9b88f", "#3b2312");
+  P(370, 264, 90, 22, "#1e3a7a");
+  P(370, 264, 90, 2, "#5c9ce6");
+  discP(384, 275, 7, 7, "#ffe066");
+  P(383, 270, 3, 2, "#1e3a7a");
+  P(383, 274, 3, 6, "#1e3a7a");
+  P(396, 271, 56, 3, "#ffe066");
+  P(396, 277, 44, 2, "#e2e8f0");
+  for (let l = 0; l < 6; l++) {
+    P(372, 292 + l * 7, l % 2 === 0 ? 84 : 72, 3, l === 0 || l === 3 ? "#7a251b" : "#5c4932");
+  }
+
+  activeCtx = prev;
+}
+
+let lastStepC = player.c, lastStepR = player.r, lastStepTime = -1000;
+function drawPlayer1280(t) {
+  if (player.c !== lastStepC || player.r !== lastStepR) {
+    lastStepC = player.c;
+    lastStepR = player.r;
+    lastStepTime = t;
+  }
+  const stepBob = (t - lastStepTime < 180 && (Math.floor(t / 90) % 2 === 1)) ? -2 : 0;
+  const x = player.c * TW + 1;
+  const y = player.r * TW - 12 + stepBob;
+  const flipLeft = player.dir === "left";
+
+  discP(x + 18, player.r * TW + 34, 15, 5, "rgba(0,0,0,.38)");
+  drawAgentKS(x, y - stepBob, 1, player.dir, t - lastStepTime < 240, t, flipLeft);
+}
+
+function drawInteriorPlayer1280(t) {
+  const moving = (t - intPlayer.stepTick) < 180;
+  const bob = (moving && (Math.floor(t / 80) % 2 === 1)) ? -4 : 0;
+  const sc = figurGroesse(intPlayer.y);
+  const px = Math.round(intPlayer.x - 19 * sc);
+  const py = Math.round(intPlayer.y - 45 * sc + bob);
+  const flipLeft = intPlayer.dir === "left";
+
+  discP(intPlayer.x, intPlayer.y + 4, Math.round(14 * sc), Math.round(4.5 * sc), "rgba(0,0,0,.42)");
+  ksPose = modalOpen ? "read" : null;
+  drawAgentKS(px, py, sc, intPlayer.dir, moving, t, flipLeft);
+  ksPose = null;
+}
+
+function drawInteriorStations1280(t) {
+  const nearSt = nearInteriorStation();
+  const pulse = (Math.floor(t / 260) % 2) === 0;
+
+  ROOM_STATIONS.forEach(st => {
+    const isActive = (nearSt && nearSt.id === st.id) || (hoverStationId === st.id);
+    const ringCol = isActive
+      ? "rgba(255, 230, 80, 0.55)"
+      : (pulse ? "rgba(255, 210, 90, 0.28)" : "rgba(255, 210, 90, 0.18)");
+
+    discP(st.standX, st.standY, isActive ? 34 : 28, isActive ? 13 : 10, ringCol);
+    discP(st.standX, st.standY, isActive ? 22 : 17, isActive ? 8 : 6, isActive ? "rgba(255,250,190,0.65)" : "rgba(255,240,150,0.32)");
+
+    let bx = st.centerX, by = st.centerY - 95;
+    if (st.id === "info") { bx = 415; by = 228; }
+    if (st.id === "quiz") { bx = 624; by = 376; }
+    if (st.id === "exit") { bx = 975; by = 188; }
+    if (st.labelX !== undefined) { bx = st.labelX; by = st.labelY; }
+
+    const floatY = by + (pulse ? -2 : 0);
+    ctx.save();
+    ctx.font = "bold 15px 'Segoe UI', sans-serif";
+    const txt = stationLabel(st) + (isActive ? " [E]" : "");
+    const tw = Math.ceil(ctx.measureText(txt).width) + 18;
+    const bh = 26;
+    const rx = Math.round(bx - tw / 2), ry = Math.round(floatY - bh / 2);
+
+    ctx.fillStyle = isActive ? "#1e3a7a" : "rgba(26, 20, 14, 0.88)";
+    ctx.fillRect(rx, ry, tw, bh);
+    ctx.strokeStyle = isActive ? "#ffe066" : "#d4b87a";
+    ctx.lineWidth = isActive ? 2.5 : 1.5;
+    ctx.strokeRect(rx, ry, tw, bh);
+
+    ctx.fillStyle = isActive ? "#ffe066" : "#f8fafc";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(txt, bx, floatY + 1);
+    ctx.restore();
+  });
+}
+
+function drawParticles1280() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vy += 0.08;
+    pt.life--;
+    P(pt.x, pt.y, 4, 4, pt.col);
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+}
+
+let cachesBuilt = false;
+function ensureCaches() {
+  if (!cachesBuilt) {
+    buildVillageCache();
+    buildInteriorCache();
+    cachesBuilt = true;
+  }
+}
+
+function drawInterior(t) {
+  ensureCaches();
+  if (raum) {
+    ctx.save(); ctx.imageSmoothingEnabled = true;
+    if (raum.ready) ctx.drawImage(raum.img, 0, 0, 1280, 760);
+    else { ctx.fillStyle = "#2a1a10"; ctx.fillRect(0, 0, 1280, 760); }
+    ctx.restore();
+    drawRaumBildDeko(t);
+    drawInteriorStations1280(t);
+    drawInteriorPlayer1280(t);
+    drawParticles1280();
+    return;
+  }
+  ctx.drawImage(interiorCache, 0, 0);
+  drawRaumDeko(t);
+  const f = Math.floor(t / 95) % 4;
+  discP(308, 348, 38, 16, "#d93800");
+  discP(308, 336 - f * 2, 30, 22, "#ff7700");
+  discP(308, 338 - f, 20, 16, "#ffbb24");
+  discP(308, 342, 11, 9, "#fff6b0");
+
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  [[308, 336, 290, 0.22], [484, 412, 190, 0.2], [415, 305, 140, 0.14]].forEach(([lx, ly, rr, a]) => {
+    const g = ctx.createRadialGradient(lx, ly, 8, lx, ly, rr);
+    g.addColorStop(0, "rgba(255,180,70," + (a + (Math.floor(t / 150) % 2) * 0.03) + ")");
+    g.addColorStop(1, "rgba(255,180,70,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1280, 760);
+  });
+  ctx.restore();
+
+  drawInteriorStations1280(t);
+  drawInteriorPlayer1280(t);
+
+  if (showGrid) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+    ctx.lineWidth = 2;
+    ROOM_STATIONS.forEach(st => {
+      const b = st.hitbox;
+      ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+    });
+    ctx.restore();
+  }
+
+  drawParticles1280();
+}
+
+// ---------- Sozialversicherungs-Quest: Haus des Sozialstaats (Mitte), Raum-Deko, Agent KS001 ----------
+// Bausteine: Haus 1 = Fundament (die Gründe), Haus 2 = 5 Säulen (die 5 Versicherungen). Alles gelöst = Dach.
+const SAEULEN = [
+  ["#e74c3c", "K"], ["#f39c12", "U"], ["#3498db", "R"], ["#27ae60", "A"], ["#9b59b6", "P"]
+];
+function sozialText(txt, cx, cy, size, col, stroke) {
+  ctx.save();
+  ctx.font = "bold " + size + "px 'Segoe UI', monospace";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (stroke) { ctx.lineWidth = 4; ctx.strokeStyle = stroke; ctx.strokeText(txt, cx, cy); }
+  ctx.fillStyle = col; ctx.fillText(txt, cx, cy);
+  ctx.restore();
+}
+function drawSozialstaatStatic1280() {
+  // Sockelfläche auf dem Platz
+  P(548, 448, 184, 8, "rgba(0,0,0,.28)");
+  P(552, 440, 176, 10, "#6e6b63");
+  P(552, 440, 176, 2, "#9c988e");
+}
+function drawSozialstaatAnim1280(t) {
+  const fund = !!solved.sozialefrage, saeulen = !!solved.zeitstrahl, fertig = fund && saeulen;
+  if (bildOk(BILD.denkmal)) { drawDenkmalBild(fund, saeulen, t); return; }
+  const glow = Math.floor(t / 300) % 2;
+  // Fundament
+  if (fund) {
+    cobbleStone(560, 418, 160, 22, "#c9a640", "#f2d36b", "#8e6c39", "#3a2a10");
+    sozialText("GRÜNDE", 640, 430, 13, "#3a2a10");
+  } else {
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(70,45,20,.6)"; ctx.lineWidth = 2;
+    ctx.strokeRect(561, 419, 158, 20); ctx.restore();
+    sozialText("?", 640, 430, 15, "rgba(70,45,20,.8)");
+  }
+  // 5 Säulen
+  SAEULEN.forEach(([col, buchst], i) => {
+    const x = 570 + i * 30, y = 334, h = 84;
+    if (saeulen) {
+      P(x - 3, y - 4, 22, 6, "#ece7da");
+      P(x, y, 16, h, col);
+      P(x + 2, y, 3, h, "rgba(255,255,255,.35)");
+      P(x + 12, y, 3, h, "rgba(0,0,0,.25)");
+      P(x - 3, y + h - 4, 22, 6, "#ece7da");
+      sozialText(buchst, x + 8, y + 40, 13, "#fff", "rgba(0,0,0,.55)");
+    } else {
+      ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = "rgba(70,45,20,.5)"; ctx.lineWidth = 2;
+      ctx.strokeRect(x + 0.5, y + 0.5, 15, h - 1); ctx.restore();
+    }
+  });
+  // Dach
+  if (fertig) {
+    for (let i = 0; i < 34; i++) P(640 - 4 - i * 2.6, 296 + i, 8 + i * 5.2, 1, i < 2 ? "#fff6d6" : "#d9c9a0");
+    P(554, 328, 172, 6, "#b8a77e");
+    sozialText("SOZIALSTAAT", 640, 318, 14, "#5c3a12");
+    if (glow) { ctx.save(); ctx.globalCompositeOperation = "lighter"; P(552, 294, 176, 150, "rgba(255,220,120,.08)"); ctx.restore(); }
+  } else {
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(70,45,20,.45)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(556, 330); ctx.lineTo(640, 298); ctx.lineTo(724, 330); ctx.closePath(); ctx.stroke(); ctx.restore();
+  }
+}
+
+// ---------- Raum-Deko je Haus (auf der rechten Rückwand, schräg wie die Wand) ----------
+function wandBild(x, y, w, h, fn) {
+  ctx.save();
+  ctx.transform(1, 0.37, 0, 1, x, y);
+  P(-6, -6, w + 12, h + 12, "#3a2312");
+  P(-3, -3, w + 6, h + 6, "#c9a640");
+  P(0, 0, w, h, "#f2e5c2");
+  fn(w, h);
+  ctx.restore();
+}
+function drawRaumDeko(t) {
+  if (!current) return;
+  if (current.id === "sozialefrage") {
+    // Plakat: Fabrik um 1880
+    wandBild(660, 150, 170, 150, (w, h) => {
+      P(0, 0, w, 96, "#8d9aa6");
+      P(0, 70, w, 26, "#6c6a66");
+      P(14, 40, 90, 56, "#7a3b24"); P(14, 40, 90, 4, "#5a2a18");
+      for (let i = 0; i < 4; i++) P(22 + i * 20, 56, 12, 14, "#ffcf5a");
+      P(30, 8, 12, 34, "#4a2b1c"); P(70, 16, 12, 26, "#4a2b1c");
+      const s = Math.floor(t / 400) % 3;
+      [[36, 2], [70, 10]].forEach(([sx, sy]) => {
+        discP(sx + 4 + s * 3, sy - 6, 9, 6, "rgba(60,60,60,.75)");
+        discP(sx + 14 + s * 4, sy - 16, 12, 7, "rgba(80,80,80,.6)");
+      });
+      // Zahnrad
+      discP(138, 60, 20, 20, "#4b4b57"); discP(138, 60, 8, 8, "#8e9096");
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + t / 1500; P(138 + Math.cos(a) * 20 - 3, 60 + Math.sin(a) * 20 - 3, 6, 6, "#4b4b57"); }
+      sozialText("FABRIK um 1880", w / 2, 112, 15, "#3a2312");
+      sozialText("12 Std. Arbeit · wenig Lohn", w / 2, 134, 11, "#7a251b");
+    });
+    // Stechuhr an der Wand rechts daneben
+    wandBild(860, 205, 46, 70, (w, h) => {
+      P(0, 0, w, h, "#5a3a20");
+      discP(23, 22, 15, 15, "#f2ead6"); discP(23, 22, 2, 2, "#121212");
+      const a = t / 2000;
+      ctx.save(); ctx.strokeStyle = "#121212"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(23, 22); ctx.lineTo(23 + Math.cos(a) * 11, 22 + Math.sin(a) * 11); ctx.stroke(); ctx.restore();
+      P(8, 44, 30, 18, "#2b2b2b"); P(12, 48, 22, 4, "#c9a640");
+    });
+  } else if (current.id === "zeitstrahl") {
+    // Wandtafel: Zeitstrahl mit den 4 Meilensteinen
+    wandBild(640, 140, 260, 160, (w, h) => {
+      P(0, 0, w, h, "#24402f");
+      P(4, 4, w - 8, h - 8, "#2f5a40");
+      sozialText("ZEITSTRAHL", w / 2, 20, 16, "#f2ead6");
+      P(16, 82, w - 32, 4, "#f2ead6");
+      P(w - 20, 76, 8, 16, "#f2ead6");
+      [[1883, 0], [1889, 1], [1927, 2], [1995, 3]].forEach(([jahr, i]) => {
+        const x = 34 + i * 62, col = SAEULEN[[0, 2, 3, 4][i]][0];
+        discP(x, 84, 7, 7, col);
+        sozialText(String(jahr), x, i % 2 ? 112 : 56, 15, "#ffe066");
+        P(x - 1, i % 2 ? 90 : 64, 2, i % 2 ? 12 : 14, "#f2ead6");
+      });
+      sozialText("Kranken · Rente · Arbeitslos · Pflege", w / 2, 140, 11, "#cfe8d6");
+    });
+    // Kalenderblatt
+    wandBild(920, 215, 52, 62, (w, h) => {
+      P(0, 0, w, 14, "#b3261e");
+      sozialText("1995", w / 2, 36, 14, "#121212");
+      P(8, 48, 36, 2, "#999");
+    });
+  }
+}
+
+// ---------- Spielfigur: Fabrikarbeiter um 1880 (eigene KI-Grafik, 4x4 Laufbilder) ----------
+const KS_SHEET = new Image();
+KS_SHEET.src = "bilder/arbeiter.png";
+let ksPose = null;
+function drawAgentKS(x, y, scale, dir, moving, t, flipFallback) {
+  if (!(KS_SHEET.complete && KS_SHEET.naturalWidth)) { bitmapP(MODEL1_SPRITE, x, y, scale, MODEL1_PAL, flipFallback); return; }
+  const fw = KS_SHEET.naturalWidth / 4, fh = KS_SHEET.naturalHeight / 4;
+  let row = 3, col = 0, flip = false;
+  const step = Math.floor(t / 120) % 4;
+  if (ksPose === "read") col = 2; else if (ksPose === "win") col = 3;
+  else if (dir === "up") { row = 1; col = moving ? step : 0; }
+  else if (dir === "left" || dir === "right") { row = 2; col = moving ? step : 0; flip = dir === "left"; }
+  else if (moving) { row = 0; col = step; }
+  const h = 52 * scale, w = h * fw / fh;
+  const dx = x + (38 * scale - w) / 2, dy = y + 48 * scale - h + 2 * scale;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  if (flip) { ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.drawImage(KS_SHEET, col * fw, row * fh, fw, fh, 0, 0, w, h); }
+  else ctx.drawImage(KS_SHEET, col * fw, row * fh, fw, fh, dx, dy, w, h);
+  ctx.restore();
+}
+
+
+// ---------- Bilder (eigene KI-Grafiken): Häuser, Denkmal, Räume ----------
+const BILD = {};
+["haus1", "haus2"].forEach(n => {
+  const i = new Image();
+  i.onload = () => { try { buildVillageCache(); } catch (e) {} };
+  i.src = "bilder/" + n + ".webp";
+  BILD[n] = i;
+});
+function bildOk(i) { return !!(i && i.complete && i.naturalWidth); }
+function zeichneBild(c, i, x, y, w, h) {
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+  c.drawImage(i, x, y, w, h); c.restore();
+}
+// Rauch aus dem Fabrikschornstein (Haus 1)
+function drawFabrikRauch(t) {
+  if (!bildOk(BILD.haus1)) return;
+  for (let k = 0; k < 4; k++) {
+    const ph = ((t / 1400) + k / 4) % 1;
+    const x = 474 + ph * 26 + Math.sin(ph * 6 + k) * 3, y = 14 - ph * 60, r = 6 + ph * 12;
+    discP(x, y, r, r * 0.8, "rgba(90,90,95," + (0.55 * (1 - ph)).toFixed(2) + ")");
+  }
+}
+// Denkmal aus 3 Bildern: 0 = leer, 1 = Fundament, 2 = fertig
+function drawDenkmalBild(fund, saeulen, t) {
+  const i = BILD.denkmal, fw = i.naturalWidth / 3, fh = i.naturalHeight;
+  const w = 200, h = Math.round(200 * fh / fw), x = 540, y = 462 - h;
+  const teil = (f, a) => { ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(i, f * fw, 0, fw, fh, x, y, w, h); ctx.restore(); };
+  if (fund && saeulen) {
+    teil(2, 1);
+    if (Math.floor(t / 300) % 2) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.12; ctx.drawImage(i, 2 * fw, 0, fw, fh, x, y, w, h); ctx.restore(); }
+  } else if (fund) { teil(2, 0.22); teil(1, 1); }
+  else if (saeulen) { teil(2, 0.6); }
+  else { teil(2, 0.22); }
+}
+
+// ---------- Eigene Raumbilder je Haus (1280 × 760) ----------
+// hit = Klickfläche, stand = Standpunkt, label = Schild, floor = begehbarer Boden, block = gesperrte Rechtecke,
+// scale = Figurgröße je nach Tiefe [y0, Größe bei y0, Zuwachs pro Pixel]
+const RAEUME = {
+  // Haus 1: Verbandsbüro (vorläufig altes Raumbild 1, bis die Gemini-Bilder da sind)
+  verbaende: {
+    src: "bilder/raum1.webp",
+    platzhalter: "raum1",
+    spots: {
+      plakat:   { hit: [875, 30, 1000, 315],  stand: [905, 420], label: [938, 338] },
+      regal:    { hit: [500, 20, 700, 290],   stand: [590, 330], label: [590, 262] },
+      pinnwand: { hit: [244, 210, 390, 575],  stand: [425, 600], label: [316, 190] },
+      buch:     { hit: [620, 430, 800, 545],  stand: [700, 690], label: [710, 412] },
+      uhr:      { hit: [708, 62, 800, 262],   stand: [770, 345], label: [775, 300] },
+      lock:     { hit: [1044, 133, 1188, 525], stand: [1075, 585], label: [1116, 112] }
+    },
+    spawn: [700, 700],
+    floor: [[25, 598], [525, 286], [700, 266], [1250, 585], [1280, 611], [1280, 760], [0, 760]],
+    block: [[481, 399, 888, 624], [662, 518, 938, 651], [481, 585, 556, 678], [31, 385, 125, 558], [118, 438, 213, 545], [244, 300, 388, 571]],
+    scale: [500, 2.6, 0.006]
+  },
+  // Haus 2: Lobby (vorläufig altes Raumbild 2)
+  lobby: {
+    src: "bilder/raum2.webp",
+    platzhalter: "raum2",
+    spots: {
+      tafel:    { hit: [810, 115, 1000, 355], stand: [925, 440], label: [915, 92] },
+      koffer:   { hit: [250, 213, 388, 538],  stand: [430, 585], label: [319, 196] },
+      kalender: { hit: [515, 25, 585, 135],   stand: [600, 365], label: [455, 150] },
+      waage:    { hit: [480, 400, 890, 560],  stand: [985, 700], label: [685, 380] },
+      register: { hit: [620, 0, 805, 360],    stand: [725, 372], label: [700, 110] },
+      lock:     { hit: [1050, 140, 1194, 551], stand: [1085, 610], label: [1122, 120] }
+    },
+    spawn: [640, 725],
+    floor: [[0, 558], [612, 319], [812, 319], [1250, 558], [1280, 624], [1280, 760], [0, 760]],
+    block: [[25, 399, 256, 624], [250, 330, 388, 538], [481, 399, 888, 624], [662, 518, 938, 704], [481, 624, 556, 744], [1194, 385, 1280, 598]],
+    scale: [500, 2.6, 0.006]
+  }
+};
+Object.values(RAEUME).forEach(r => { r.img = new Image(); r.img.onload = () => { r.ready = true; }; r.img.src = r.src; });
+let raum = null;
+function raumAnwenden(id) {
+  const r = RAEUME[id];
+  raum = r;
+  ROOM_STATIONS.length = 0;
+  Object.entries(r.spots).forEach(([sid, c]) => {
+    ROOM_STATIONS.push({
+      id: sid, label: sid,
+      hitbox: { x1: c.hit[0], y1: c.hit[1], x2: c.hit[2], y2: c.hit[3] },
+      standX: c.stand[0], standY: c.stand[1],
+      centerX: (c.hit[0] + c.hit[2]) / 2, centerY: (c.hit[1] + c.hit[3]) / 2,
+      proxRadius: 95,
+      labelX: c.label[0], labelY: c.label[1]
+    });
+  });
+}
+function figurGroesse(y) { return raum ? raum.scale[1] + (y - raum.scale[0]) * raum.scale[2] : 2; }
+function imVieleck(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+// Platzhalter-Raumbilder: englische Schrift mit deutschem Schild überdecken
+function drawRaumBildDeko(t) {
+  if (!current || !raum || raum.platzhalter !== "raum1") return;
+  [[870, 66, "VERBAND"], [884, 240, "Wer sind wir?"]].forEach(([x, y, txt]) => {
+    ctx.save(); ctx.transform(1, 0.36, 0, 1, x, y);
+    P(0, 0, 120, 46, "#dcc08f"); P(0, 44, 120, 3, "rgba(0,0,0,.18)");
+    sozialText(txt, 60, 24, txt.length > 8 ? 15 : 19, "#3a2312");
+    ctx.restore();
+  });
+}
+
+// Tafel mit Artikel 9 auf dem Platz (Start-Station)
+function drawTafelArt9(t) {
+  const puls = !tafelGelesen && Math.floor(t / 400) % 2 === 0;
+  discP(790, 462, 104, 12, "rgba(0,0,0,.28)");
+  if (puls) { ctx.save(); ctx.globalCompositeOperation = "lighter"; discP(790, 352, 120, 80, "rgba(255,220,120,.16)"); ctx.restore(); }
+  P(720, 392, 12, 70, "#4a2b14"); P(722, 392, 3, 70, "#7a4a24");
+  P(848, 392, 12, 70, "#4a2b14"); P(850, 392, 3, 70, "#7a4a24");
+  P(686, 290, 208, 12, "#5c3312"); P(686, 290, 208, 3, "#8a5a30");
+  P(694, 300, 192, 108, "#3a2312");
+  P(698, 304, 184, 100, "#8a5a30");
+  P(706, 312, 168, 84, "#2f5a40");
+  P(706, 312, 168, 3, "#3d7352");
+  sozialText("GRUNDGESETZ", 790, 328, 14, "#f2ead6");
+  sozialText("ARTIKEL 9", 790, 354, 24, "#ffe066", "#1d3a28");
+  sozialText("Vereine und Verbände", 790, 381, 13, "#cfe8d6");
+  if (tafelGelesen) { P(866, 296, 22, 22, "#14532d"); P(869, 299, 16, 16, "#22c55e"); sozialText("✓", 877, 308, 14, "#fff"); }
+}
+
+function renderVillage(t) {
+  ensureCaches();
+  ctx.drawImage(villageCache, 0, 0);
+
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (MAP[r][c] === "T" && isWater(c, r)) drawWater1280(c * TW, r * TW, c, r, t);
+    }
+  }
+  if (!bildOk(BILD.haus2)) drawParliamentAnim1280(25 * TW, 2 * TW, t, "red");
+  drawFabrikRauch(t);
+  drawTafelArt9(t);
+
+
+  HOUSES.forEach(h => {
+    if (solved[h.id]) {
+      const dx = h.door.c * TW + 14, dy = h.door.r * TW - 14;
+      P(dx - 2, dy - 2, 14, 14, "#14532d");
+      P(dx, dy, 10, 10, "#22c55e");
+    }
+  });
+
+  const zielHaus = !tafelGelesen ? null : HOUSES.find(x => !solved[x.id]);
+  if (zielHaus || !tafelGelesen) {
+    const ax = zielHaus ? zielHaus.door.c * TW + 20 : 790;
+    const ay = (zielHaus ? zielHaus.door.r * TW - 58 : 226) + Math.round(Math.sin(t / 220) * 6);
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(ax - 17, ay); ctx.lineTo(ax + 17, ay); ctx.lineTo(ax, ay + 22); ctx.closePath();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#3a2312"; ctx.stroke();
+    ctx.fillStyle = "#ffd43b"; ctx.fill();
+    ctx.fillRect(ax - 7, ay - 16, 14, 17); ctx.strokeRect(ax - 7, ay - 16, 14, 17);
+    ctx.restore();
+  }
+
+  drawPlayer1280(t);
+  drawParticles1280();
+
+  if (showGrid) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,.3)";
+    ctx.lineWidth = 1;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!walkable(c, r)) {
+          ctx.fillStyle = "rgba(231,76,60,.22)";
+          ctx.fillRect(c * TW, r * TW, TW, TW);
+        }
+        ctx.strokeRect(c * TW + 0.5, r * TW + 0.5, TW - 1, TW - 1);
+      }
+    }
+    ctx.restore();
+  }
+}
+
+function render(t) {
+  activeCtx = ctx;
+  if (scene === "interior") drawInterior(t);
+  else renderVillage(t);
+}
+
+// Tablet quer: Spielfeld so groß wie möglich, ohne über den Rand zu ragen (Kopfleiste kann umbrechen)
+const TABLET_QUER = window.matchMedia("(pointer: coarse) and (orientation: landscape) and (min-height: 541px)");
+function passeSpielfeldAn() {
+  const wrapEl = document.getElementById("wrap");
+  if (!TABLET_QUER.matches) { canvas.style.width = ""; return; }
+  const w = wrapEl.clientWidth, h = wrapEl.clientHeight;
+  if (w > 0 && h > 0) canvas.style.width = Math.floor(Math.min(w, h * 1280 / 760)) + "px";
+}
+window.addEventListener("resize", passeSpielfeldAn);
+window.addEventListener("orientationchange", () => setTimeout(passeSpielfeldAn, 200));
+passeSpielfeldAn();
+function loop(t) { render(t); requestAnimationFrame(loop); }
+selfTest();
+updateStarsHud();
+updatePrompt();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
