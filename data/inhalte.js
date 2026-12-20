@@ -67,7 +67,7 @@ window.INHALTE = {
       merkmale: ['Karte', 'Interaktiv', 'Bundesländer', 'Hauptstädte'] },
     { id: 'rundgemaelde', name: 'Rundgemälde von Europa im August 1849',
       bereich: 'revolution-1848', pfad: 'rundgemaelde/index.html', status: 'aktiv', datum: '2026-10-26',
-      kurz: 'Interaktive Bildanalyse der Karikatur von Ferdinand Schröder mit Stationen D1–D7, Arbeitsblatt M1 und Historikerurteil D8.',
+      kurz: 'Interaktive Bildanalyse der Karikatur von Ferdinand Schröder: 7 Stationen zum Anklicken, Tabelle zum Ausfüllen und Historikerurteil.',
       merkmale: ['Interaktives Bild', 'Arbeitsblatt', 'Historikerurteil'] },
     { id: 'besatzung', name: 'Strukturlegen: Deutschland 1945–1949',
       bereich: 'nachkriegszeit', pfad: 'besatzung.html', status: 'aktiv', datum: '2026-10-16',

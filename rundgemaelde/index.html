@@ -704,9 +704,9 @@
   </div>
 
   <nav class="tabs">
-    <button class="tab-btn active" data-tab="explore" onclick="switchTab('explore', this)">🔍 1. Interaktives Gemälde (D1–D7)</button>
+    <button class="tab-btn active" data-tab="explore" onclick="switchTab('explore', this)">🔍 1. Interaktives Gemälde</button>
     <button class="tab-btn" data-tab="worksheet" onclick="switchTab('worksheet', this)">📝 2. Arbeitsblatt M1 (Tabelle)</button>
-    <button class="tab-btn" data-tab="historian" onclick="switchTab('historian', this)">🎓 3. Historikerurteil (D8)</button>
+    <button class="tab-btn" data-tab="historian" onclick="switchTab('historian', this)">🎓 3. Historikerurteil</button>
   </nav>
 
   <main>
@@ -731,7 +731,7 @@
           </div>
           </div>
           <div class="image-footer">
-            <span>💡 <strong>Tipp:</strong> Klicke auf die farbigen Markierungen im Bild, um die historischen Hintergründe (D1–D7) aufzurufen.</span>
+            <span>💡 <strong>Tipp:</strong> Klicke auf die farbigen Markierungen im Bild, um die historischen Hintergründe aufzurufen.</span>
             <span>Quelle: Ferdinand Schröder, Düsseldorfer Monatshefte (1849) | Bild: gemeinfrei, Wikimedia Commons</span>
           </div>
         </div>
@@ -784,7 +784,7 @@
     <!-- TAB 3: HISTORIKERURTEIL D8 -->
     <section id="tab-historian" class="tab-content">
       <div class="worksheet-card">
-        <h2>D8 Historikerurteil zur Revolution von 1848</h2>
+        <h2>Historikerurteil zur Revolution von 1848</h2>
         <p class="subtitle">Der Historiker Arnd Bauerkämper schrieb 2006 zur europäischen Dimension der Revolution und Reaktion Folgendes:</p>
 
         <div class="d8-container">
@@ -801,14 +801,14 @@
           <div>
             <div class="note-group" style="margin-bottom: 1.25rem;">
               <label for="d8Task1" style="font-size: 0.95rem; color: var(--primary);">
-                <strong>Aufgabe 1:</strong> Fasse die Kritik Bauerkämpers an der bisher üblichen Darstellung der Revolutionsjahre 1848/49 zusammen.
+                <strong>Aufgabe 1:</strong> Gib in eigenen Worten wieder, was Bauerkämper an der üblichen Sicht auf 1848/49 bemängelt.
               </label>
               <textarea id="d8Task1" rows="6" placeholder="Deine Antwort zu Aufgabe 1..." oninput="saveD8()"></textarea>
             </div>
 
             <div class="note-group">
               <label for="d8Task2" style="font-size: 0.95rem; color: var(--primary);">
-                <strong>Aufgabe 2:</strong> Erläutere, wie es Ferdinand Schröder gelingt, in seinem „Rundgemälde“ eine überzeugende „Vergleichs- und Verflechtungsgeschichte“ der europäischen Revolution bzw. Gegenrevolution zu zeichnen.
+                <strong>Aufgabe 2:</strong> Zeige an mindestens zwei Beispielen aus der Karikatur, dass Schröder die Gegenrevolution als gemeinsames europäisches Geschehen darstellt.
               </label>
               <textarea id="d8Task2" rows="7" placeholder="Deine Antwort zu Aufgabe 2..." oninput="saveD8()"></textarea>
             </div>
@@ -825,101 +825,105 @@
     const stations = [
       {
         id: 'D1',
-        shortTitle: '„Deutscher Bund“',
-        title: 'D1 „Deutscher Bund“',
-        x: 60.5,
-        y: 24.5,
+        nr: 1,
+        shortTitle: "Preußen und der Deutsche Bund",
+        title: "1 Preußen und der Deutsche Bund",
+        x: 56.9,
+        y: 27.2,
         color: '#d9534f',
         shape: 'circle',
         paragraphs: [
-          'Die größte Figur in der Bildmitte steht für Preußen. An Pickelhaube und Kreuz erkennst du König Friedrich Wilhelm IV. Mit einem Besen fegt er Demokraten und Revolutionäre aus dem Land. Du erkennst sie an der schwarz-rot-goldenen Fahne und an den breitkrempigen „Heckerhüten“.',
-          'Gemeint ist vor allem Baden. Dorthin waren viele Republikaner ausgewichen, nachdem das Parlament in der Paulskirche aufgelöst worden war. Preußische Truppen schlossen im Sommer 1849 die Festung Rastatt ein, in der rund 5.500 Aufständische ausharrten. Am 23. Juli gaben sie auf, viele wurden danach hingerichtet. Daran erinnert der Galgen an der Grenze zu Frankreich.',
-          'Schau auch auf die kleinen Figuren: Winzige Kronen (norddeutsche Fürsten) und der König von Sachsen drängen sich an Preußen. Bayern erscheint als Bierkrug, Württemberg als Kasperle. Beide greifen nicht ein. In Frankfurt hängt die zerrissene Fahne der Revolution an einer Vogelscheuche.'
-        ]
+          "<strong>Im Bild:</strong> In der Mitte steht ein riesiger Mann mit Pickelhaube und Kreuz: Friedrich Wilhelm IV., König von Preußen. Mit seinem Besen fegt er die Revolutionäre mit ihren Heckerhüten und schwarz-rot-goldenen Fahnen aus Deutschland hinaus.",
+          "<strong>Hintergrund:</strong> Nach dem Ende der Paulskirche flohen viele Demokraten nach Baden. Preußische Truppen belagerten die Festung Rastatt, die sich am 23. Juli 1849 ergab. Danach wurden mehrere Revolutionäre hingerichtet, daran erinnert der Galgen.",
+          "Die kleineren Fürsten stehen winzig und hilflos daneben: Bayerns König als Bierkrug, Württembergs König als Kasperle. In Frankfurt hängt die zerrissene Fahne der Revolution an einer Vogelscheuche."
+]
       },
       {
         id: 'D2',
-        shortTitle: 'Kaiserreich Österreich',
-        title: 'D2 Kaiserreich Österreich',
-        x: 79.8,
-        y: 55.5,
+        nr: 2,
+        shortTitle: "Österreich und Ungarn",
+        title: "2 Österreich und Ungarn",
+        x: 80.5,
+        y: 46.0,
         color: '#e6a100',
         shape: 'circle',
         paragraphs: [
-          'Der Soldat mit dem Doppeladler auf dem Helm steht für Österreich, ein Reich mit vielen Völkern. 1848 erhoben sich die Ungarn gegen die Herrschaft aus Wien. Der Zeichner zeigt den Österreicher eher unbeholfen: Allein wird er mit dem Aufstand nicht fertig.',
-          'Kaiser Franz Joseph bat deshalb den russischen Zaren um Hilfe. Im Frühjahr 1849 marschierten etwa 200.000 russische Soldaten über die Karpaten nach Ungarn ein. Im Bild ist das der Mann mit der Fellmütze. Der Ungar ist viel kleiner gezeichnet als seine beiden Gegner und kann sich nicht wehren, der Österreicher zeigt mit dem Daumen nach unten. Am 11. August 1849 gaben die Ungarn auf.'
-        ]
+          "<strong>Im Bild:</strong> Ein Soldat mit dem Doppeladler auf dem Helm steht für Österreich. Er wirkt unbeholfen. Erst der russische Offizier mit Pelzmütze hilft ihm, den kleinen Ungarn zu überwältigen.",
+          "<strong>Hintergrund:</strong> Österreich war ein Vielvölkerstaat. 1848 erhoben sich die Ungarn und wollten selbst über ihr Land bestimmen. Kaiser Franz Joseph schaffte es allein nicht, den Aufstand zu beenden, und bat den russischen Zaren um Hilfe. Im Sommer 1849 marschierte eine riesige russische Armee in Ungarn ein. Mitte August 1849 gaben die Ungarn auf."
+]
       },
       {
         id: 'D3',
-        shortTitle: 'Frankreich',
-        title: 'D3 Frankreich',
-        x: 28.5,
-        y: 61.0,
+        nr: 3,
+        shortTitle: "Frankreich",
+        title: "3 Frankreich",
+        x: 24.2,
+        y: 56.6,
         color: '#17a2b8',
         shape: 'circle',
         paragraphs: [
-          'In Paris nahm das Revolutionsjahr seinen Anfang: Im Februar 1848 musste König Louis Philippe abdanken, Frankreich wurde wieder Republik. Von hier sprang die Bewegung auf andere Länder über.',
-          'Schon im Juni 1848 kam es zum Bruch. Arbeiter und Handwerker gingen erneut auf die Barrikaden, die Regierung ließ den Aufstand niederschlagen. Über 4.000 Beteiligte wurden in die Verbannung geschickt. Im Bild siehst du Männer, die unter Bewachung auf Schiffe gebracht werden.',
-          'Die große Figur mit dem Napoleon-Hut ist Louis Napoleon Bonaparte, ein Neffe des ersten Napoleon. Im Dezember 1848 wählten ihn die Franzosen zum Präsidenten. Auch er hält einen Besen: Seine Gegner hat er vertrieben, einige bis in die Schweiz. Wie der Preuße und der Österreicher ist er auffällig groß gezeichnet.',
-          'Ausblick: 1852 machte er sich als Napoleon III. zum Kaiser. Die Zweite Republik war damit vorbei.'
-        ]
+          "<strong>Im Bild:</strong> Der Mann mit dem Zweispitz ist Louis Napoleon, ein Neffe Napoleons I. Auch er hält einen Besen. Mit dem Finger zeigt er auf Schiffe, auf denen Gefangene abtransportiert werden.",
+          "<strong>Hintergrund:</strong> Im Februar 1848 vertrieben die Pariser ihren König, Frankreich wurde Republik. Von hier sprang der Funke auf ganz Europa über. Im Juni 1848 schlug die neue Regierung einen Aufstand der Arbeiter blutig nieder, Tausende wurden verbannt.",
+          "Im Dezember 1848 wählten die Franzosen Louis Napoleon zum Präsidenten. 1851 putschte er, 1852 machte er sich zum Kaiser. Die Republik war damit am Ende."
+]
       },
       {
         id: 'D4',
-        shortTitle: '„Polen“',
-        title: 'D4 Das polnische Gebiet',
-        x: 92.5,
-        y: 26.0,
+        nr: 4,
+        shortTitle: "Polen",
+        title: "4 Polen",
+        x: 89.5,
+        y: 29.0,
         color: '#4f5bd5',
         shape: 'circle',
         paragraphs: [
-          'Einen Staat Polen gab es 1849 nicht. Russland, Preußen und Österreich hatten das Land im 18. Jahrhundert in drei Schritten unter sich aufgeteilt.',
-          'Die Polen gaben ihre Nation trotzdem nicht auf. Ihr Aufstand gegen den Zaren 1830/31 scheiterte, machte sie aber in halb Europa zu Vorbildern. Auch viele deutsche Liberale schwärmten für die polnische Sache. 1846 schlugen Preußen und Österreich einen weiteren Versuch nieder.',
-          'Im Bild steht dafür eine Kerze, die ausgegangen ist: Die Hoffnung auf Freiheit und einen eigenen Staat ist erloschen.'
-        ]
+          "<strong>Im Bild:</strong> Die Kerze ganz rechts oben ist ausgegangen. Sie steht für Polen.",
+          "<strong>Hintergrund:</strong> Ende des 18. Jahrhunderts hatten Russland, Preußen und Österreich Polen unter sich aufgeteilt. Seitdem gab es keinen polnischen Staat mehr. Die Polen wehrten sich immer wieder, zum Beispiel 1830/31 gegen Russland. Viele Deutsche bewunderten sie dafür.",
+          "1846 und 1848 scheiterten weitere Aufstände an Preußen und Österreich. Die Hoffnung auf ein freies Polen war vorerst erloschen, genau wie die Kerze."
+]
       },
       {
         id: 'D5',
-        shortTitle: 'Dänemark',
-        title: 'D5 Dänemark',
-        x: 65.0,
-        y: 7.5,
+        nr: 5,
+        shortTitle: "Dänemark",
+        title: "5 Dänemark",
+        x: 67.7,
+        y: 14.1,
         color: '#6c757d',
         shape: 'circle',
         paragraphs: [
-          'Der hüpfende Mann mit dem Dreispitz ist der dänische König Friedrich VII. In Dänemark endete die unumschränkte Königsherrschaft 1848 ohne Blutvergießen: Nach Protesten in Kopenhagen ließ sich der König auf eine Verfassung ein.',
-          'Streit gab es um Schleswig und Holstein. Dänemark wollte Schleswig fest an sich binden, die Abgeordneten der Paulskirche wollten das verhindern. Preußen führte zunächst Krieg gegen Dänemark, schloss dann aber im August 1848 in Malmö einen Waffenstillstand, ohne die Nationalversammlung zu fragen. Sie hatte weder eine eigene Armee noch echte Regierungsmacht und musste das hinnehmen.',
-          'Deshalb dreht der König der Paulskirche im Bild eine lange Nase. 1850 bestätigte ein Friedensvertrag die dänische Herrschaft über beide Herzogtümer.'
-        ]
+          "<strong>Im Bild:</strong> Der kleine Mann oben hüpft fröhlich und macht der Paulskirche eine lange Nase. Er steht für den dänischen König Friedrich VII.",
+          "<strong>Hintergrund:</strong> In Dänemark endete die Alleinherrschaft des Königs schon im März 1848, 1849 bekam das Land eine Verfassung. Streit gab es um Schleswig und Holstein: Dänemark wollte Schleswig, die Paulskirche wollte beide Gebiete für Deutschland.",
+          "Preußen schloss im August 1848 aber einfach einen Waffenstillstand mit Dänemark, ohne die Paulskirche zu fragen. Sie konnte nichts dagegen tun, denn sie hatte keine eigene Armee. 1850 bekam Dänemark die Herzogtümer zurück."
+]
       },
       {
         id: 'D6',
-        shortTitle: 'Großbritannien (und Irland)',
-        title: 'D6 Großbritannien (und Irland)',
-        x: 37.5,
-        y: 4.5,
+        nr: 6,
+        shortTitle: "Großbritannien und Irland",
+        title: "6 Großbritannien und Irland",
+        x: 31.8,
+        y: 18.5,
         color: '#e85d75',
         shape: 'circle',
         paragraphs: [
-          'Großbritannien blieb 1848 von einer Revolution verschont. Königin Victoria fährt im Bild in einer Kutsche am Rand vorbei und schaut nur zu. Gezogen wird der Wagen von Löwe und Einhorn, den britischen Wappentieren. Der Löwe streckt dem Festland die Zunge heraus.',
-          'Auf dem Kutschbock sitzt Merkur, der Gott des Handels, mit Flügelhut und Stab. Der Zeichner sagt damit: England denkt an Geschäfte. Das Land war in der Industrialisierung weit voraus und setzte seit 1846 auf freien Handel.',
-          'Links strecken drei magere Iren ihre Hüte aus. Irland litt nach Missernten unter einer schweren Hungersnot und stand unter britischer Herrschaft. Die Königin, ein Kind im Arm, dreht sich weg. Einen Aufstand in Irland ließ London 1848 niederschlagen. Unabhängig wurde Irland erst nach dem Ersten Weltkrieg.'
-        ]
+          "<strong>Im Bild:</strong> Oben links sitzt Königin Victoria mit einem Kind in einer Kutsche und schaut aus sicherer Entfernung zu. Löwe und Einhorn aus dem britischen Wappen ziehen den Wagen. Der Kutscher mit Flügelhelm ist Merkur, der Gott des Handels. Abgewandt von der Königin betteln abgemagerte Iren um Hilfe.",
+          "<strong>Hintergrund:</strong> In Großbritannien gab es keine Revolution. Das Land war durch Industrie und Freihandel reich und mächtig. Ganz anders in Irland, das von Großbritannien beherrscht wurde: Nach mehreren Missernten verhungerten dort ab 1845 rund eine Million Menschen. Einen kleinen Aufstand 1848 schlugen die Briten schnell nieder."
+]
       },
       {
         id: 'D7',
-        shortTitle: 'Schweiz',
-        title: 'D7 Schweizerische Eidgenossenschaft',
-        x: 46.5,
-        y: 83.5,
+        nr: 7,
+        shortTitle: "Schweiz",
+        title: "7 Schweiz",
+        x: 41.0,
+        y: 71.8,
         color: '#ff4da6',
         shape: 'square',
         paragraphs: [
-          'Unten im Bild flüchten Demokraten aus Deutschland in die Schweiz. Sie verschwinden unter einer riesigen Mütze. Diese Jakobinermütze war seit 1789 ein Zeichen der Revolution. Dazu kommen gekreuzte Rutenbündel, ein Zeichen der Republik im alten Rom.',
-          'Warum die Schweiz? Nach einem kurzen Bürgerkrieg hatte sie sich 1848 eine liberale Verfassung gegeben, mit Pressefreiheit, Gewerbefreiheit und dem Recht, Vereine zu gründen. Bei den Wahlen siegten Liberale und Radikale deutlich.',
-          'Den Großmächten ringsum gefiel das nicht. Sie befürchteten, andere Völker könnten dem Schweizer Vorbild folgen.'
-        ]
+          "<strong>Im Bild:</strong> Die große Mütze mit der Aufschrift „Helvetia“ ist eine Jakobinermütze, das Zeichen der Französischen Revolution. Darunter drängen sich deutsche Flüchtlinge. Die gekreuzten Rutenbündel stammen aus dem alten Rom und stehen für die Republik.",
+          "<strong>Hintergrund:</strong> Nach einem kurzen Bürgerkrieg 1847 gab sich die Schweiz 1848 eine liberale Verfassung mit Grundrechten wie Pressefreiheit. Sie war damit das einzige Land, in dem die Revolution gesiegt hatte. Viele Revolutionäre aus Deutschland flohen deshalb dorthin. Die Könige ringsum sahen das mit Sorge."
+]
       }
     ];
 
@@ -1059,7 +1063,7 @@
       lines.push('');
       lines.push('Gesamtaussage: ' + (overallText || '–'));
       lines.push('');
-      lines.push('=== D8 Historikerurteil ===');
+      lines.push('=== Historikerurteil ===');
       lines.push('Aufgabe 1: ' + (d8Answers.task1 || '–'));
       lines.push('');
       lines.push('Aufgabe 2: ' + (d8Answers.task2 || '–'));
@@ -1103,7 +1107,7 @@
         btn.style.top = `${st.y}%`;
         btn.style.backgroundColor = st.color;
         btn.title = st.title;
-        btn.innerText = st.id;
+        btn.innerText = st.nr;
         btn.onclick = () => {
           selectStation(st.id);
           // Auf schmalen Bildschirmen steht der Text unter dem Bild
@@ -1122,7 +1126,7 @@
         const pill = document.createElement('button');
         pill.className = 'station-pill';
         pill.id = `pill-${st.id}`;
-        pill.innerText = `${st.id}: ${st.shortTitle}`;
+        pill.innerText = `${st.nr}: ${st.shortTitle}`;
         pill.onclick = () => selectStation(st.id);
         nav.appendChild(pill);
       });
@@ -1174,7 +1178,7 @@
       const contentDiv = document.getElementById('infoContent');
       contentDiv.innerHTML = `
         <div class="info-header">
-          <span class="info-badge" style="background-color: ${st.color}">${st.id}</span>
+          <span class="info-badge" style="background-color: ${st.color}">${st.nr}</span>
           <h2>${st.title}</h2>
         </div>
         <div class="info-body">
