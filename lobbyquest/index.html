@@ -2575,39 +2575,37 @@ function drawDenkmalBild(fund, saeulen, t) {
 // hit = Klickfläche, stand = Standpunkt, label = Schild, floor = begehbarer Boden, block = gesperrte Rechtecke,
 // scale = Figurgröße je nach Tiefe [y0, Größe bei y0, Zuwachs pro Pixel]
 const RAEUME = {
-  // Haus 1: Verbandsbüro (vorläufig altes Raumbild 1, bis die Gemini-Bilder da sind)
+  // Haus 1: Verbandsbüro (eigene KI-Grafik, Gemini)
   verbaende: {
-    src: "bilder/raum1.webp",
-    platzhalter: "raum1",
+    src: "bilder/verbandsbuero.webp",
     spots: {
-      plakat:   { hit: [875, 30, 1000, 315],  stand: [905, 420], label: [938, 338] },
-      regal:    { hit: [500, 20, 700, 290],   stand: [590, 330], label: [590, 262] },
-      pinnwand: { hit: [244, 210, 390, 575],  stand: [425, 600], label: [316, 190] },
-      buch:     { hit: [620, 430, 800, 545],  stand: [700, 690], label: [710, 412] },
-      uhr:      { hit: [708, 62, 800, 262],   stand: [770, 345], label: [775, 300] },
-      lock:     { hit: [1044, 133, 1188, 525], stand: [1075, 585], label: [1116, 112] }
+      pinnwand: { hit: [110, 90, 515, 495],   stand: [300, 560], label: [310, 110] },
+      regal:    { hit: [625, 80, 830, 440],   stand: [820, 660], label: [727, 92] },
+      banner:   { hit: [860, 295, 1000, 555], stand: [905, 585], label: [930, 282] },
+      buch:     { hit: [630, 445, 745, 500],  stand: [460, 620], label: [665, 408] },
+      uhr:      { hit: [858, 150, 955, 262],  stand: [1012, 565], label: [905, 135] },
+      lock:     { hit: [1010, 225, 1215, 590], stand: [1110, 650], label: [1112, 205] }
     },
-    spawn: [700, 700],
-    floor: [[25, 598], [525, 286], [700, 266], [1250, 585], [1280, 611], [1280, 760], [0, 760]],
-    block: [[481, 399, 888, 624], [662, 518, 938, 651], [481, 585, 556, 678], [31, 385, 125, 558], [118, 438, 213, 545], [244, 300, 388, 571]],
-    scale: [500, 2.6, 0.006]
+    spawn: [640, 720],
+    floor: [[60, 610], [620, 395], [660, 395], [1225, 600], [1000, 750], [330, 750]],
+    block: [[490, 415, 810, 640], [740, 380, 850, 570], [860, 300, 1000, 560], [105, 460, 255, 615], [540, 145, 630, 410]],
+    scale: [500, 2.3, 0.006]
   },
-  // Haus 2: Lobby (vorläufig altes Raumbild 2)
+  // Haus 2: Lobby vor dem Plenarsaal (eigene KI-Grafik, Gemini)
   lobby: {
-    src: "bilder/raum2.webp",
-    platzhalter: "raum2",
+    src: "bilder/lobbyhalle.webp",
     spots: {
-      tafel:    { hit: [810, 115, 1000, 355], stand: [925, 440], label: [915, 92] },
-      koffer:   { hit: [250, 213, 388, 538],  stand: [430, 585], label: [319, 196] },
-      kalender: { hit: [515, 25, 585, 135],   stand: [600, 365], label: [455, 150] },
-      waage:    { hit: [480, 400, 890, 560],  stand: [985, 700], label: [685, 380] },
-      register: { hit: [620, 0, 805, 360],    stand: [725, 372], label: [700, 110] },
-      lock:     { hit: [1050, 140, 1194, 551], stand: [1085, 610], label: [1122, 120] }
+      koffer:   { hit: [60, 290, 245, 590],   stand: [280, 600], label: [150, 275] },
+      kalender: { hit: [315, 140, 430, 330],  stand: [380, 540], label: [372, 125] },
+      tafel:    { hit: [450, 40, 648, 275],   stand: [480, 520], label: [548, 100] },
+      waage:    { hit: [565, 360, 785, 530],  stand: [680, 580], label: [675, 345] },
+      register: { hit: [655, 170, 785, 355],  stand: [820, 420], label: [790, 165] },
+      lock:     { hit: [1005, 125, 1245, 520], stand: [1080, 600], label: [1110, 108] }
     },
-    spawn: [640, 725],
-    floor: [[0, 558], [612, 319], [812, 319], [1250, 558], [1280, 624], [1280, 760], [0, 760]],
-    block: [[25, 399, 256, 624], [250, 330, 388, 538], [481, 399, 888, 624], [662, 518, 938, 704], [481, 624, 556, 744], [1194, 385, 1280, 598]],
-    scale: [500, 2.6, 0.006]
+    spawn: [640, 700],
+    floor: [[0, 600], [300, 475], [700, 325], [790, 330], [1280, 570], [1280, 600], [940, 760], [0, 760]],
+    block: [[60, 290, 190, 590], [165, 500, 245, 575], [210, 150, 310, 520], [405, 285, 665, 470], [565, 395, 785, 530], [880, 150, 970, 430], [655, 170, 785, 355]],
+    scale: [500, 2.4, 0.006]
   }
 };
 Object.values(RAEUME).forEach(r => { r.img = new Image(); r.img.onload = () => { r.ready = true; }; r.img.src = r.src; });

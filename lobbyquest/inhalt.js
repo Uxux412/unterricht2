@@ -25,7 +25,7 @@ const ESCAPE = {
     merksatz: "Verbände sind Zusammenschlüsse von Menschen oder Firmen mit gleichen Interessen. Sie vertreten diese Interessen gemeinsam gegenüber der Politik. Gemeinsam sind sie STARK.",
     objects: [
       {
-        id: "plakat", icon: "📌", name: "Das Plakat", nr: 1,
+        id: "pinnwand", icon: "📋", name: "Die Pinnwand", nr: 1,
         heading: "Was ist ein Verband?",
         text: "Ein <strong>Verband</strong> ist ein <strong>Zusammenschluss</strong> von vielen Menschen oder Firmen. Sie haben <strong>gleiche Interessen</strong>. Interesse heißt: Das ist mir wichtig. Der Verband vertritt diese Interessen <strong>gemeinsam</strong>, vor allem gegenüber der <strong>Politik</strong>. Das nennt man <strong>Interessenvertretung</strong>. Ein Verband ist <strong>keine Partei</strong>: Er tritt nicht bei Wahlen an.",
         task: { type: "mc", q: "Was ist ein Verband?", a: "Ein Zusammenschluss von Menschen oder Firmen mit gleichen Interessen",
@@ -39,7 +39,7 @@ const ESCAPE = {
           items: [["IG Metall", "Arbeit"], ["NABU", "Umwelt"], ["Sozialverband VdK", "Soziales"], ["ADAC", "Freizeit und Verkehr"]] }
       },
       {
-        id: "pinnwand", icon: "📋", name: "Die Pinnwand", nr: 3,
+        id: "banner", icon: "📣", name: "Banner und Megafon", nr: 3,
         heading: "Was machen Verbände?",
         text: "Verbände <strong>informieren und beraten</strong> ihre Mitglieder. Sie <strong>sprechen mit Politikern</strong>. Sie machen <strong>Öffentlichkeitsarbeit</strong>: Plakate, Interviews, Demos. Gewerkschaften und Arbeitgeberverbände verhandeln über <strong>Löhne</strong> (Tarifverhandlung). <strong>Aber:</strong> Gesetze beschließen dürfen Verbände <strong>nicht</strong>. Das macht der <strong>Bundestag</strong>.",
         task: { type: "mc", q: "Was darf ein Verband NICHT?", a: "Gesetze beschließen",
