@@ -358,23 +358,23 @@
 const T = 20, COLS = 32, ROWS = 19;
 const MAP = [
   "################################",
-  "###################.....########",
-  "######.HHHHH#######......HHHHH.#",
-  "#####..HHHHH#######..#...HHHHH.#",
-  "####...HHHHH#..#..#..#...HHHHH##",
-  "##.......D.....####..####..D...#",
-  "#..............................#",
-  "....#########.#.........########",
-  "#...#########....FFFFF....######",
-  "#...##########...FFFFF...#######",
-  "#...##########...FFFFF...#######",
-  "#...##########...FFFFF....######",
-  "#...##########...........#######",
-  "#...#########....#####.##.######",
-  "#................###############",
-  ".....#########...###############",
-  "...###########...###############",
-  "...###########...###############",
+  "################################",
+  "################################",
+  "################################",
+  "################################",
+  "#########.....##########.#..####",
+  "#########.....############..####",
+  "...D...............D......###.##",
+  "T..........T.FFFFF...T.........T",
+  "..............FFFFF.............",
+  "..............FFFFF.............",
+  "..............FFFFF.............",
+  "...........T.........T..........",
+  "#######....T.........T...#######",
+  "######...................#######",
+  "######..######....#.....########",
+  "##############....##############",
+  "##############....##############",
   "################################"
 ];
 const SOLID = "T#HF";
@@ -384,11 +384,11 @@ DORF_BG.onload = () => { try { buildVillageCache(); } catch (e) {} };
 DORF_BG.src = "bilder/dorf.webp";
 
 const HOUSES = [
-  { id: "verbaende", name: "Haus 1: Die Verbände", c: 7,  r: 2, door: { c: 9,  r: 5 } },
-  { id: "lobby",     name: "Haus 2: Die Lobby",    c: 25, r: 2, door: { c: 27, r: 5 } }
+  { id: "verbaende", name: "Haus 1: Die Verbände", c: 1,  r: 2, w: 7, door: { c: 3,  r: 7 } },
+  { id: "lobby",     name: "Haus 2: Die Lobby",    c: 15, r: 2, w: 9, door: { c: 19, r: 7 } }
 ];
 // Tafel mit Artikel 9 auf dem Platz (Felder F = Spalten 17–21, Zeilen 8–11), Standplatz unten davor
-const TAFEL = { id: "tafel", name: "Tafel: Artikel 9", door: { c: 19, r: 12 } };
+const TAFEL = { id: "tafel", name: "Tafel: Artikel 9", door: { c: 16, r: 12 } };
 
 const RANKS = [
   "Bürger/in",
@@ -505,14 +505,14 @@ function updateStarsHud() {
     const ziel = HOUSES.find(x => !solved[x.id]);
     helpEl.textContent = !tafelGelesen ? "Start: Tippe auf die Tafel in der Mitte (Artikel 9)."
       : !ziel ? "🎉 Beide Räume geknackt! Füll jetzt dein Arbeitsblatt aus (📒 Notizen)."
-      : "➜ Nächstes Ziel: " + ziel.name + (ziel.id === "lobby" ? " (oben rechts)" : " (oben links)") + ". Tippe auf das Haus.";
+      : "➜ Nächstes Ziel: " + ziel.name + (ziel.id === "lobby" ? " (oben, mit Kuppel)" : " (oben links)") + ". Tippe auf das Haus.";
   }
 }
 function tafelHere() {
-  return (player.r === 12 || player.r === 7) && player.c >= 17 && player.c <= 21 ||
-         (player.c === 16 || player.c === 22) && player.r >= 8 && player.r <= 11;
+  return (player.r === 12 || player.r === 7) && player.c >= 14 && player.c <= 18 ||
+         (player.c === 13 || player.c === 19) && player.r >= 8 && player.r <= 11;
 }
-function tafelAtTile(tc, tr) { return tc >= 17 && tc <= 21 && tr >= 7 && tr <= 11; }
+function tafelAtTile(tc, tr) { return tc >= 14 && tc <= 18 && tr >= 7 && tr <= 11; }
 function ankommen(ziel) { if (ziel === TAFEL) openTafel(); else enterHouse(ziel); }
 
 function tile(c, r) { return (c < 0 || r < 0 || c >= COLS || r >= ROWS) ? "#" : MAP[r][c]; }
@@ -558,7 +558,7 @@ function findVillagePath(startC, startR, goalC, goalR) {
 
 function houseAtTile(tc, tr) {
   for (const h of HOUSES) {
-    const w = h.id === "wahlrecht" ? 4 : 5;
+    const w = h.w || 5;
     if (
       (tc === h.door.c && tr === h.door.r) ||
       (tc >= h.c - 1 && tc <= h.c + w && tr >= h.r - 2 && tr <= h.door.r)
@@ -1279,7 +1279,7 @@ function cobbleStone(x, y, w, h, baseCol, lightCol, darkCol, outlineCol) {
 
 const TW = 40;
 function isWater(c, r) {
-  return (c + r < 4) || (c === 0 && r <= 5) || (c === 31 && r === 0);
+  return false && (c + r < 4) || (c === 0 && r <= 5) || (c === 31 && r === 0);
 }
 
 function drawWater1280(X, Y, c, r, t) {
@@ -1894,13 +1894,13 @@ function buildVillageCache() {
   }
 
   }
-  if (bildOk(BILD.haus1)) zeichneBild(activeCtx, BILD.haus1, 282, 17, 230, 190); else drawMerchantStatic1280(7 * TW, 2 * TW);
-  if (bildOk(BILD.haus2)) zeichneBild(activeCtx, BILD.haus2, 992, 2, 210, 213); else drawParliamentStatic1280(25 * TW, 2 * TW, "red");
+  if (bildOk(BILD.haus1)) zeichneBild(activeCtx, BILD.haus1, 20, 0, 330, 286); else drawMerchantStatic1280(7 * TW, 2 * TW);
+  if (bildOk(BILD.haus2)) zeichneBild(activeCtx, BILD.haus2, 580, 0, 420, 283); else drawParliamentStatic1280(25 * TW, 2 * TW, "red");
 
-  label1280(["HAUS 1:", "DIE VERBÄNDE"], 7 * TW + 100, 2 * TW + 152);
-  label1280(["HAUS 2:", "DIE LOBBY"], 25 * TW + 100, 2 * TW + 152);
+  label1280(["HAUS 1:", "DIE VERBÄNDE"], 190, 78);
+  label1280(["HAUS 2:", "DIE LOBBY"], 790, 150);
 
-  label1280(["START: ARTIKEL 9"], 790, 268);
+  label1280(["START: ARTIKEL 9"], 660, 276);
 
   activeCtx = prev;
 }
@@ -2540,7 +2540,7 @@ const BILD = {};
 ["haus1", "haus2"].forEach(n => {
   const i = new Image();
   i.onload = () => { try { buildVillageCache(); } catch (e) {} };
-  i.src = "bilder/" + n + ".webp";
+  i.src = "bilder/" + { haus1: "haus_verbaende", haus2: "haus_parlament" }[n] + ".webp";
   BILD[n] = i;
 });
 function bildOk(i) { return !!(i && i.complete && i.naturalWidth); }
@@ -2647,6 +2647,7 @@ function drawRaumBildDeko(t) {
 
 // Tafel mit Artikel 9 auf dem Platz (Start-Station)
 function drawTafelArt9(t) {
+  ctx.save(); ctx.translate(-130, 8);
   const puls = !tafelGelesen && Math.floor(t / 400) % 2 === 0;
   discP(790, 462, 104, 12, "rgba(0,0,0,.28)");
   if (puls) { ctx.save(); ctx.globalCompositeOperation = "lighter"; discP(790, 352, 120, 80, "rgba(255,220,120,.16)"); ctx.restore(); }
@@ -2661,7 +2662,9 @@ function drawTafelArt9(t) {
   sozialText("ARTIKEL 9", 790, 354, 24, "#ffe066", "#1d3a28");
   sozialText("Vereine und Verbände", 790, 381, 13, "#cfe8d6");
   if (tafelGelesen) { P(866, 296, 22, 22, "#14532d"); P(869, 299, 16, 16, "#22c55e"); sozialText("✓", 877, 308, 14, "#fff"); }
+  ctx.restore();
 }
+
 
 function renderVillage(t) {
   ensureCaches();
@@ -2673,7 +2676,6 @@ function renderVillage(t) {
     }
   }
   if (!bildOk(BILD.haus2)) drawParliamentAnim1280(25 * TW, 2 * TW, t, "red");
-  drawFabrikRauch(t);
   drawTafelArt9(t);
 
 
@@ -2687,8 +2689,8 @@ function renderVillage(t) {
 
   const zielHaus = !tafelGelesen ? null : HOUSES.find(x => !solved[x.id]);
   if (zielHaus || !tafelGelesen) {
-    const ax = zielHaus ? zielHaus.door.c * TW + 20 : 790;
-    const ay = (zielHaus ? zielHaus.door.r * TW - 58 : 226) + Math.round(Math.sin(t / 220) * 6);
+    const ax = zielHaus ? zielHaus.door.c * TW + 20 : 660;
+    const ay = (zielHaus ? zielHaus.door.r * TW - 58 : 234) + Math.round(Math.sin(t / 220) * 6);
     ctx.save();
     ctx.beginPath(); ctx.moveTo(ax - 17, ay); ctx.lineTo(ax + 17, ay); ctx.lineTo(ax, ay + 22); ctx.closePath();
     ctx.lineWidth = 4; ctx.strokeStyle = "#3a2312"; ctx.stroke();
