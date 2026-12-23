@@ -1,153 +1,222 @@
 /* =====================================================================
    Inhaltsverzeichnis von „Mein Unterricht“
    ---------------------------------------------------------------------
-   Nur hier werden Fächer, Themenbereiche und Materialien eingetragen.
-   Startseite, Fachseiten, Navigation und Brotkrumen entstehen daraus.
+   Nur hier werden Fächer, Themen und Materialien eingetragen.
+   Startseite, Fachseiten, Suche und Sammelseiten entstehen daraus.
 
-   Neues Material:
-   1. Ordner anlegen, z. B. geschichte/... oder direkt im Hauptordner
-   2. Eintrag unten bei "materialien" ergänzen
-      (pfad relativ zum Hauptordner, datum im Format JJJJ-MM-TT)
+   Ordnung:  Fach (Tür auf der Startseite)  >  Thema  >  Material
+   Jedes Material steht genau einmal: bei seinem Fach und Thema, egal ob
+   Spiel, Quiz, Karte oder Übung. Was zu keinem Fach gehört, kommt unter
+   „sonstiges“. Reihenfolge hier = Reihenfolge auf der Seite.
 
-   status: "aktiv"   -> Kachel ist verlinkt
-           "geplant" -> Kachel erscheint grau, ohne Link
+   NEUES MATERIAL
+   1. Ordner mit index.html anlegen.
+   2. Unten bei "materialien" einen Eintrag ergänzen:
+      id       eindeutiger Kurzname
+      name     Titel ohne Klasse (dafür gibt es ein eigenes Feld)
+      bereich  id des Themas aus der Liste "bereiche"
+      art      was es ist, wird angezeigt: 'Lernspiel', 'Escape Room', 'Quiz',
+               'Karte', 'Übung', 'Lösung', 'Werkzeug' ... (freier Text)
+      klasse   für wen, wird angezeigt: 'WGE', 'J1', 'J2', 'zweijährig' ...
+               (weglassen, wenn nicht festgelegt)
+      pfad     Weg vom Hauptordner, immer mit Dateiname am Ende (…/index.html)
+               oder ganze Adresse mit https://, wenn es in einem anderen Repo liegt
+      status   'aktiv' = verlinkt, 'geplant' = grau und ohne Link
+      datum    veröffentlicht am, JJJJ-MM-TT (wird nicht angezeigt)
+      kurz     ein bis zwei kurze Sätze, zusammen höchstens etwa 80 Zeichen
+               (dann bleibt es auf dem Laptop eine Zeile)
+      suche    weitere Wörter, unter denen die Suche es findet
+               (wird nicht angezeigt)
+
+   NEUES THEMA
+   Eine Zeile bei "bereiche" ergänzen. Es erscheint, sobald ein Material
+   darin liegt. Die id ist auch der Sprunglink auf der Fachseite
+   (geschichte/index.html#kalter-krieg), deshalb später nicht mehr ändern.
+
+   SAMMELSEITEN (entstehen von selbst)
+   spiele/index.html           alles mit art 'Lernspiel', 'Escape Room' oder
+                               'Quiz' (genau so geschrieben). Diese Liste nutzt
+                               auch https://uxux412.github.io/spiele/
+   klassenarbeiten/index.html  alle Themen mit klassenarbeit: true
    ===================================================================== */
 
 window.INHALTE = {
 
   titel: 'Mein Unterricht',
-  untertitel: 'Geschichte · Religion · Gemeinschaftskunde · Klassenarbeitsübungen · Spiele',
+
+  // Öffentliche Adresse. Nur für QR-Codes, wenn die Seite per Doppelklick vom Rechner geöffnet ist.
+  adresse: 'https://uxux412.github.io/unterricht2/',
 
   faecher: [
-    { id: 'geschichte', name: 'Geschichte', ordner: 'geschichte', icon: 'saeule',
-      kurz: 'Quellen, Karikaturen und Strukturlegen von der Frühen Neuzeit bis zur Gegenwart.' },
-    { id: 'religion', name: 'Religion', ordner: 'religion', icon: 'kerze',
-      kurz: 'Bibel, Ethik, Weltreligionen und Fragen nach Sinn und Verantwortung.' },
-    { id: 'gemeinschaftskunde', name: 'Gemeinschaftskunde', ordner: 'gemeinschaftskunde', icon: 'waage',
-      kurz: 'Politisches System, Gesellschaft, Recht und internationale Politik.' },
-    { id: 'klassenarbeiten', name: 'Klassenarbeitsübungen', ordner: 'klassenarbeiten', icon: 'stift',
-      kurz: 'Nach der Klassenarbeit: So löst man die Aufgaben gut – mit Übungen und Musterlösungen.' },
-    { id: 'spiele', name: 'Spiele', ordner: 'spiele', icon: 'wuerfel',
-      kurz: 'Lernspiele, Escape Rooms und Quizze.' }
+    { id: 'geschichte', name: 'Geschichte', ordner: 'geschichte', icon: 'saeule' },
+    { id: 'religion', name: 'Religion', ordner: 'religion', icon: 'kerze' },
+    { id: 'gemeinschaftskunde', name: 'Gemeinschaftskunde', ordner: 'gemeinschaftskunde', icon: 'waage' },
+    { id: 'sonstiges', name: 'Sonstiges', ordner: 'sonstiges', icon: 'ordner' }
   ],
 
+  // Themen
   bereiche: [
-    { id: 'revolution-1848', fach: 'geschichte', name: 'Revolution 1848/49',
-      kurz: 'Vormärz, Paulskirche und die europäische Dimension der Revolution.' },
-    { id: 'nachkriegszeit', fach: 'geschichte', name: 'Deutschland 1945–1949',
-      kurz: 'Besatzungszeit, Potsdamer Konferenz und doppelte Staatsgründung.' },
-    { id: 'revolution-1789', fach: 'geschichte', name: 'Französische Revolution',
-      kurz: 'Ancien Régime, Sturm auf die Bastille und die Proteste von heute.' },
-    { id: 'bundesstaat', fach: 'gemeinschaftskunde', name: 'Föderalismus',
-      kurz: 'Bund, Länder und Hauptstädte: Karten zum Anklicken und Einordnen.' },
-    { id: 'quizze', fach: 'spiele', name: 'Quizze „1, 2, 3 oder 4“',
-      kurz: 'Fragen für die Ecken rot, grün, blau – auflösen per Knopfdruck.' },
-    { id: 'lernspiele', fach: 'spiele', name: 'Lernspiele',
-      kurz: 'Pixel-Abenteuer: durchs Dorf laufen und in den Hütten Aufgaben lösen.' },
-    { id: 'ka-religion', fach: 'klassenarbeiten', name: 'Religion',
-      kurz: 'Übungen zu Aufgaben aus den Religion-Klassenarbeiten.' },
-    { id: 'ka-ggk', fach: 'klassenarbeiten', name: 'Gemeinschaftskunde',
-      kurz: 'Übungen zu Aufgaben aus den GGK-Klassenarbeiten.' },
-    { id: 'escape-rooms', fach: 'spiele', name: 'Escape Rooms',
-      kurz: 'Gegen die Uhr: Gegenstände untersuchen, Fallen entlarven, den Türcode knacken.' }
+    { id: 'franzoesische-revolution', fach: 'geschichte', name: 'Französische Revolution und Napoleon' },
+    { id: 'deutscher-bund', fach: 'geschichte', name: 'Deutscher Bund und Revolution 1848/49' },
+    { id: 'deutschland-1945', fach: 'geschichte', name: 'Deutschland 1945–1949' },
+    { id: 'kalter-krieg', fach: 'geschichte', name: 'Kalter Krieg' },
+
+    { id: 'weihnachten', fach: 'religion', name: 'Weihnachten' },
+    { id: 'ka-religion', fach: 'religion', name: 'Klassenarbeitsübungen', klassenarbeit: true },
+
+    { id: 'politisches-system', fach: 'gemeinschaftskunde', name: 'Politisches System' },
+    { id: 'europaeische-union', fach: 'gemeinschaftskunde', name: 'Europäische Union' },
+    { id: 'verbaende-lobbyismus', fach: 'gemeinschaftskunde', name: 'Verbände und Lobbyismus' },
+    { id: 'sozialstaat', fach: 'gemeinschaftskunde', name: 'Sozialstaat' },
+    { id: 'ka-gemeinschaftskunde', fach: 'gemeinschaftskunde', name: 'Klassenarbeitsübungen', klassenarbeit: true },
+
+    { id: 'spiele-ohne-fach', fach: 'sonstiges', name: 'Spiele und Quizze ohne Fach' }
   ],
 
   materialien: [
-    { id: 'argumente-mehrheitswahlrecht', name: 'Argumente herausarbeiten: Absolute Mehrheit? Ja bitte!',
-      bereich: 'ka-ggk', pfad: 'gemeinschaftskunde/argumente-mehrheitswahlrecht/index.html', status: 'aktiv', datum: '2026-12-17',
-      kurz: 'Übung zur Klassenarbeit: Einleitungssatz bauen, Argumentlandkarte mit Gegenseite, „Steht das im Text?“, gute Formulierungen und Musterlösung.',
-      merkmale: ['Übung', 'Interaktiv', 'Musterlösung', 'Herausarbeiten'] },
-    { id: 'kernaussagen-identitaet', name: 'Kernaussagen zusammenfassen: Wer entscheidet, wer ich bin?',
-      bereich: 'ka-religion', pfad: 'religion/kernaussagen-identitaet/index.html', status: 'aktiv', datum: '2026-12-14',
-      kurz: 'Übung zur Klassenarbeit: Einleitungssatz bauen, Textlandkarte mit 7 Kernaussagen, „Steht das im Text?“, gute Formulierungen und Musterlösung.',
-      merkmale: ['Übung', 'Interaktiv', 'Musterlösung', 'Zusammenfassen'] },
-    { id: 'foederalismus-karte', name: 'Föderalismus: Bundesländer und Hauptstädte (Karte)',
-      bereich: 'bundesstaat', pfad: 'gemeinschaftskunde/foederalismus-karte/index.html', status: 'aktiv', datum: '2026-12-08',
-      kurz: 'Zwei Karten: 16 Bundesländer und Hauptstädte zum Anklicken. Ein Klick zeigt den Namen, ein zweiter Klick blendet ihn wieder aus.',
-      merkmale: ['Karte', 'Interaktiv', 'Bundesländer', 'Hauptstädte'] },
-    { id: 'rundgemaelde', name: 'Rundgemälde von Europa im August 1849',
-      bereich: 'revolution-1848', pfad: 'rundgemaelde/index.html', status: 'aktiv', datum: '2026-10-26',
-      kurz: 'Interaktive Bildanalyse der Karikatur von Ferdinand Schröder: 7 Stationen zum Anklicken, Tabelle zum Ausfüllen und Historikerurteil.',
-      merkmale: ['Interaktives Bild', 'Arbeitsblatt', 'Historikerurteil'] },
-    { id: 'besatzung', name: 'Strukturlegen: Deutschland 1945–1949',
-      bereich: 'nachkriegszeit', pfad: 'besatzung.html', status: 'aktiv', datum: '2026-10-16',
-      kurz: 'Karten zur Besatzungspolitik ordnen und Zusammenhänge legen, mit Tipps, Notizkarten und Notfall-Kartensatz.',
-      merkmale: ['Strukturlegen', 'Karten', 'Tipps'] },
-    { id: 'loesungen-arbeitsauftrag', name: 'Lösungen Arbeitsauftrag: Wiederholung Teilung',
-      bereich: 'nachkriegszeit', pfad: 'geschichte/loesungen-arbeitsauftrag/index.html', status: 'aktiv', datum: '2026-11-13',
-      kurz: 'Lösung zum Tafelbild „Der Weg zur Teilung“ und Erwartungshorizont zur Karikatur „Die deutschen siamesischen Zwillinge“.',
-      merkmale: ['Lösung', 'Tafelbild', 'Karikatur'] },
-    { id: 'quiz-nachkriegszeit', name: '1, 2, 3 oder 4: Deutschland nach 1945',
-      bereich: 'nachkriegszeit', pfad: 'geschichte/quiz-nachkriegszeit/index.html', status: 'aktiv', datum: '2026-10-31',
-      kurz: 'Zehn Quizfragen von der Kapitulation über Potsdam bis zur doppelten Staatsgründung – Ecken rot, grün, blau.',
-      merkmale: ['Quiz', '1, 2, 3 oder 4', 'Auflösung'] },
+
+    // ---------- Geschichte: Französische Revolution und Napoleon ----------
+    { id: 'learning-snack', name: 'Vom Absolutismus zur Revolution',
+      bereich: 'franzoesische-revolution', art: 'Learning Snack', klasse: 'WGE',
+      pfad: 'https://uxux412.github.io/index.html', status: 'aktiv', datum: '2026-10-31',
+      kurz: 'Sechs Begriffe im Chat, von der Ständegesellschaft bis zur Gewaltenteilung.',
+      suche: 'Sechs Begriffe für die Fallakte, Privilegien, Gottesgnadentum, Aufklärung, Bastille, Quiz, Eingangsklasse, BPE 1.1' },
     { id: 'revolution-quiz', name: '1, 2, 3 oder 4: Französische Revolution',
-      bereich: 'revolution-1789', pfad: 'geschichte/revolution-quiz.html', status: 'aktiv', datum: '2026-10-25',
-      kurz: 'Zehn Quizfragen von der Bastille bis zu den Protesten 2026.',
-      merkmale: ['Quiz', '1, 2, 3 oder 4', 'Auflösung'] },
-    { id: 'learning-snack', name: 'Learning Snack: Vom Absolutismus zur Revolution',
-      bereich: 'revolution-1789', pfad: 'https://uxux412.github.io/index.html', status: 'aktiv', datum: '2026-10-31',
-      kurz: 'Lernhäppchen im Chat-Stil für die Eingangsklasse, BPE 1.1.',
-      merkmale: ['Chat', 'Selbstlernen', 'QR-Code'] },
-    { id: 'bach-quiz', name: '1, 2, 3 oder 4: Johann Sebastian Bach',
-      bereich: 'quizze', pfad: 'spiele/bach-quiz.html', status: 'aktiv', datum: '2026-10-31',
-      kurz: 'Zehn Quizfragen zu Johann Sebastian Bach.',
-      merkmale: ['Quiz', '1, 2, 3 oder 4', 'Auflösung'] },
-    { id: 'euroquest', name: 'Euro Quest',
-      bereich: 'lernspiele', pfad: 'euroquest/index.html', status: 'aktiv', datum: '2026-11-20',
-      kurz: 'Vier Hütten, zwölf Sterne: Montanunion, EU-Organe, Gesetzgebung und Binnenmarkt.',
-      merkmale: ['Pixel-Spiel', 'Handy', 'EU'] },
-    { id: 'brdquest', name: 'BRD Quest',
-      bereich: 'lernspiele', pfad: 'brdquest/index.html', status: 'aktiv', datum: '2026-11-20',
-      kurz: 'Fünf Häuser, zwölf Sterne: Bundestag, Bundesrat, Gewaltenteilung und -verschränkung, Gesetzgebung, Wahlrecht.',
-      merkmale: ['Pixel-Spiel', 'Handy', 'Politisches System'] },
-    { id: 'lobbyquest', name: 'Lobby-Quest: Verbände und Lobbyismus',
-      bereich: 'lernspiele', pfad: 'lobbyquest/index.html', status: 'aktiv', datum: '2026-12-20',
-      kurz: 'Tafel mit Artikel 9 GG, dann zwei Escape-Rooms: Was sind Verbände? Was ist Lobbyismus? Hinweise finden, Schloss knacken.',
-      merkmale: ['Pixel-Spiel', 'Handy', 'Escape-Room', 'Grundstufe'] },
-    { id: 'sozialquest', name: 'Sozialversicherungs-Quest (zweijährige Ausbildung)',
-      bereich: 'lernspiele', pfad: 'sozialquest/index.html', status: 'aktiv', datum: '2026-11-28',
-      kurz: 'Zwei Häuser, sechs Sterne: die soziale Frage und Bismarck, dann der Zeitstrahl der Sozialversicherung (1883, 1889, 1927, 1995).',
-      merkmale: ['Pixel-Spiel', 'Handy', 'Zweijährig', 'Sozialstaat'] },
+      bereich: 'franzoesische-revolution', art: 'Quiz',
+      pfad: 'geschichte/revolution-quiz.html', status: 'aktiv', datum: '2026-10-25',
+      kurz: 'Zehn Fragen vom Sturm auf die Bastille bis zu den Protesten 2026.',
+      suche: '1789, Ludwig XVI., Generalstände, Beschwerdehefte' },
+    { id: 'revolutionquest', name: 'Revolution Quest',
+      bereich: 'franzoesische-revolution', art: 'Lernspiel', klasse: 'WGE',
+      pfad: 'revolutionquest/index.html', status: 'aktiv', datum: '2026-11-27',
+      kurz: 'Wie kam Napoleon an die Macht? Sammle in vier Häusern vier Beweise.',
+      suche: 'Französische Revolution, Generalstände, Ballhausschwur, Radikalisierung, Terror, Robespierre, Staatsstreich, Code civil, Escape Room, Pixel-Spiel, Eingangsklasse' },
+
+    // ---------- Geschichte: Deutscher Bund und Revolution 1848/49 ----------
+    { id: 'napoleon-bund-quiz', name: '1, 2 oder 3: Napoleon und der Deutsche Bund',
+      bereich: 'deutscher-bund', art: 'Quiz', klasse: 'WGE',
+      pfad: 'geschichte/napoleon-bund-quiz.html', status: 'aktiv', datum: '2026-12-13',
+      kurz: 'Zehn Fragen von Napoleons Kaiserkrönung bis zum Hambacher Fest.',
+      suche: 'Villingen, Heiliges Römisches Reich, Code civil, Arndt, Eingangsklasse' },
+    { id: 'vaterland-escape', name: 'Was ist des Deutschen Vaterland?',
+      bereich: 'deutscher-bund', art: 'Escape Room', klasse: 'WGE',
+      pfad: 'vaterland-escape/index.html', status: 'aktiv', datum: '2026-12-13',
+      kurz: 'Arndts Lied von 1813 trifft die Karte von 1815. Knack den Code am Tresor.',
+      suche: 'Wiener Kongress, Restauration, interaktive Karte, Ernst Moritz Arndt, Eingangsklasse' },
+    { id: 'rundgemaelde', name: 'Rundgemälde von Europa im August 1849',
+      bereich: 'deutscher-bund', art: 'Bildanalyse',
+      pfad: 'rundgemaelde/index.html', status: 'aktiv', datum: '2026-10-26',
+      kurz: 'Karikatur mit sieben Stationen zum Anklicken, dazu Tabelle und Historikerurteil.',
+      suche: 'Ferdinand Schröder, interaktives Bild, Arbeitsblatt, Paulskirche, Reaktion' },
+
+    // ---------- Geschichte: Deutschland 1945–1949 ----------
+    { id: 'besatzung', name: 'Deutschland unter den Alliierten',
+      bereich: 'deutschland-1945', art: 'Strukturlegen', klasse: 'J2',
+      pfad: 'besatzung.html', status: 'aktiv', datum: '2026-10-16',
+      kurz: 'Ordne die Karten zur Besatzungspolitik und zeige, wie alles zusammenhängt.',
+      suche: 'Nachkriegszeit, Potsdamer Konferenz, Besatzungszonen, Karten legen, Notfall-Kartensatz' },
+    { id: 'quiz-nachkriegszeit', name: '1, 2, 3 oder 4: Deutschland nach 1945',
+      bereich: 'deutschland-1945', art: 'Quiz',
+      pfad: 'geschichte/quiz-nachkriegszeit/index.html', status: 'aktiv', datum: '2026-10-31',
+      kurz: 'Zehn Fragen von der Kapitulation bis zur doppelten Staatsgründung.',
+      suche: 'Nachkriegszeit, Potsdamer Konferenz, Bizone, Berlin-Blockade, Villingen' },
     { id: 'geschichtswaechter', name: 'Geschichtswächter: Die Quellen-Chronik',
-      bereich: 'lernspiele', pfad: 'https://uxux412.github.io/geschichtswaechter/index.html', status: 'aktiv', datum: '2026-11-15',
-      kurz: '8-Bit-Runner zur deutschen Geschichte 1945–1949: Spur = Antwort, dazu Quellen- und Urteilsfragen und Tafelbild-Schlösser.',
-      merkmale: ['Pixel-Spiel', 'Handy', '1945–1949'] },
-    { id: 'brdquest-2j', name: 'BRD Quest 2J (zweijährige Ausbildung)',
-      bereich: 'lernspiele', pfad: 'brdquest-2j/index.html', status: 'aktiv', datum: '2026-11-24',
-      kurz: 'BRD Quest für zweijährige Ausbildungsberufe: kurze Texte und ein Wortspeicher in jedem Haus.',
-      merkmale: ['Pixel-Spiel', 'Handy', 'Zweijährig'] },
-    { id: 'euroquest-j2', name: 'Euro Quest J2 (Oberstufe)',
-      bereich: 'lernspiele', pfad: 'euroquest-j2/index.html', status: 'aktiv', datum: '2026-11-24',
-      kurz: 'Oberstufen-Fassung: Wer-bin-ich-Rätsel der EU-Organe, Zollschalter auf Zeit, Flipper-Vorhersage, am Ende weht die Europafahne.',
-      merkmale: ['Pixel-Spiel', 'Handy', 'EU', 'J2'] },
-    { id: 'brdquest-j2', name: 'BRD Quest J2 (Oberstufe)',
-      bereich: 'lernspiele', pfad: 'brdquest-j2/index.html', status: 'aktiv', datum: '2026-11-24',
-      kurz: 'Oberstufen-Fassung: Rollenspiel Opposition, Bundesrats-Abstimmung, Gesetzesweg, Wahlrechts-Fälle, 16 Länderwappen sammeln.',
-      merkmale: ['Pixel-Spiel', 'Handy', 'Politisches System', 'J2'] },
-    { id: 'coldwarquest', name: 'Cold War Quest (J2)',
-      bereich: 'lernspiele', pfad: 'coldwarquest/index.html', status: 'aktiv', datum: '2026-11-25',
-      kurz: 'Agent KS001 klärt die Leitfrage „Warum wurde der Kalte Krieg nie heiß?“: Truman-Doktrin und Zwei-Lager-Theorie, Stellvertreterkriege, Kubakrise aus Sicht von Washington und Moskau. Mit UV-Lampe, Tresoren und Aktenkoffer.',
-      merkmale: ['Pixel-Spiel', 'Escape Room', 'Handy', 'Kalter Krieg', 'J2'] },
-    { id: 'revolutionquest', name: 'Revolution Quest (WGE)',
-      bereich: 'lernspiele', pfad: 'revolutionquest/index.html', status: 'aktiv', datum: '2026-11-27',
-      kurz: 'Lehrling KS001 der Druckerei Roux klärt die Leitfrage „Wie kam Napoleon an die Macht?“: Generalstände und Ballhausschwur, Radikalisierung 1789–1794, Terror, Staatsstreich und Code civil. Mit Kerze, Tresoren und Tasche.',
-      merkmale: ['Pixel-Spiel', 'Escape Room', 'Handy', 'Französische Revolution', 'WGE'] },
-    { id: 'botticelli-escape', name: 'Escape Room: Das Rätsel der Mystischen Geburt (Weihnachten)',
-      bereich: 'escape-rooms', pfad: 'botticelli-escape/index.html', status: 'aktiv', datum: '2026-12-13',
-      kurz: 'Botticelli führt durch seine Werkstatt: zwei Weihnachtsgeschichten lesen, Zahlen und Farben entschlüsseln, dann sechs Rätsel in der „Mystischen Geburt“ (1500) lösen.',
-      merkmale: ['Escape Room', 'Interaktives Bild', 'Weihnachten', 'Religion'] },
-    { id: 'napoleon-bund-quiz', name: '1, 2 oder 3: Napoleon und der Deutsche Bund (WGE)',
-      bereich: 'revolution-1848', pfad: 'geschichte/napoleon-bund-quiz.html', status: 'aktiv', datum: '2026-12-13',
-      kurz: 'Zehn Fragen von Napoleons Kaiserkrönung über Villingen und das Ende des Reiches bis zum Deutschen Bund und dem Hambacher Fest.',
-      merkmale: ['Quiz', '1, 2 oder 3', 'Auflösung', 'WGE'] },
-    { id: 'vaterland-escape', name: 'Escape Room: Was ist des Deutschen Vaterland? (WGE)',
-      bereich: 'revolution-1848', pfad: 'vaterland-escape/index.html', status: 'aktiv', datum: '2026-12-13',
-      kurz: 'Arndts Lied von 1813 trifft die Karte von 1815: Wiener Kongress, Deutscher Bund und sechs Strophen-Stationen auf einer interaktiven Karte. Code knacken, Tresor öffnen.',
-      merkmale: ['Escape Room', 'Interaktive Karte', 'Wiener Kongress', 'WGE'] },
-    { id: 'phishing-escape', name: 'Escape Room: Phishing erkennen („Nachtschicht“)',
-      bereich: 'escape-rooms', pfad: 'phishing-escape/index.html', status: 'aktiv', datum: '2026-11-25',
-      kurz: 'Ein Hacker hat das Büro verriegelt: Phishing-Mails entlarven, Warnzeichen in der SMS finden, den echten Bank-Link wählen – 10 Minuten bis zur Tür. Ab Klasse 8 und für Fortbildungen.',
-      merkmale: ['Escape Room', 'Handy', 'Medienbildung'] }
+      bereich: 'deutschland-1945', art: 'Lernspiel', klasse: 'Kursstufe',
+      pfad: 'https://uxux412.github.io/geschichtswaechter/index.html', status: 'aktiv', datum: '2026-11-15',
+      kurz: 'Lauf in die Spur der richtigen Antwort. Mit Quellen und Urteilsfragen.',
+      suche: 'Nachkriegszeit, Potsdamer Konferenz, doppelte Staatsgründung, Tafelbild, Pixel-Spiel, Runner, J1, J2, Oberstufe' },
+    { id: 'loesungen-arbeitsauftrag', name: 'Lösungen Arbeitsauftrag: Wiederholung Teilung',
+      bereich: 'deutschland-1945', art: 'Lösung', klasse: 'J2',
+      pfad: 'geschichte/loesungen-arbeitsauftrag/index.html', status: 'aktiv', datum: '2026-11-13',
+      kurz: 'Tafelbild „Der Weg zur Teilung“ und Erwartungshorizont zur Karikatur.',
+      suche: 'Nachkriegszeit, Die deutschen siamesischen Zwillinge, Klassenarbeit' },
+
+    // ---------- Geschichte: Kalter Krieg ----------
+    { id: 'coldwarquest', name: 'Cold War Quest',
+      bereich: 'kalter-krieg', art: 'Lernspiel', klasse: 'J2',
+      pfad: 'coldwarquest/index.html', status: 'aktiv', datum: '2026-11-25',
+      kurz: 'Warum wurde der Kalte Krieg nie heiß? Sammle in vier Häusern vier Beweise.',
+      suche: 'Truman-Doktrin, Zwei-Lager-Theorie, Stellvertreterkriege, Kubakrise, Escape Room, Pixel-Spiel, Oberstufe' },
+
+    // ---------- Religion: Weihnachten ----------
+    { id: 'botticelli-escape', name: 'Das Rätsel der Mystischen Geburt',
+      bereich: 'weihnachten', art: 'Escape Room', klasse: 'alle Klassen',
+      pfad: 'botticelli-escape/index.html', status: 'aktiv', datum: '2026-12-13',
+      kurz: 'Lies zwei Weihnachtsgeschichten und löse sechs Rätsel in Botticellis Bild.',
+      suche: 'Botticelli, Lukas, Matthäus, Bibel, Krippe, interaktives Bild' },
+
+    // ---------- Religion: Klassenarbeitsübungen ----------
+    { id: 'kernaussagen-identitaet', name: 'Kernaussagen zusammenfassen: Wer entscheidet, wer ich bin?',
+      bereich: 'ka-religion', art: 'Übung', klasse: 'WGE',
+      pfad: 'religion/kernaussagen-identitaet/index.html', status: 'aktiv', datum: '2026-12-14',
+      kurz: 'Vom Einleitungssatz über sieben Kernaussagen bis zur Musterlösung.',
+      suche: 'Klassenarbeit, Identität, Mensch, Zusammenfassung, Textlandkarte, Eingangsklasse' },
+
+    // ---------- Gemeinschaftskunde: Politisches System ----------
+    { id: 'brdquest', name: 'BRD Quest',
+      bereich: 'politisches-system', art: 'Lernspiel', klasse: 'Grundfassung',
+      pfad: 'brdquest/index.html', status: 'aktiv', datum: '2026-11-20',
+      kurz: 'Fünf Häuser: Bundestag, Bundesrat, Gewaltenteilung, Gesetzgebung, Wahlrecht.',
+      suche: 'Gewaltenverschränkung, Demokratie, Pixel-Spiel' },
+    { id: 'brdquest-2j', name: 'BRD Quest 2J',
+      bereich: 'politisches-system', art: 'Lernspiel', klasse: 'zweijährig',
+      pfad: 'brdquest-2j/index.html', status: 'aktiv', datum: '2026-11-24',
+      kurz: 'Wie BRD Quest, aber mit kurzen Texten und einem Wortspeicher in jedem Haus.',
+      suche: 'zweijährige Ausbildung, einfache Sprache, Bundestag, Bundesrat, Gewaltenteilung, Gesetzgebung, Wahlrecht, Pixel-Spiel' },
+    { id: 'brdquest-j2', name: 'BRD Quest J2',
+      bereich: 'politisches-system', art: 'Lernspiel', klasse: 'J2',
+      pfad: 'brdquest-j2/index.html', status: 'aktiv', datum: '2026-11-24',
+      kurz: 'Rollenspiel Opposition, Abstimmung im Bundesrat, Gesetzesweg, Wahlrechts-Fälle.',
+      suche: 'Oberstufe, Bundestag, Gewaltenteilung, Gewaltenverschränkung, Gesetzgebung, Pixel-Spiel' },
+    { id: 'foederalismus-karte', name: 'Föderalismus: Bundesländer und Hauptstädte',
+      bereich: 'politisches-system', art: 'Karte',
+      pfad: 'gemeinschaftskunde/foederalismus-karte/index.html', status: 'aktiv', datum: '2026-12-08',
+      kurz: 'Ein Klick zeigt den Namen, ein zweiter blendet ihn wieder aus.',
+      suche: 'Landeshauptstädte, interaktiv, 16 Länder' },
+
+    // ---------- Gemeinschaftskunde: Europäische Union ----------
+    { id: 'euroquest', name: 'Euro Quest',
+      bereich: 'europaeische-union', art: 'Lernspiel', klasse: 'Grundfassung',
+      pfad: 'euroquest/index.html', status: 'aktiv', datum: '2026-11-20',
+      kurz: 'Vier Hütten: Montanunion, EU-Organe, Gesetzgebung und Binnenmarkt.',
+      suche: 'Europa, Kommission, Parlament, Pixel-Spiel' },
+    { id: 'euroquest-j2', name: 'Euro Quest J2',
+      bereich: 'europaeische-union', art: 'Lernspiel', klasse: 'J2',
+      pfad: 'euroquest-j2/index.html', status: 'aktiv', datum: '2026-11-24',
+      kurz: 'Wer-bin-ich-Rätsel zu den EU-Organen, Zollschalter auf Zeit, Flipper-Vorhersage.',
+      suche: 'Oberstufe, Europa, Kommission, Parlament, Gesetzgebung, Binnenmarkt, Montanunion, Pixel-Spiel' },
+
+    // ---------- Gemeinschaftskunde: Verbände und Lobbyismus ----------
+    { id: 'lobbyquest', name: 'Lobby-Quest',
+      bereich: 'verbaende-lobbyismus', art: 'Lernspiel', klasse: 'Grundstufe',
+      pfad: 'lobbyquest/index.html', status: 'aktiv', datum: '2026-12-20',
+      kurz: 'Was sind Verbände, was ist Lobbyismus? Finde Hinweise und knacke zwei Schlösser.',
+      suche: 'Artikel 9 Grundgesetz, Gewerkschaften, Arbeitgeberverbände, Escape Room, Pixel-Spiel' },
+
+    // ---------- Gemeinschaftskunde: Sozialstaat ----------
+    { id: 'sozialquest', name: 'Sozialversicherungs-Quest',
+      bereich: 'sozialstaat', art: 'Lernspiel', klasse: 'zweijährig',
+      pfad: 'sozialquest/index.html', status: 'aktiv', datum: '2026-11-28',
+      kurz: 'Zwei Häuser: die soziale Frage und der Zeitstrahl der Sozialversicherung.',
+      suche: 'Bismarck, 1883, 1889, 1927, 1995, zweijährige Ausbildung, einfache Sprache, Pixel-Spiel' },
+
+    // ---------- Gemeinschaftskunde: Klassenarbeitsübungen ----------
+    { id: 'argumente-mehrheitswahlrecht', name: 'Argumente herausarbeiten: Absolute Mehrheit? Ja bitte!',
+      bereich: 'ka-gemeinschaftskunde', art: 'Übung', klasse: 'J1',
+      pfad: 'gemeinschaftskunde/argumente-mehrheitswahlrecht/index.html', status: 'aktiv', datum: '2026-12-17',
+      kurz: 'Vom Einleitungssatz über die Argumentlandkarte bis zur Musterlösung.',
+      suche: 'Klassenarbeit, Mehrheitswahlrecht, Wahlen, Paul Nolte' },
+
+    // ---------- Sonstiges: Spiele und Quizze ohne Fach ----------
+    { id: 'phishing-escape', name: 'Phishing erkennen („Nachtschicht“)',
+      bereich: 'spiele-ohne-fach', art: 'Escape Room', klasse: 'ab Klasse 8',
+      pfad: 'phishing-escape/index.html', status: 'aktiv', datum: '2026-11-25',
+      kurz: 'Ein Hacker hat das Büro verriegelt. Entlarve seine Fallen in zehn Minuten.',
+      suche: 'Medienbildung, Internet, Betrug, Bank, SMS, Mail, Fortbildung' },
+    { id: 'bach-quiz', name: '1, 2, 3 oder 4: Johann Sebastian Bach',
+      bereich: 'spiele-ohne-fach', art: 'Quiz',
+      pfad: 'spiele/bach-quiz.html', status: 'aktiv', datum: '2026-10-31',
+      kurz: 'Zehn Fragen zu seinem Leben und seiner Musik.',
+      suche: 'Komponist, Weihnachtsoratorium' }
   ]
 };

@@ -8,9 +8,28 @@
   --accent: #8b2635;
   --border: #dcd6cc;
   --chip: #f1ece2;
-  --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
   --serif: Georgia, 'Times New Roman', serif;
   --sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fokus: #1b62b5;         /* Rahmen bei Bedienung mit der Tastatur, auf dunklem Grund weiß */
+  --tippen: 2.75rem;        /* Mindesthöhe von allem, was man antippt (mindestens 44 px) */
+}
+
+/* Alle Größen hängen an der Grundschrift. Auf dem Beamer wächst dadurch die ganze Seite mit. */
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 700px) {
+  html { font-size: 106.25%; }
+}
+
+@media (min-width: 1500px) {
+  html { font-size: 118.75%; }
+}
+
+@media (min-width: 1800px) {
+  html { font-size: 137.5%; }
 }
 
 * {
@@ -19,29 +38,54 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: var(--sans);
   background: var(--bg);
   color: var(--ink);
-  line-height: 1.55;
+  line-height: 1.5;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-wrap: break-word;
 }
 
 a {
   color: var(--accent);
 }
 
+:focus-visible {
+  outline: 3px solid var(--fokus);
+  outline-offset: 2px;
+}
+
 .wrap {
-  max-width: 1120px;
+  max-width: 76rem;
   margin: 0 auto;
   padding: 0 1rem;
   width: 100%;
 }
 
-/* Kopfzeile */
+@media (min-width: 960px) {
+  .wrap { padding: 0 1.5rem; }
+}
+
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Kopfzeile ---------- */
+
 .kopf {
+  --fokus: #fff;
   background: var(--primary);
   color: #fff;
 }
@@ -50,328 +94,645 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding-top: 0.7rem;
-  padding-bottom: 0.7rem;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
 }
 
 .marke {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  min-height: var(--tippen);
   color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
 .marke svg {
-  width: 26px;
-  height: 26px;
-}
-
-.marke strong {
-  display: block;
-  font-size: 1.05rem;
-}
-
-.marke small {
-  display: block;
-  font-size: 0.75rem;
-  color: #cbd5e1;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.6rem;
 }
 
 .nav {
   display: flex;
-  gap: 0.25rem;
   flex-wrap: wrap;
+  list-style: none;
 }
 
 .nav a {
-  color: #e2e8f0;
-  text-decoration: none;
-  padding: 0.4rem 0.75rem;
+  display: flex;
+  align-items: center;
+  min-height: var(--tippen);
+  padding: 0 0.8rem;
   border-radius: 6px;
-  font-size: 0.92rem;
+  color: #fff;
+  text-decoration: none;
 }
 
 .nav a:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.nav a.aktiv {
+.nav a[aria-current] {
   background: var(--accent);
-  color: #fff;
   font-weight: 600;
 }
 
-/* Brotkrumen */
-.krumen {
-  background: #fff;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.85rem;
-}
+/* ---------- Überschrift und Suche ---------- */
 
-.krumen .wrap {
-  padding-top: 0.6rem;
-  padding-bottom: 0.6rem;
-}
-
-.krumen a {
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.krumen a:hover {
-  text-decoration: underline;
-}
-
-.krumen .sep {
-  color: #aab;
-  margin: 0 0.4rem;
-}
-
-/* Inhalt */
 main {
   flex: 1;
-  padding: 2rem 0 3rem;
+  padding: 1.5rem 0 2.5rem;
 }
 
-.augenbraue {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
+h1,
+h2,
+.was h3 {
+  font-family: var(--serif);
+  line-height: 1.25;
+}
+
+/* „Gemeinschaftskunde“ notfalls trennen, z. B. auf sehr schmalen Handys */
+h1,
+.tuer h2,
+.art {
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 
 h1 {
-  font-family: var(--serif);
-  font-size: clamp(1.7rem, 4vw, 2.3rem);
-  line-height: 1.2;
-  margin: 0.3rem 0 0.6rem;
+  margin-bottom: 0.6rem;
+  font-size: 1.9rem;
 }
 
 h2 {
-  font-family: var(--serif);
-  font-size: 1.4rem;
-  margin: 2.2rem 0 0.9rem;
+  margin-bottom: 0.6rem;
+  font-size: 1.35rem;
 }
 
-.lead {
-  font-size: 1.05rem;
-  color: var(--muted);
-  max-width: 46rem;
+.titelzeile h1,
+.tuer h2 {
+  margin: 0;
+}
+
+/* Die Suche steht neben der Überschrift und rutscht darunter, sobald es eng wird */
+.titelzeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .suche {
-  margin-top: 1.4rem;
+  position: relative;
+  flex: 1 1 15rem;
+  max-width: 22rem;
+}
+
+.suche svg {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -0.625rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.suche input {
   width: 100%;
-  max-width: 30rem;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid var(--border);
+  min-height: var(--tippen);
+  padding: 0 0.4rem 0 2.6rem;
+  border: 1px solid #84898f;
   border-radius: 8px;
-  font: inherit;
-  background: #fff;
-}
-
-.suche:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-/* Kacheln */
-.kacheln {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1rem;
-}
-
-.kachel {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
-  padding: 1.2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-
-.kachel:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
-}
-
-.kachel .icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  background: var(--chip);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.kachel .icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.kachel h3 {
-  font-family: var(--serif);
-  font-size: 1.12rem;
-  line-height: 1.3;
-}
-
-.kachel .kurz {
-  font-size: 0.92rem;
-  color: var(--muted);
-}
-
-.kachel .unterzeile {
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.merkmale {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.merkmale span {
-  font-size: 0.75rem;
-  background: var(--chip);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 0.1rem 0.6rem;
-  color: var(--primary);
-}
-
-.kachel .aktionen {
-  margin-top: auto;
-  padding-top: 0.5rem;
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.kachel .oeffnen {
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.kachel .oeffnen:hover {
-  text-decoration: underline;
-}
-
-.kachel .qr {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.25rem 0.6rem;
+  color: var(--ink);
   font: inherit;
-  font-size: 0.85rem;
-  color: var(--primary);
-  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-.kachel .qr:hover {
-  background: var(--chip);
+.suche input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
-.kachel.geplant {
-  opacity: 0.55;
-  box-shadow: none;
-}
-
-.kachel.geplant:hover {
-  transform: none;
+.trefferzahl:not(:empty) {
+  margin-bottom: 0.6rem;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 700;
 }
 
 .leer {
   color: var(--muted);
-  font-style: italic;
 }
 
-/* QR-Fenster */
-.qr-fenster {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  z-index: 100;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
+/* ---------- Startseite: vier Türen ---------- */
+
+.tueren {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-gap: 1rem;
 }
 
-.qr-fenster.offen {
-  display: flex;
-}
-
-.qr-box {
-  background: #fff;
-  border-radius: 14px;
-  padding: 2rem;
-  max-width: 520px;
-  width: 100%;
-  text-align: center;
+.tuer {
   position: relative;
-}
-
-.qr-box h2 {
-  margin: 0 0 1rem;
-}
-
-.qr-box img {
-  width: 340px;
-  max-width: 100%;
-  height: auto;
-  border: 2px solid var(--border);
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--primary);
   border-radius: 10px;
 }
 
-.qr-box .url {
-  margin-top: 0.8rem;
-  font-size: 0.85rem;
+.tuer h2 a {
+  --fokus: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1rem 0.9rem;
+  background: var(--primary);
+  color: #fff;
+  font-size: min(1.38rem, 1.8vw);   /* so passt „Gemeinschaftskunde“ in eine Zeile */
+  text-decoration: none;
+}
+
+/* Die ganze Tür führt zur Fachseite, auch die freie Fläche unter den Themen */
+.tuer h2 a::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.tuer h2 a:hover {
+  background: var(--primary-dark);
+}
+
+.tuer h2 a:focus-visible {
+  outline-offset: -6px;
+}
+
+.tuer h2 svg {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0 0 0.5rem -0.2rem;
+}
+
+.tuer ul {
+  position: relative;
+  list-style: none;
+}
+
+.tuer li + li {
+  border-top: 1px solid var(--border);
+}
+
+.tuer li a {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.45rem 1rem;
+  line-height: 1.3;
+}
+
+.tuer li a:hover {
+  background: var(--chip);
+}
+
+.tuer li a:focus-visible {
+  outline-offset: -3px;
+}
+
+.tuer .leer {
+  padding: 0.7rem 1rem;
+}
+
+/* ---------- Textlinks: Themen in den Türen, Sprungleiste, Sammelseiten ---------- */
+
+.tuer li a,
+.sprung a,
+.sammel a {
+  color: var(--primary);
+  text-decoration-color: rgba(44, 62, 80, 0.4);
+  text-underline-offset: 0.2em;
+}
+
+.tuer li a:hover,
+.sprung a:hover,
+.sammel a:hover {
+  text-decoration-color: currentColor;
+}
+
+.sprung a,
+.sammel a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tippen);
+}
+
+.sprung ul {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+}
+
+.sprung li:not(:last-child) {
+  margin-right: 1.75rem;
+}
+
+.sammel {
+  margin-top: 0.75rem;
+}
+
+/* ---------- Themen und Materialien ---------- */
+
+.thema + .thema {
+  margin-top: 1.4rem;
+}
+
+.sprung + .thema {
+  margin-top: 0.6rem;
+}
+
+.thema {
+  scroll-margin-top: 1rem;
+}
+
+/* Zeigt nach einem Sprunglink, welches Thema gemeint ist (auch ganz unten auf der Seite) */
+.thema:target h2 {
+  color: var(--accent);
+}
+
+.thema:target .liste {
+  border-color: var(--accent);
+}
+
+.liste {
+  list-style: none;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Auf „Alle Spiele“ steht vorn das Fach statt der Art */
+.nach-fach {
+  --links: 10rem;
+}
+
+/* Eine Zeile: Art | Titel und Kurztext | für wen | Knöpfe */
+.zeile {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--links, 8.5rem) minmax(0, 1fr) 7.75rem minmax(12.6rem, auto);
+  grid-column-gap: 1rem;
+  align-items: center;
+  padding: 0.55rem 1rem;
+}
+
+.zeile + .zeile {
+  border-top: 1px solid var(--border);
+}
+
+.zeile:not(.geplant):hover {
+  background: #fbf9f5;
+}
+
+.art-klasse {
+  display: contents;
+}
+
+.art,
+.was,
+.klasse,
+.aktionen {
+  grid-row: 1;
+}
+
+.art {
+  grid-column: 1;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.was {
+  grid-column: 2;
+}
+
+.was h3 {
+  font-size: 1.12rem;
+}
+
+.was p {
   color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.was .ort {
+  color: var(--ink);
+}
+
+.klasse {
+  grid-column: 3;
+  justify-self: start;
+  padding: 0.1rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--chip);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.aktionen {
+  grid-column: 4;
+  display: grid;
+  grid-auto-flow: column;
+  grid-column-gap: 0.5rem;
+  justify-content: end;
+}
+
+.oeffnen,
+.qr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tippen);
+  padding: 0 1rem;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.oeffnen {
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Ein Klick irgendwo in die Zeile öffnet das Material. Der QR-Knopf liegt darüber. */
+.oeffnen::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.oeffnen:hover {
+  background: var(--primary-dark);
+}
+
+.qr {
+  position: relative;
+  border-color: #b9b3a7;
+  background: var(--card);
+  color: var(--primary);
+}
+
+.qr:hover {
+  border-color: var(--primary);
+  background: var(--chip);
+}
+
+.geplant .art,
+.geplant .was,
+.geplant .aktionen {
+  color: var(--muted);
+}
+
+/* ---------- QR-Fenster: so groß wie möglich, damit es auch aus der letzten Reihe klappt ---------- */
+
+.qr-fenster {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 1rem;
+  border: 0;
+  background: rgba(0, 0, 0, 0.75);
+  overflow: auto;
+}
+
+.qr-fenster[open] {
+  display: flex;
+}
+
+.qr-fenster:not([open]) {
+  display: none;
+}
+
+.qr-box {
+  position: relative;
+  width: min-content;
+  min-width: min(34rem, 100%);
+  margin: auto;
+  padding: 1rem 1.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+}
+
+.qr-box h2 {
+  margin: 0.4rem 0 0.75rem;
+  padding: 0 2.25rem;
+}
+
+.qr-box img {
+  display: block;
+  width: min(100vh - 13.5rem, 78vw);
+  height: auto;
+  margin: 0 auto;
+}
+
+.qr-box .url {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tippen);
+  max-width: 100%;
+  color: var(--primary);
   overflow-wrap: anywhere;
+  text-underline-offset: 0.2em;
 }
 
 .qr-box .zu {
   position: absolute;
-  top: 8px;
-  right: 14px;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: var(--tippen);
+  height: var(--tippen);
+  border: 0;
+  border-radius: 8px;
   background: none;
-  border: none;
+  color: var(--ink);
+  font: inherit;
   font-size: 1.8rem;
+  line-height: 1;
   cursor: pointer;
-  color: var(--muted);
 }
 
-/* Fußzeile */
+.qr-box .zu:hover {
+  background: var(--chip);
+}
+
+/* ---------- Fußzeile ---------- */
+
 .fuss {
+  --fokus: #fff;
   background: var(--primary-dark);
-  color: #cbd5e1;
-  font-size: 0.85rem;
 }
 
 .fuss .wrap {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
   flex-wrap: wrap;
-  padding-top: 1.1rem;
-  padding-bottom: 1.1rem;
+  justify-content: space-between;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
 }
 
 .fuss a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tippen);
   color: #fff;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Tablet ---------- */
+
+/* Zwei mal zwei Türen mit dem Symbol neben dem Namen; in den Zeilen steht die Klasse unter der Art */
+@media (max-width: 1199px) {
+  .tueren {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tuer h2 a {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    font-size: min(1.5rem, 3.1vw);
+  }
+
+  .tuer h2 svg {
+    width: 2.2rem;
+    height: 2.2rem;
+    margin: 0 0.7rem 0 0;
+  }
+
+  .tuer li a {
+    min-height: var(--tippen);
+  }
+
+  .zeile {
+    grid-template-columns: var(--links, 8.5rem) minmax(0, 1fr) minmax(12.6rem, auto);
+  }
+
+  .art-klasse {
+    display: block;
+    grid-column: 1;
+  }
+
+  .art,
+  .klasse {
+    display: table;   /* untereinander, aber nur so breit wie der Text */
+  }
+
+  .klasse {
+    margin-top: 0.25rem;
+  }
+
+  .aktionen {
+    grid-column: 3;
+  }
+}
+
+/* Kopfzeile nur mit Navigation */
+@media (max-width: 959px) {
+  .kopf:not(.start) .marke {
+    display: none;
+  }
+
+  .nav {
+    margin: 0 -0.6rem;
+  }
+
+  .nav a {
+    padding: 0 0.6rem;
+  }
+}
+
+/* Kleine Bildschirme: ohne Sprungleiste, damit das erste Material früher kommt */
+@media (max-width: 767px) {
+  .sprung {
+    display: none;
+  }
+
+  .titelzeile {
+    margin-bottom: 1rem;
+  }
+}
+
+/* ---------- Handy: alles untereinander ---------- */
+
+@media (max-width: 639px) {
+  main {
+    padding: 1rem 0 1.5rem;
+  }
+
+  h1 {
+    font-size: min(1.7rem, 7.2vw);
+  }
+
+  .suche {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .tueren {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tuer h2 a {
+    padding: 0.6rem 1rem;
+    font-size: 1.35rem;
+  }
+
+  .zeile {
+    display: block;
+    padding: 0.7rem 0.9rem 0.8rem;
+  }
+
+  .art-klasse {
+    display: flex;
+    align-items: center;
+  }
+
+  .klasse {
+    margin: 0 0 0 0.6rem;
+  }
+
+  .was h3 {
+    margin-top: 0.1rem;
+  }
+
+  .aktionen {
+    justify-content: start;
+    margin-top: 0.6rem;
+  }
 }
