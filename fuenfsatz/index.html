@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Fünfsatz-Trainer</title>
+<style>
+  :root{
+    --ink:#23272b; --muted:#555b62; --blau:#2c3e50; --blau-tief:#1f2d3a; --rot:#8b2635;
+    --grund:#f4f1ea; --blatt:#fff; --rahmen:#d8d2c6; --weg:#a9b1ba; --zeile:#d9e1ea;
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
+  body{font-family:var(--sans); font-size:1.125rem; line-height:1.5; color:var(--ink); background:var(--grund); min-height:100vh; display:flex; flex-direction:column}
+  .mitte{width:100%; max-width:860px; margin:0 auto; padding:0 20px}
+  a{color:var(--blau)}
+  :focus-visible{outline:3px solid var(--rot); outline-offset:3px}
+  h1,h2{font-family:var(--serif); line-height:1.2; font-weight:700}
+  h1:focus,h2:focus{outline:none}
+
+  /* Kopf und Fuß */
+  .kopf .mitte{display:flex; gap:20px; align-items:center; min-height:52px; font-size:1rem}
+  .kopf a{color:var(--muted); text-decoration:none; display:inline-flex; align-items:center; min-height:44px}
+  .kopf a:hover{color:var(--ink); text-decoration:underline}
+  .fuss{margin-top:auto; padding:32px 0 20px; font-size:.95rem; color:var(--muted)}
+  .fuss .mitte{display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; justify-content:space-between}
+  .fuss a{color:inherit; display:inline-flex; align-items:center; min-height:44px}
+
+  /* Knöpfe */
+  .knopf{font:inherit; font-weight:600; min-height:50px; padding:10px 20px; border:2px solid var(--blau); border-radius:6px; background:transparent; color:var(--blau); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1.25}
+  .knopf:hover{background:#e6e3db}
+  .knopf.haupt{background:var(--blau); color:#fff}
+  .knopf.haupt:hover{background:var(--blau-tief)}
+  .knopf.leise{border-color:transparent; font-weight:400; text-decoration:underline; padding-inline:8px; margin-left:-10px}
+  .knoepfe{display:flex; flex-wrap:wrap; gap:12px}
+
+  /* ---------- Start ---------- */
+  #start{padding-top:20px; padding-bottom:20px}
+  #start h1{font-size:clamp(2rem,6vw,2.9rem)}
+  #start .lead{margin:8px 0 28px; color:var(--muted); font-size:1.2rem; max-width:34em}
+  #start label{display:block; font-weight:600; margin-bottom:8px}
+  #eingabe{width:100%; font-family:var(--serif); font-size:clamp(1.35rem,3.6vw,1.9rem); line-height:1.35; padding:16px 18px; border:2px solid var(--blau); border-radius:6px; background:#fff; color:var(--ink); resize:vertical; display:block}
+  #eingabe::placeholder{color:#7a7f85}
+  .meldung{min-height:1.5em; margin:6px 0 10px; color:var(--rot); font-size:1rem}
+  #teilen{margin-top:28px; background:#fff; border:1px solid var(--rahmen); padding:24px; display:grid; grid-template-columns:auto 1fr; gap:24px; align-items:center}
+  #teilen img{width:240px; height:240px; display:block; image-rendering:pixelated}
+  #teilen h2{font-size:1.4rem; margin-bottom:6px}
+  .adresse{overflow-wrap:anywhere; font-size:1rem; margin:0 0 16px; display:block}
+  @media (max-width:640px){ #teilen{grid-template-columns:1fr; justify-items:center; padding:20px} #teilen > div{width:100%} }
+
+  /* ---------- Der Weg: fünf Schritte mit Schleife (Start und Beamer) ---------- */
+  .pfad{--k:52px; --strich:3px; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); list-style:none}
+  .halt{grid-row:2; position:relative; text-align:center; order:var(--platz)}
+  .halt::before{content:''; position:absolute; z-index:0; left:50%; top:calc(var(--k)/2 - var(--strich)/2); width:100%; height:var(--strich); background:var(--weg)}
+  .halt.letzter::before{display:none}
+  .halt > *{position:relative; z-index:1; display:block; width:100%; padding:0 .5em; font:inherit; color:inherit; background:none; border:0; text-align:center}
+  .halt button{cursor:pointer}
+  .nr{width:var(--k); height:var(--k); margin:0 auto; border-radius:50%; border:var(--strich) solid var(--blau); background:#fff; color:var(--blau); font-family:var(--serif); font-weight:700; font-size:calc(var(--k)*.48); line-height:1; display:grid; place-items:center}
+  .halt .name{display:block; font-family:var(--serif); font-weight:700; margin-top:.35em}
+  .halt .auftrag{display:block; margin-top:.15em; text-wrap:balance}
+  .bogen .schmal{display:none}
+  .bogen{grid-row:1; grid-column:var(--von) / span var(--weit); order:var(--platz); margin-inline:calc(100% / var(--weit) / 2); height:calc(var(--k)*.9); margin-top:1em; position:relative; border:var(--strich) solid var(--weg); border-bottom:0; border-radius:16px 16px 0 0}
+  .bogen::before{content:''; position:absolute; left:calc(var(--strich)*-.5); bottom:-1px; transform:translateX(-50%); border:9px solid transparent; border-top:13px solid var(--weg); border-bottom:0}
+  .bogen > *{position:absolute; top:calc(var(--strich)*-.5); left:50%; transform:translate(-50%,-50%); white-space:nowrap; background:var(--grund); padding:0 .7em; font:inherit; color:inherit; border:0}
+  #start .pfad{margin-top:44px; font-size:1rem; color:var(--muted)}
+  #start .pfad .name{color:var(--ink); font-size:1.1rem}
+
+  /* ---------- Schreiben ---------- */
+  .these-leiste{position:sticky; top:0; z-index:5; background:var(--blau); color:#fff; padding:12px 0 14px}
+  .these-leiste span{font-size:.95rem; color:#c9d3de}
+  .these-leiste p{font-family:var(--serif); font-size:clamp(1.2rem,2.8vw,1.65rem); line-height:1.3; max-height:32vh; overflow:auto; overflow-wrap:break-word; hyphens:auto}
+
+  .leiste{display:flex; flex-wrap:wrap; align-items:center; gap:10px 8px; padding:20px 0 16px}
+  .leiste .runde{display:flex; gap:8px; padding:4px; border-radius:30px; background:#e4e0d6}
+  .leiste button{font:inherit; font-family:var(--serif); font-weight:700; font-size:1.15rem; min-width:44px; height:44px; border-radius:22px; border:2px solid var(--blau); background:#fff; color:var(--blau); cursor:pointer; padding:0}
+  .leiste button.text{padding:0 16px; font-family:var(--sans); font-weight:600; font-size:1rem}
+  .leiste button span{font-family:var(--sans); font-weight:600; font-size:1rem; margin-left:8px}
+  .leiste button.mitname{padding:0 16px 0 14px}
+  .leiste .lang{font-weight:inherit}
+  @media (max-width:760px){ .leiste button span{display:none} .leiste button.mitname{padding:0} }
+  @media (max-width:560px){ .leiste{gap:8px 6px} .leiste .runde{gap:6px} .leiste button.text{padding:0 13px} .leiste .lang{display:none} }
+  .leiste button.voll{background:var(--blau); color:#fff}
+  .leiste button.jetzt{background:var(--rot); border-color:var(--rot); color:#fff}
+
+  /* Das Blatt mit Korrekturrand */
+  .blatt{--rand:clamp(50px,11vw,112px); position:relative; background:var(--blatt); border:1px solid var(--rahmen); padding:28px 28px 28px 0}
+  .blatt::before{content:''; position:absolute; top:0; bottom:0; left:var(--rand); width:2px; background:var(--rot); opacity:.55}
+  .zeile{display:grid; grid-template-columns:var(--rand) minmax(0,1fr)}
+  .zeile > .am-rand{text-align:center; color:var(--blau); font-family:var(--serif); padding:0 6px}
+  .zeile > .inhalt{padding-left:clamp(14px,3vw,28px)}
+  .grosse-nr{font-size:clamp(2.2rem,7vw,3.6rem); font-weight:700; line-height:1}
+  .blatt h2{font-size:clamp(1.6rem,4.6vw,2.2rem)}
+  .auftrag-gross{font-size:clamp(1.2rem,3vw,1.4rem); line-height:1.35; margin-top:6px}
+  .hilfe{color:var(--muted); margin-top:4px}
+
+  .rueckblick{margin-top:16px; font-size:1rem; color:var(--muted)}
+  .rueckblick p{font-family:var(--serif); font-size:1.12rem; line-height:1.45; color:var(--ink); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; line-clamp:4; overflow:hidden; overflow-wrap:break-word}
+  .rueckblick p + p{margin-top:6px}
+
+  details.anfaenge{margin:14px 0 0}
+  details.anfaenge summary{cursor:pointer; font-weight:600; color:var(--blau); min-height:44px; display:flex; align-items:center; gap:10px; width:fit-content; list-style:none}
+  details.anfaenge summary::-webkit-details-marker{display:none}
+  details.anfaenge summary::before{content:''; width:9px; height:9px; border-right:3px solid currentColor; border-bottom:3px solid currentColor; transform:rotate(-45deg); margin-left:3px}
+  details.anfaenge[open] summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+  .anf-titel{font-size:1rem; color:var(--muted); margin:6px 0}
+  .anf-reihe{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px}
+  .anf-reihe button{font:inherit; font-size:1.05rem; min-height:44px; padding:6px 14px; text-align:left; border:1px solid var(--weg); border-radius:4px; background:#fff; color:var(--ink); cursor:pointer}
+  .anf-reihe button:hover{border-color:var(--blau); background:#f3f5f7}
+
+  .feld{display:grid; margin:16px 0 0}
+  .feld::after{content:attr(data-text) '\A\00a0'; visibility:hidden; white-space:pre-wrap}
+  .feld textarea,.feld::after{grid-area:1/1; width:100%; min-width:0; font-family:inherit; font-size:1.2rem; line-height:38px; padding:0 2px; border:0; overflow-wrap:break-word}
+  .feld textarea{resize:none; overflow:hidden; min-height:calc(38px*5); scroll-margin-top:140px; color:var(--ink); border-radius:0; -webkit-appearance:none; appearance:none;
+    background:repeating-linear-gradient(to bottom,transparent 0 37px,var(--zeile) 37px 38px)}
+  .feld textarea:focus{outline:none; background:repeating-linear-gradient(to bottom,transparent 0 37px,#6b84a1 37px 38px)}
+  .feld textarea::placeholder{color:#737a82}
+  .klein{font-size:1rem; color:var(--muted); margin-top:12px}
+
+  .weiche{margin-top:24px; font-weight:600}
+  .weiter{display:flex; flex-wrap:wrap; gap:12px; margin-top:22px}
+  .weiter .schub{margin-left:auto}
+  .sicher{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center}
+
+  /* Fertiger Text */
+  .satz{padding-bottom:14px}
+  .satz .am-rand b{font-size:1.5rem; line-height:1.55rem; display:block}
+  .satz .am-rand small{display:block; font-family:var(--sans); font-size:.85rem; color:var(--muted); line-height:1.2}
+  .satz .inhalt{font-family:var(--serif); font-size:1.2rem; line-height:1.6; white-space:pre-wrap; overflow-wrap:break-word}
+  .satz.neu{padding-top:12px}
+  .fehlt{font:inherit; font-family:var(--sans); font-size:1.05rem; color:var(--rot); background:none; border:2px dashed currentColor; border-radius:4px; min-height:44px; padding:6px 14px; cursor:pointer; text-align:left}
+  .liste{list-style:none; margin-top:8px}
+  .liste label{display:flex; gap:14px; align-items:flex-start; padding:9px 0; cursor:pointer}
+  .liste input{flex:none; width:26px; height:26px; accent-color:var(--blau); cursor:pointer}
+  .bereich{padding-top:28px}
+  .bereich h2{font-size:1.5rem}
+  @media (max-width:560px){
+    .mitte{padding:0 14px}
+    .blatt{margin-inline:-14px; border-inline:0; padding:22px 14px 24px 0}
+    .satz .am-rand small{display:none}
+    .weiter .knopf{flex:1 1 auto}
+    .weiter .schub{margin-left:0}
+    .gabel .zurueck{order:1}
+  }
+
+  /* ---------- Beamer ---------- */
+  #beamer{height:100vh; height:100dvh; display:grid; grid-template-rows:minmax(0,1fr) auto minmax(23vh,auto) auto; background:var(--grund)}
+  .b-these{background:var(--blau); color:#fff; padding:2.5vh 4vw; display:grid; align-items:center; overflow:hidden; min-height:0}
+  .b-these p{font-family:var(--serif); font-weight:700; line-height:1.18; text-wrap:balance; overflow-wrap:break-word; hyphens:auto}
+  #beamer .pfad{--k:clamp(48px,8.6vh,96px); --strich:clamp(3px,.45vh,5px); padding:1vh 2vw 0; font-size:clamp(1.05rem,min(1.65vw,3vh),2.1rem); line-height:1.25}
+  #beamer .halt .name{font-size:1.28em}
+  #beamer .halt button{border-radius:8px; padding-bottom:.4em}
+  #beamer .halt.an .nr{background:var(--rot); border-color:var(--rot); color:#fff}
+  #beamer .halt.an .name{color:var(--rot)}
+  #beamer .pfad.gewaehlt .halt:not(.an) button > :not(.nr){opacity:.62}
+  #beamer .bogen{height:calc(var(--k)*.62); margin-top:1.1em}
+  #beamer .bogen button{cursor:pointer; min-height:44px; text-decoration:underline; text-decoration-color:var(--weg); text-underline-offset:.2em}
+  #beamer .bogen.an{border-color:var(--rot); color:var(--rot)}
+  #beamer .bogen.an::before{border-top-color:var(--rot)}
+  .b-hilfe{padding:1.4vh 4vw 0; font-size:clamp(1.15rem,min(2.1vw,3.8vh),2.7rem); line-height:1.32; display:flex; justify-content:center; align-items:flex-start; gap:1vh 5vw; flex-wrap:wrap}
+  .b-hilfe .gruppe b{display:block; font-size:.72em; font-weight:400; color:var(--muted)}
+  .b-hilfe .gruppe span{display:block; font-family:var(--serif)}
+  .b-hilfe .ruhe{color:var(--muted); font-size:.72em; padding-top:2vh}
+  .b-leiste{display:flex; flex-wrap:wrap; gap:4px 12px; padding:6px 2vw 8px; justify-content:space-between; align-items:center}
+  .b-leiste > div{display:flex; flex-wrap:wrap; gap:4px 12px}
+  .b-leiste .knopf{min-height:44px; padding:6px 16px; font-size:1rem}
+
+  /* Schmal (Handy): Weg untereinander, Seite darf scrollen */
+  @media (max-width:680px){
+    .pfad{display:flex; flex-direction:column; gap:14px}
+    .halt::before{display:none}
+    .halt > *{display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:14px; text-align:left; padding:0; align-items:center}
+    .halt .nr{grid-row:1 / span 2; margin:0}
+    .halt .name{margin-top:0; align-self:end}
+    .halt .auftrag{margin-top:0; align-self:start}
+    .bogen,#beamer .bogen{height:auto; margin:0 0 0 calc(var(--k)/2 - 1px); border:0; border-left:var(--strich) dashed var(--weg); border-radius:0; padding-left:calc(var(--k)/2 + 12px)}
+    .bogen::before{display:none}
+    .bogen .schmal{display:inline}
+    .bogen > *{position:static; transform:none; padding:0; white-space:normal; text-align:left; min-height:44px; display:flex; align-items:center}
+    #beamer{height:auto; min-height:100vh; display:block; padding-bottom:12px}
+    .b-these{padding:22px 16px}
+    .b-these p{font-size:1.7rem !important}
+    #beamer .pfad{padding:22px 16px 0; --k:48px}
+    .b-hilfe{padding:20px 16px; justify-content:flex-start; flex-direction:column}
+    .b-leiste{padding:8px 16px}
+  }
+
+  /* QR groß */
+  dialog{border:0; padding:3vh 4vw; margin:auto; max-width:94vw; max-height:96vh; text-align:center; color:var(--ink); background:#fff}
+  dialog::backdrop{background:rgba(15,22,30,.82)}
+  dialog img{width:min(66vh,80vw); height:auto; display:block; margin:0 auto; image-rendering:pixelated}
+  dialog .adresse{max-width:min(66vh,80vw); margin:8px auto 14px}
+
+  .nur-vorlesen{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+
+  @media print{
+    body{background:#fff}
+    .kopf,.leiste,.fuss,.weiter,.keindruck,.fehlt{display:none !important}
+    .these-leiste{position:static; background:none; color:#000; padding:0 0 12px}
+    .these-leiste span{color:#444}
+    .blatt{border:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="kopf" id="kopf"><div class="mitte">
+  <a href="../index.html">🏠 Übersicht</a>
+  <a href="#" id="zumStart">Fünfsatz-Trainer</a>
+</div></header>
+
+<!-- ============ Start: These eingeben ============ -->
+<main class="mitte" id="start" hidden>
+  <h1 tabindex="-1">Fünfsatz-Trainer</h1>
+  <p class="lead">Gib eine These ein. Dann argumentiert ihr dazu in fünf Schritten, schriftlich oder in der Diskussion.</p>
+  <form id="formular">
+    <label for="eingabe">These</label>
+    <textarea id="eingabe" rows="2" maxlength="240" placeholder="z. B. In Deutschland soll es eine Wahlpflicht geben." aria-describedby="meldung" enterkeyhint="go"></textarea>
+    <p class="meldung" id="meldung" role="alert"></p>
+    <div class="knoepfe">
+      <button class="knopf haupt" type="submit">Am Beamer zeigen</button>
+      <button class="knopf" type="button" id="kTeilen" aria-expanded="false" aria-controls="teilen">Link und QR-Code</button>
+      <button class="knopf" type="button" id="kSelbst">Selbst schreiben</button>
+    </div>
+  </form>
+  <section id="teilen" hidden>
+    <img id="tBild" alt="QR-Code zu dieser These">
+    <div>
+      <h2>Für deine Klasse</h2>
+      <a class="adresse" id="tLink" target="_blank" rel="noopener"></a>
+      <div class="knoepfe">
+        <button class="knopf" type="button" id="tKopieren">Link kopieren</button>
+        <a class="knopf" id="tSpeichern" download="QR-Code_Fuenfsatz.png">QR-Code speichern</a>
+      </div>
+    </div>
+  </section>
+  <div id="startPfad"></div>
+</main>
+
+<!-- ============ Schreiben: Ansicht für die Klasse ============ -->
+<main id="schreiben" hidden>
+  <div class="these-leiste"><div class="mitte"><span>These</span><p id="sThese"></p></div></div>
+  <div class="mitte">
+    <nav class="leiste" id="leiste" aria-label="Schritte"></nav>
+    <article class="blatt" id="blatt"></article>
+  </div>
+</main>
+
+<!-- ============ Beamer ============ -->
+<main id="beamer" hidden>
+  <div class="b-these" id="bTheseBox"><p id="bThese"></p></div>
+  <div id="beamerPfad"></div>
+  <div class="b-hilfe" id="bHilfe" aria-live="polite"></div>
+  <div class="b-leiste">
+    <div>
+      <button class="knopf" type="button" id="bAendern">These ändern</button>
+      <button class="knopf" type="button" id="bSelbst">Selbst schreiben</button>
+    </div>
+    <div>
+      <button class="knopf" type="button" id="bQr">QR-Code für die Klasse</button>
+      <button class="knopf" type="button" id="bVoll">Vollbild</button>
+    </div>
+  </div>
+</main>
+
+<dialog id="qrGross" aria-label="QR-Code">
+  <img id="qBild" alt="QR-Code zu dieser These">
+  <a class="adresse" id="qLink" target="_blank" rel="noopener"></a>
+  <button class="knopf" type="button" id="qZu">Schließen</button>
+</dialog>
+
+<footer class="fuss" id="fuss"><div class="mitte">
+  <span id="fussText"></span>
+  <a href="../impressum/index.html">Impressum &amp; Datenschutz</a>
+</div></footer>
+<div class="nur-vorlesen" id="ansage" aria-live="polite"></div>
+<noscript><p class="mitte">Der Fünfsatz-Trainer braucht JavaScript. Schalte es im Browser ein.</p></noscript>
+
+<script src="schritte.js"></script>
+<script src="../assets/qrcode.js"></script>
+<script>
+(function () {
+  'use strict';
+  const F = window.FUENFSATZ;
+  const MAX = 240;
+  const ADRESSE = 'https://uxux412.github.io/unterricht2/fuenfsatz/';   // für Links, wenn die Seite lokal geöffnet ist
+  const $ = id => document.getElementById(id);
+
+  /* ---------- Helfer ---------- */
+  // Alles, was aus dem Link oder vom Schüler kommt, wird nur als Text eingesetzt, nie als HTML.
+  function el(tag, opt, ...kinder) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(opt || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    e.append(...kinder.flat(Infinity).filter(x => x !== null && x !== undefined));
+    return e;
+  }
+  const saeubern = t => t.replace(/\s+/g, ' ').trim();
+  const ansagen = t => { $('ansage').textContent = ''; setTimeout(() => { $('ansage').textContent = t; }, 50); };
+
+  /* ---------- These im Link ----------
+     Die These steht hinter dem #. Dieser Teil der Adresse wird nicht an den Server geschickt.
+     Satzzeichen werden kodiert, weil Mailprogramme sie am Ende eines Links sonst abschneiden. */
+  function kodieren(t) {
+    return encodeURIComponent(t).replace(/%20/g, '+')
+      .replace(/[!'()*.~]/g, z => '%' + z.charCodeAt(0).toString(16).toUpperCase());
+  }
+  function dekodieren(s) {
+    s = s.replace(/\+/g, ' ');
+    try { return decodeURIComponent(s); } catch (e) { return s; }
+  }
+  function link(these) {
+    const basis = /^https?:/.test(location.protocol)
+      ? location.href.split(/[?#]/)[0].replace(/index\.html$/, '') : ADRESSE;
+    return basis + '#these=' + kodieren(these);
+  }
+
+  /* ---------- QR-Code als PNG, erzeugt im Browser ---------- */
+  function qrBild(text) {
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(), rand = 4, px = 14, c = document.createElement('canvas');
+    c.width = c.height = (n + 2 * rand) * px;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#000';
+    for (let r = 0; r < n; r++) for (let s = 0; s < n; s++) if (q.isDark(r, s)) g.fillRect((s + rand) * px, (r + rand) * px, px, px);
+    return c.toDataURL('image/png');
+  }
+  async function kopieren(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      const t = el('textarea', { style: 'position:fixed;top:0;opacity:0' }); t.value = text;
+      document.body.append(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (f) { /* geht nicht */ }
+      t.remove(); return ok;
+    }
+  }
+  async function kopierKnopf(knopf, text) {
+    const ok = await kopieren(text), vorher = knopf.dataset.vorher || knopf.textContent;
+    knopf.dataset.vorher = vorher;
+    knopf.textContent = ok ? 'Kopiert' : 'Kopieren geht hier nicht';
+    ansagen(knopf.textContent);
+    clearTimeout(knopf._t); knopf._t = setTimeout(() => { knopf.textContent = vorher; }, 2000);
+  }
+
+  /* ---------- Aufbau aus schritte.js ---------- */
+  const SCHRITTE = F.schritte.map((s, i) => ({ ...s, nr: i + 1 }));
+  const SCHLEIFE = SCHRITTE.filter(s => s.schleife);
+  const VOR = SCHRITTE.filter(s => !s.schleife && (!SCHLEIFE.length || s.nr < SCHLEIFE[0].nr));
+  const NACH = SCHRITTE.filter(s => !s.schleife && SCHLEIFE.length && s.nr > SCHLEIFE[0].nr);
+  const anfaenge = (schritt, runde) => (runde > 0 && schritt.weitere) || schritt.satzanfaenge || [];
+
+  // Zeichnet die Schritte nebeneinander, mit dem Bogen zurück zum ersten Schritt der Schleife.
+  function pfad(beimTippen, beimBogen) {
+    const kiste = el('div', { class: 'pfad', style: `--n:${SCHRITTE.length}`, role: 'list' });
+    SCHRITTE.forEach((s, i) => {
+      const inhalt = [el('span', { class: 'nr', text: s.nr }), el('span', { class: 'name', text: s.name }), el('span', { class: 'auftrag', text: s.auftrag })];
+      kiste.append(el('div', { class: 'halt' + (i === SCHRITTE.length - 1 ? ' letzter' : ''), role: 'listitem', style: `--platz:${s.nr * 10}` },
+        beimTippen ? el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => beimTippen(i) }, inhalt) : el('div', {}, inhalt)));
+    });
+    if (SCHLEIFE.length) {
+      const text = ['Weiteres ' + SCHLEIFE[0].name, el('span', { class: 'schmal', text: `: zurück zu ${SCHLEIFE[0].nr}` })];
+      kiste.append(el('div', { class: 'bogen', role: 'listitem', style: `--von:${SCHLEIFE[0].nr};--weit:${SCHLEIFE.length};--platz:${SCHLEIFE[SCHLEIFE.length - 1].nr * 10 + 5}` },
+        beimBogen ? el('button', { type: 'button', onclick: beimBogen }, text) : el('div', {}, text)));
+    }
+    return kiste;
+  }
+
+  /* =====================================================================
+     Start
+     ===================================================================== */
+  let these = '', theseMarkieren = false;
+  const eingabe = $('eingabe');
+  $('startPfad').append(pfad());
+
+  function holeThese() {
+    const t = saeubern(eingabe.value);
+    $('meldung').textContent = t ? '' : 'Gib zuerst eine These ein.';
+    if (!t) eingabe.focus();
+    return t;
+  }
+  function maleTeilen(t) {
+    const url = link(t), bild = qrBild(url);
+    $('tBild').src = bild; $('tSpeichern').href = bild;
+    $('tLink').href = url; $('tLink').textContent = url;
+  }
+  function teilenAuf(auf) {
+    $('teilen').hidden = !auf; $('kTeilen').setAttribute('aria-expanded', String(auf));
+  }
+  function zumBeamer() { const t = holeThese(); if (t) location.hash = 'beamer=' + kodieren(t); }
+  $('formular').addEventListener('submit', e => { e.preventDefault(); zumBeamer(); });
+  $('kSelbst').addEventListener('click', () => { const t = holeThese(); if (t) location.hash = 'these=' + kodieren(t); });
+  $('kTeilen').addEventListener('click', () => {
+    if (!$('teilen').hidden) return teilenAuf(false);
+    const t = holeThese(); if (!t) return;
+    maleTeilen(t); teilenAuf(true);
+    $('teilen').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  $('tKopieren').addEventListener('click', e => kopierKnopf(e.currentTarget, $('tLink').href));
+  eingabe.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); zumBeamer(); } });
+  eingabe.addEventListener('input', () => {
+    const t = saeubern(eingabe.value);
+    $('meldung').textContent = eingabe.value.length >= MAX ? `Mehr als ${MAX} Zeichen gehen nicht, sonst wird der QR-Code zu fein.` : '';
+    if (!$('teilen').hidden) { if (t) maleTeilen(t); else teilenAuf(false); }
+  });
+
+  function zeigeStart() {
+    if (these) eingabe.value = these;
+    document.title = 'Fünfsatz-Trainer';
+    $('fussText').textContent = 'Die These steht nur im Link. Hier wird nichts gespeichert.';
+    teilenAuf(false);
+    if (theseMarkieren) { eingabe.focus(); eingabe.select(); theseMarkieren = false; }
+  }
+
+  /* =====================================================================
+     Schreiben
+     ===================================================================== */
+  let stand, warten, anfaengeOffen = false, speichernGeht = true;
+  const leererStand = () => ({ texte: {}, runden: 1, haken: {}, ort: 0 });
+  const fach = () => 'fuenfsatz:' + these;
+
+  function laden() {
+    stand = leererStand();
+    try {
+      const s = JSON.parse(localStorage.getItem(fach()));
+      if (s && typeof s === 'object') {
+        stand.texte = s.texte && typeof s.texte === 'object' ? s.texte : {};
+        stand.runden = Math.min(20, Math.max(1, parseInt(s.runden, 10) || 1));
+        stand.haken = s.haken && typeof s.haken === 'object' ? s.haken : {};
+        stand.ort = parseInt(s.ort, 10) || 0;
+      }
+    } catch (e) { /* nichts gespeichert oder Speicher gesperrt */ }
+  }
+  function sichern() {
+    try { localStorage.setItem(fach(), JSON.stringify(stand)); speichernGeht = true; }
+    catch (e) { speichernGeht = false; }
+    maleFuss();
+  }
+  function maleFuss() {
+    $('fussText').textContent = speichernGeht
+      ? 'Dein Text liegt nur auf diesem Gerät. Kopiere ihn am Ende heraus.'
+      : 'Dieses Gerät speichert nicht. Kopiere deinen Text, bevor du die Seite schließt.';
+  }
+
+  // Alle Stationen in der Reihenfolge, in der sie durchlaufen werden.
+  function stationen() {
+    const l = VOR.map(s => ({ s, runde: 0, id: s.id }));
+    for (let r = 0; r < (SCHLEIFE.length ? stand.runden : 0); r++) SCHLEIFE.forEach(s => l.push({ s, runde: r, id: s.id + '@' + r }));
+    NACH.forEach(s => l.push({ s, runde: 0, id: s.id }));
+    l.push({ ende: true });
+    return l;
+  }
+  const text = st => (stand.texte[st.id] || '').trim();
+  const rundeLeer = r => SCHLEIFE.every(s => !(stand.texte[s.id + '@' + r] || '').trim());
+  // Ausgeschrieben, weil „2. Argument“ neben der Schrittnummer 2 verwirrt.
+  const ORDNUNG = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte', 'achte', 'neunte', 'zehnte'];
+  function wievieltes(runde) {
+    const w = ORDNUNG[runde];
+    return `${w ? w[0].toUpperCase() + w.slice(1) + 's' : (runde + 1) + '.'} ${SCHLEIFE[0].name}`;
+  }
+  function titel(st) {
+    if (st.ende) return 'Mein Text';
+    if (!st.runde) return st.s.name;
+    return st.s === SCHLEIFE[0] ? wievieltes(st.runde)
+      : `${st.s.name} zum ${ORDNUNG[st.runde] ? ORDNUNG[st.runde] + 'n' : (st.runde + 1) + '.'} ${SCHLEIFE[0].name}`;
+  }
+
+  function maleLeiste() {
+    const l = stationen(), nav = $('leiste');
+    nav.replaceChildren();
+    let ziel = nav, runde = -1;
+    // Namen stehen an den festen Schritten und an der Runde, in der man gerade ist.
+    const hier = l[stand.ort], offeneRunde = hier.ende || NACH.includes(hier.s) ? stand.runden - 1 : hier.runde;
+    l.forEach((st, i) => {
+      if (!st.ende && st.s.schleife) {
+        if (st.runde !== runde) { runde = st.runde; ziel = el('div', { class: 'runde' }); nav.append(ziel); }
+      } else ziel = nav;
+      const voll = !st.ende && text(st), mitName = !st.ende && (!st.s.schleife || st.runde === offeneRunde);
+      ziel.append(el('button', {
+        type: 'button',
+        class: [st.ende && 'text', mitName && 'mitname', voll && 'voll', i === stand.ort && 'jetzt'].filter(Boolean).join(' ') || null,
+        'aria-label': st.ende ? null : `Schritt ${st.s.nr}: ${titel(st)}${voll ? ', ausgefüllt' : ''}`,
+        'aria-current': i === stand.ort ? 'step' : null,
+        onclick: () => geheZu(i)
+      }, st.ende ? [el('b', { class: 'lang', text: 'Mein ' }), 'Text'] : [String(st.s.nr), mitName ? el('span', { text: st.s.name }) : null]));
+    });
+  }
+
+  function geheZu(i) {
+    clearTimeout(warten);
+    const l = stationen();
+    stand.ort = Math.max(0, Math.min(i, l.length - 1));
+    sichern(); male();
+    const h = $('blatt').querySelector('h2');
+    window.scrollTo({ top: 0 });
+    if (h) h.focus({ preventScroll: true });
+  }
+  function male() {
+    const l = stationen();
+    stand.ort = Math.max(0, Math.min(stand.ort, l.length - 1));
+    maleLeiste();
+    const st = l[stand.ort];
+    $('blatt').replaceChildren(...(st.ende ? fertigerText(l) : schritt(st, stand.ort, l)));
+  }
+
+  /* ----- ein Schritt ----- */
+  function schritt(st, i, l) {
+    const s = st.s, feldId = 'feld';
+    const huelle = el('div', { class: 'feld', 'data-text': stand.texte[st.id] || '' });
+    const feld = el('textarea', { id: feldId, placeholder: 'Hier schreiben', 'aria-labelledby': 'schrittTitel schrittAuftrag', spellcheck: 'true', autocapitalize: 'sentences' });
+    feld.value = stand.texte[st.id] || '';
+    let marke = feld.value.length;
+    feld.addEventListener('blur', () => { marke = feld.selectionStart; });
+    const wachsen = () => { if (feld.scrollHeight > feld.clientHeight + 1) feld.style.minHeight = feld.scrollHeight + 'px'; };
+    requestAnimationFrame(wachsen);
+    feld.addEventListener('input', () => {
+      huelle.dataset.text = feld.value; stand.texte[st.id] = feld.value; wachsen();
+      clearTimeout(warten); warten = setTimeout(() => { sichern(); maleLeiste(); }, 250);
+    });
+    huelle.append(feld);
+
+    function einfuegen(satz) {
+      const neu = satz.replace(/\s*…$/, '') + ' ';
+      if (document.activeElement === feld) marke = feld.selectionStart;
+      const vor = feld.value.slice(0, marke), nach = feld.value.slice(marke);
+      const luecke = vor && !/\s$/.test(vor) ? ' ' : '';
+      feld.value = vor + luecke + neu + nach;
+      marke = (vor + luecke + neu).length;
+      feld.focus(); feld.setSelectionRange(marke, marke);
+      feld.dispatchEvent(new Event('input'));
+    }
+    const hilfen = el('details', { class: 'anfaenge keindruck', open: anfaengeOffen, ontoggle: e => { anfaengeOffen = e.currentTarget.open; } },
+      el('summary', { text: 'Satzanfänge' }),
+      anfaenge(s, st.runde).map(g => [
+        g.titel ? el('p', { class: 'anf-titel', text: g.titel }) : null,
+        el('div', { class: 'anf-reihe' }, g.saetze.map(t => el('button', { type: 'button', text: t, onclick: () => einfuegen(t) })))
+      ]));
+
+    // Bei Fakten und Beispiel steht das eigene Argument dabei, beim Fazit stehen alle Argumente da.
+    const eigene = !SCHLEIFE.length || VOR.includes(s) || s === SCHLEIFE[0] ? []
+      : l.filter(x => !x.ende && x.s === SCHLEIFE[0] && (s.schleife ? x.runde === st.runde : true)).map(text).filter(Boolean);
+    const rueckblick = eigene.length ? el('div', { class: 'rueckblick keindruck' },
+      el('span', { text: eigene.length > 1 ? 'Deine Argumente' : 'Dein Argument' }), eigene.map(t => el('p', { text: t }))) : null;
+
+    const inhalt = el('div', { class: 'inhalt' },
+      el('h2', { id: 'schrittTitel', tabindex: '-1', text: titel(st) }),
+      el('p', { class: 'auftrag-gross', id: 'schrittAuftrag', text: s.auftrag }),
+      s.hilfe ? el('p', { class: 'hilfe', text: s.hilfe }) : null,
+      rueckblick, hilfen, huelle);
+
+    if (i === 0) inhalt.append(el('p', { class: 'klein keindruck', text: 'Schreibst du lieber in GoodNotes oder ins Heft? Dann lass die Felder leer und geh nur die Schritte durch.' }));
+
+    const zurueck = i > 0 ? el('button', { class: 'knopf zurueck', type: 'button', text: 'Zurück', onclick: () => geheZu(i - 1) }) : null;
+    const naechste = l[i + 1];
+    const endeDerSchleife = SCHLEIFE.length && s === SCHLEIFE[SCHLEIFE.length - 1] && st.runde === stand.runden - 1;
+    if (endeDerSchleife) {
+      const erste = stand.runden === 1;   // beim ersten Mal liegt das weitere Argument näher als das Fazit
+      inhalt.append(
+        el('p', { class: 'weiche keindruck', text: F.weichenfrage }),
+        el('div', { class: 'weiter gabel' }, zurueck,
+          el('button', { class: 'knopf schub' + (erste ? ' haupt' : ''), type: 'button', text: 'Weiteres ' + SCHLEIFE[0].name, onclick: () => { stand.runden++; geheZu(i + 1); } }),
+          el('button', { class: 'knopf' + (erste ? '' : ' haupt'), type: 'button', text: naechste.ende ? 'Text ansehen' : 'Zum ' + naechste.s.name, onclick: () => geheZu(i + 1) })));
+    } else {
+      inhalt.append(el('div', { class: 'weiter' }, zurueck,
+        el('button', { class: 'knopf haupt schub', type: 'button', text: naechste.ende ? 'Text ansehen' : 'Weiter: ' + naechste.s.name, onclick: () => geheZu(i + 1) })));
+    }
+    if (st.runde > 0 && s === SCHLEIFE[0]) inhalt.append(entfernen(st.runde, i));
+
+    return [el('div', { class: 'zeile' }, el('div', { class: 'am-rand grosse-nr', text: s.nr, 'aria-hidden': 'true' }), inhalt)];
+  }
+
+  // Zweimal tippen statt Browser-Dialog.
+  function mitRueckfrage(frage, ja, knopfText, tun) {
+    const kiste = el('div', { class: 'sicher keindruck' });
+    const zu = () => kiste.replaceChildren(el('button', { class: 'knopf leise', type: 'button', text: knopfText, onclick: auf }));
+    function auf() {
+      const b = el('button', { class: 'knopf', type: 'button', text: ja, onclick: tun });
+      kiste.replaceChildren(el('span', { text: frage }), b, el('button', { class: 'knopf leise', type: 'button', text: 'Abbrechen', onclick: zu }));
+      b.focus();
+    }
+    zu(); return kiste;
+  }
+  function entfernen(runde, i) {
+    const name = wievieltes(runde);
+    const weg = () => {
+      for (let r = runde; r < stand.runden; r++) SCHLEIFE.forEach(s => {
+        const danach = stand.texte[s.id + '@' + (r + 1)];
+        if (r < stand.runden - 1 && danach !== undefined) stand.texte[s.id + '@' + r] = danach; else delete stand.texte[s.id + '@' + r];
+      });
+      stand.runden--; geheZu(i - 1);
+    };
+    const kiste = rundeLeer(runde)
+      ? el('div', { class: 'sicher keindruck' }, el('button', { class: 'knopf leise', type: 'button', text: `${name} entfernen`, onclick: weg }))
+      : mitRueckfrage(`${name} mit Fakten und Beispiel löschen?`, 'Ja, löschen', `${name} entfernen`, weg);
+    kiste.style.marginTop = '12px';
+    return kiste;
+  }
+
+  /* ----- fertiger Text ----- */
+  // Ein Absatz je Einleitung, Argument-Runde und Fazit. Leere Zusatzrunden zählen nicht mit.
+  function absaetze(l) {
+    const a = [];
+    l.forEach((st, i) => {
+      if (st.ende || (st.s.schleife && st.runde > 0 && rundeLeer(st.runde))) return;
+      const neu = !(st.s.schleife && st.s !== SCHLEIFE[0]);
+      if (neu) a.push([]);
+      a[a.length - 1].push({ st, i });
+    });
+    return a;
+  }
+  function alsText() {
+    const t = absaetze(stationen()).map(a => a.map(x => text(x.st)).filter(Boolean).join(' ')).filter(Boolean).join('\n\n');
+    return `These: ${these}\n\n${t}`;
+  }
+  function fertigerText(l) {
+    const teile = absaetze(l), etwasDa = l.some(st => !st.ende && text(st));
+    const raus = [el('div', { class: 'zeile' }, el('div', { class: 'am-rand' }), el('div', { class: 'inhalt', style: 'padding-bottom:16px' }, el('h2', { tabindex: '-1', text: 'Mein Text' }),
+      etwasDa ? null : el('p', { class: 'hilfe', text: 'Hier steht noch nichts. Hast du in GoodNotes oder im Heft geschrieben, dann prüfe deinen Text mit der Liste.' })))];
+
+    if (etwasDa) {
+      teile.forEach((a, n) => a.forEach((x, m) => raus.push(el('div', { class: 'zeile satz' + (n && !m ? ' neu' : '') },
+        el('div', { class: 'am-rand' }, el('b', { text: x.st.s.nr }), el('small', { text: x.st.s.name })),
+        el('div', { class: 'inhalt' }, text(x.st) || el('button', { class: 'fehlt', type: 'button', text: `Hier fehlt noch: ${titel(x.st)}`, onclick: () => geheZu(x.i) }))))));
+      raus.push(el('div', { class: 'zeile keindruck' }, el('div'), el('div', { class: 'inhalt weiter', style: 'margin-top:8px' },
+        el('button', { class: 'knopf haupt', type: 'button', text: 'Text kopieren', onclick: e => kopierKnopf(e.currentTarget, alsText()) }))));
+    }
+
+    raus.push(el('div', { class: 'zeile bereich keindruck' }, el('div'), el('div', { class: 'inhalt' },
+      el('h2', { text: 'Selbst prüfen' }),
+      el('ul', { class: 'liste' }, F.checkliste.map((t, n) => {
+        const k = el('input', { type: 'checkbox', onchange: e => { stand.haken[n] = e.currentTarget.checked; sichern(); } });
+        k.checked = !!stand.haken[n];
+        return el('li', {}, el('label', {}, k, el('span', { text: t })));
+      })),
+      etwasDa ? mitRueckfrage('Deinen ganzen Text zu dieser These löschen?', 'Ja, löschen', 'Alles löschen', () => {
+        try { localStorage.removeItem(fach()); } catch (e) { /* egal */ }
+        stand = leererStand(); geheZu(0);
+      }) : null)));
+    return raus;
+  }
+
+  function zeigeSchreiben() {
+    document.title = 'Fünfsatz: ' + these;
+    $('sThese').textContent = these;
+    anfaengeOffen = false;
+    laden(); male(); maleFuss();
+  }
+  function sofortSichern() { clearTimeout(warten); if (stand && !$('schreiben').hidden) sichern(); }
+  addEventListener('pagehide', sofortSichern);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sofortSichern(); });
+
+  /* =====================================================================
+     Beamer
+     ===================================================================== */
+  let gewaehlt = null, nochEinArgument = false;
+  $('beamerPfad').append(pfad(
+    i => { nochEinArgument = false; waehle(gewaehlt === i ? null : i); },
+    () => { nochEinArgument = true; waehle(SCHLEIFE[0].nr - 1); }));
+
+  function waehle(i) {
+    gewaehlt = i;
+    if (i === null || !SCHRITTE[i].schleife) nochEinArgument = false;
+    const kiste = $('beamerPfad').firstChild;
+    kiste.classList.toggle('gewaehlt', i !== null);
+    kiste.querySelectorAll('.halt').forEach((h, n) => { h.classList.toggle('an', n === i); h.firstChild.setAttribute('aria-pressed', String(n === i)); });
+    const b = kiste.querySelector('.bogen'); if (b) b.classList.toggle('an', nochEinArgument);
+    $('bHilfe').replaceChildren(...(i === null
+      ? [el('p', { class: 'ruhe', text: 'Tippt auf einen Schritt, dann seht ihr passende Satzanfänge.' })]
+      : anfaenge(SCHRITTE[i], nochEinArgument ? 1 : 0).map(g => el('div', { class: 'gruppe' }, g.titel ? el('b', { text: g.titel }) : null, g.saetze.map(t => el('span', { text: t }))))));
+    if (i !== null && matchMedia('(max-width:680px)').matches) $('bHilfe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  // Schriftgröße der These so groß wie möglich
+  function passeAn() {
+    if ($('beamer').hidden) return;
+    const box = $('bTheseBox'), p = $('bThese'), s = getComputedStyle(box);
+    const h = box.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom), b = box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    let klein = 16, gross = Math.max(24, Math.min(innerHeight * .118, innerWidth * .066));
+    while (gross - klein > .5) {
+      const m = (klein + gross) / 2; p.style.fontSize = m + 'px';
+      if (p.scrollHeight <= h + 1 && p.scrollWidth <= b + 1) klein = m; else gross = m;
+    }
+    p.style.fontSize = klein + 'px';
+  }
+  new ResizeObserver(passeAn).observe($('bTheseBox'));
+
+  document.addEventListener('keydown', e => {
+    if ($('beamer').hidden || $('qrGross').open) return;
+    const vor = e.key === 'ArrowRight' || e.key === 'PageDown', zurueck = e.key === 'ArrowLeft' || e.key === 'PageUp';
+    if (!vor && !zurueck) return;
+    e.preventDefault();
+    if (vor) waehle(gewaehlt === null ? 0 : Math.min(gewaehlt + 1, SCHRITTE.length - 1));
+    else waehle(gewaehlt === null || gewaehlt === 0 ? null : gewaehlt - 1);
+  });
+  $('bAendern').addEventListener('click', () => { theseMarkieren = true; location.hash = ''; });
+  $('bSelbst').addEventListener('click', () => { location.hash = 'these=' + kodieren(these); });
+  $('bQr').addEventListener('click', () => {
+    const url = link(these);
+    $('qBild').src = qrBild(url); $('qLink').href = url; $('qLink').textContent = url;
+    $('qrGross').showModal();
+  });
+  $('qZu').addEventListener('click', () => $('qrGross').close());
+  $('qrGross').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+  const wurzel = document.documentElement, vollAn = wurzel.requestFullscreen || wurzel.webkitRequestFullscreen;
+  const istVoll = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (!vollAn) $('bVoll').hidden = true;
+  $('bVoll').addEventListener('click', () => { istVoll() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : vollAn.call(wurzel); });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { $('bVoll').textContent = istVoll() ? 'Vollbild beenden' : 'Vollbild'; }));
+
+  function zeigeBeamer() {
+    document.title = 'Fünfsatz: ' + these;
+    $('bThese').textContent = these;
+    waehle(null); passeAn();
+  }
+
+  /* =====================================================================
+     Welche Ansicht? Steht im Link: #these=… (Klasse), #beamer=… (Beamer), sonst Start.
+     ===================================================================== */
+  function oeffnen() {
+    sofortSichern();
+    const m = /^(these|beamer)=(.*)$/.exec(location.href.split('#').slice(1).join('#'));
+    const t = m ? saeubern(dekodieren(m[2])).slice(0, MAX) : '';
+    const ansicht = !t ? 'start' : m[1] === 'beamer' ? 'beamer' : 'schreiben';
+    if (t) these = t;
+    if ($('qrGross').open) $('qrGross').close();
+    ['start', 'schreiben', 'beamer'].forEach(a => { $(a).hidden = a !== ansicht; });
+    $('kopf').hidden = $('fuss').hidden = ansicht === 'beamer';
+    $('zumStart').hidden = ansicht === 'start';
+    ({ start: zeigeStart, schreiben: zeigeSchreiben, beamer: zeigeBeamer })[ansicht]();
+    window.scrollTo(0, 0);
+  }
+  $('zumStart').addEventListener('click', e => { e.preventDefault(); if (location.hash) location.hash = ''; });
+  addEventListener('hashchange', oeffnen);
+  oeffnen();
+})();
+</script>
+</body>
+</html>
