@@ -21,6 +21,7 @@ data/inhalte.js         ⚑ zentrale Liste: Fächer, Themen, Materialien
 assets/site.css         gemeinsames Aussehen
 assets/site.js          baut Kopfzeile, Türen, Themen, Sammelseiten, Suche und QR-Fenster
 assets/qrcode.js        erzeugt die QR-Codes im Browser (qrcode-generator von Kazuhiko Arase, MIT-Lizenz)
+fuenfsatz/schritte.js   Schritte, Satzanfänge und Checkliste des Fünfsatz-Trainers (hier Texte ändern)
 alles andere            die Materialien selbst, z. B. rundgemaelde/ oder besatzung.html
 ```
 

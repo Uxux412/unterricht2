@@ -58,7 +58,7 @@
   .halt.letzter::before{display:none}
   .halt > *{position:relative; z-index:1; display:block; width:100%; padding:0 .5em; font:inherit; color:inherit; background:none; border:0; text-align:center}
   .halt button{cursor:pointer}
-  .nr{width:var(--k); height:var(--k); margin:0 auto; border-radius:50%; border:var(--strich) solid var(--blau); background:#fff; color:var(--blau); font-family:var(--serif); font-weight:700; font-size:calc(var(--k)*.48); line-height:1; display:grid; place-items:center}
+  .nr{width:var(--k); height:var(--k); margin:0 auto; border-radius:50%; border:var(--strich) solid var(--blau); background:#fff; color:var(--blau); font-family:var(--sans); font-weight:700; font-size:calc(var(--k)*.46); line-height:1; display:grid; place-items:center}
   .halt .name{display:block; font-family:var(--serif); font-weight:700; margin-top:.35em}
   .halt .auftrag{display:block; margin-top:.15em; text-wrap:balance}
   .bogen .schmal{display:none}
@@ -75,9 +75,9 @@
 
   .leiste{display:flex; flex-wrap:wrap; align-items:center; gap:10px 8px; padding:20px 0 16px}
   .leiste .runde{display:flex; gap:8px; padding:4px; border-radius:30px; background:#e4e0d6}
-  .leiste button{font:inherit; font-family:var(--serif); font-weight:700; font-size:1.15rem; min-width:44px; height:44px; border-radius:22px; border:2px solid var(--blau); background:#fff; color:var(--blau); cursor:pointer; padding:0}
-  .leiste button.text{padding:0 16px; font-family:var(--sans); font-weight:600; font-size:1rem}
-  .leiste button span{font-family:var(--sans); font-weight:600; font-size:1rem; margin-left:8px}
+  .leiste button{font:inherit; font-weight:700; font-size:1.1rem; min-width:44px; height:44px; border-radius:22px; border:2px solid var(--blau); background:#fff; color:var(--blau); cursor:pointer; padding:0}
+  .leiste button.text{padding:0 16px; font-weight:600; font-size:1rem}
+  .leiste button span{font-weight:600; font-size:1rem; margin-left:8px}
   .leiste button.mitname{padding:0 16px 0 14px}
   .leiste .lang{font-weight:inherit}
   @media (max-width:760px){ .leiste button span{display:none} .leiste button.mitname{padding:0} }
@@ -89,7 +89,7 @@
   .blatt{--rand:clamp(50px,11vw,112px); position:relative; background:var(--blatt); border:1px solid var(--rahmen); padding:28px 28px 28px 0}
   .blatt::before{content:''; position:absolute; top:0; bottom:0; left:var(--rand); width:2px; background:var(--rot); opacity:.55}
   .zeile{display:grid; grid-template-columns:var(--rand) minmax(0,1fr)}
-  .zeile > .am-rand{text-align:center; color:var(--blau); font-family:var(--serif); padding:0 6px}
+  .zeile > .am-rand{text-align:center; color:var(--blau); padding:0 6px}
   .zeile > .inhalt{padding-left:clamp(14px,3vw,28px)}
   .grosse-nr{font-size:clamp(2.2rem,7vw,3.6rem); font-weight:700; line-height:1}
   .blatt h2{font-size:clamp(1.6rem,4.6vw,2.2rem)}
@@ -126,8 +126,8 @@
 
   /* Fertiger Text */
   .satz{padding-bottom:14px}
-  .satz .am-rand b{font-size:1.5rem; line-height:1.55rem; display:block}
-  .satz .am-rand small{display:block; font-family:var(--sans); font-size:.85rem; color:var(--muted); line-height:1.2}
+  .satz .am-rand b{font-size:1.35rem; line-height:1.75rem; display:block}
+  .satz .am-rand small{display:block; font-size:.85rem; color:var(--muted); line-height:1.2}
   .satz .inhalt{font-family:var(--serif); font-size:1.2rem; line-height:1.6; white-space:pre-wrap; overflow-wrap:break-word}
   .satz.neu{padding-top:12px}
   .fehlt{font:inherit; font-family:var(--sans); font-size:1.05rem; color:var(--rot); background:none; border:2px dashed currentColor; border-radius:4px; min-height:44px; padding:6px 14px; cursor:pointer; text-align:left}

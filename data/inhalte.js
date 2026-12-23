@@ -60,14 +60,17 @@ window.INHALTE = {
     { id: 'deutscher-bund', fach: 'geschichte', name: 'Deutscher Bund und Revolution 1848/49' },
     { id: 'deutschland-1945', fach: 'geschichte', name: 'Deutschland 1945–1949' },
     { id: 'kalter-krieg', fach: 'geschichte', name: 'Kalter Krieg' },
+    { id: 'karten', fach: 'geschichte', name: 'Karten' },
 
     { id: 'weihnachten', fach: 'religion', name: 'Weihnachten' },
+    { id: 'kriminalitaet-strafe', fach: 'religion', name: 'Kriminalität und Strafe' },
     { id: 'ka-religion', fach: 'religion', name: 'Klassenarbeitsübungen', klassenarbeit: true },
 
     { id: 'politisches-system', fach: 'gemeinschaftskunde', name: 'Politisches System' },
     { id: 'europaeische-union', fach: 'gemeinschaftskunde', name: 'Europäische Union' },
     { id: 'verbaende-lobbyismus', fach: 'gemeinschaftskunde', name: 'Verbände und Lobbyismus' },
     { id: 'sozialstaat', fach: 'gemeinschaftskunde', name: 'Sozialstaat' },
+    { id: 'eroertern-diskutieren', fach: 'gemeinschaftskunde', name: 'Erörtern und diskutieren' },
     { id: 'ka-gemeinschaftskunde', fach: 'gemeinschaftskunde', name: 'Klassenarbeitsübungen', klassenarbeit: true },
 
     { id: 'spiele-ohne-fach', fach: 'sonstiges', name: 'Spiele und Quizze ohne Fach' }
@@ -138,12 +141,26 @@ window.INHALTE = {
       kurz: 'Warum wurde der Kalte Krieg nie heiß? Sammle in vier Häusern vier Beweise.',
       suche: 'Truman-Doktrin, Zwei-Lager-Theorie, Stellvertreterkriege, Kubakrise, Escape Room, Pixel-Spiel, Oberstufe' },
 
+    // ---------- Geschichte: Karten ----------
+    { id: 'geschichtskarten', name: 'Geschichtskarten',
+      bereich: 'karten', art: 'Karte',
+      pfad: 'https://uxux412.github.io/Geschichtskarten/index.html', status: 'aktiv', datum: '2026-10-03',
+      kurz: 'Von Ludwig XIV. über Napoleon und den Zweiten Weltkrieg bis zum Mauerbau.',
+      suche: 'interaktive Karten, Frankreich, Revolution, Europa nach 1945, Teilung, Berlin' },
+
     // ---------- Religion: Weihnachten ----------
     { id: 'botticelli-escape', name: 'Das Rätsel der Mystischen Geburt',
       bereich: 'weihnachten', art: 'Escape Room', klasse: 'alle Klassen',
       pfad: 'botticelli-escape/index.html', status: 'aktiv', datum: '2026-12-13',
       kurz: 'Lies zwei Weihnachtsgeschichten und löse sechs Rätsel in Botticellis Bild.',
       suche: 'Botticelli, Lukas, Matthäus, Bibel, Krippe, interaktives Bild' },
+
+    // ---------- Religion: Kriminalität und Strafe ----------
+    { id: 'hausderstrafe', name: 'Haus der Strafe',
+      bereich: 'kriminalitaet-strafe', art: 'Lernspiel', klasse: 'Berufsschule',
+      pfad: 'https://uxux412.github.io/hausderstrafe/index.html', status: 'aktiv', datum: '2026-11-30',
+      kurz: 'Warum gibt es Strafe? Sammle in sechs Häusern die Buchstaben für das Tor.',
+      suche: 'Gefängnis, JVA, Schuld, Vergeltung, Abschreckung, Resozialisierung, Rechtsfrieden, Pixel-Spiel' },
 
     // ---------- Religion: Klassenarbeitsübungen ----------
     { id: 'kernaussagen-identitaet', name: 'Kernaussagen zusammenfassen: Wer entscheidet, wer ich bin?',
@@ -154,7 +171,7 @@ window.INHALTE = {
 
     // ---------- Gemeinschaftskunde: Politisches System ----------
     { id: 'brdquest', name: 'BRD Quest',
-      bereich: 'politisches-system', art: 'Lernspiel', klasse: 'Grundfassung',
+      bereich: 'politisches-system', art: 'Lernspiel',
       pfad: 'brdquest/index.html', status: 'aktiv', datum: '2026-11-20',
       kurz: 'Fünf Häuser: Bundestag, Bundesrat, Gewaltenteilung, Gesetzgebung, Wahlrecht.',
       suche: 'Gewaltenverschränkung, Demokratie, Pixel-Spiel' },
@@ -176,7 +193,7 @@ window.INHALTE = {
 
     // ---------- Gemeinschaftskunde: Europäische Union ----------
     { id: 'euroquest', name: 'Euro Quest',
-      bereich: 'europaeische-union', art: 'Lernspiel', klasse: 'Grundfassung',
+      bereich: 'europaeische-union', art: 'Lernspiel',
       pfad: 'euroquest/index.html', status: 'aktiv', datum: '2026-11-20',
       kurz: 'Vier Hütten: Montanunion, EU-Organe, Gesetzgebung und Binnenmarkt.',
       suche: 'Europa, Kommission, Parlament, Pixel-Spiel' },
@@ -199,6 +216,13 @@ window.INHALTE = {
       pfad: 'sozialquest/index.html', status: 'aktiv', datum: '2026-11-28',
       kurz: 'Zwei Häuser: die soziale Frage und der Zeitstrahl der Sozialversicherung.',
       suche: 'Bismarck, 1883, 1889, 1927, 1995, zweijährige Ausbildung, einfache Sprache, Pixel-Spiel' },
+
+    // ---------- Gemeinschaftskunde: Erörtern und diskutieren ----------
+    { id: 'fuenfsatz', name: 'Fünfsatz-Trainer',
+      bereich: 'eroertern-diskutieren', art: 'Werkzeug',
+      pfad: 'fuenfsatz/index.html', status: 'aktiv', datum: '2026-12-23',
+      kurz: 'These eingeben, dann in fünf Schritten argumentieren. Für Beamer und Tablet.',
+      suche: 'Erörterung, These, Argument, Fakten, Beispiel, Fazit, Einleitung, Satzanfänge, Debatte, Diskussion' },
 
     // ---------- Gemeinschaftskunde: Klassenarbeitsübungen ----------
     { id: 'argumente-mehrheitswahlrecht', name: 'Argumente herausarbeiten: Absolute Mehrheit? Ja bitte!',
